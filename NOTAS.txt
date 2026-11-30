@@ -1,0 +1,2 @@
+Pendiente:
+- gitignore de .env y .github/ (si puede guardar claves)
