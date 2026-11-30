@@ -1,0 +1,181 @@
+# Requisitos académicos — Proyecto Final LIDR AI Engineering
+
+> **Proyecto:** Asistente inteligente para resolución de incidencias IT  
+> **Estado:** documento inicial de referencia para SDD; todavía no acredita funcionalidades implementadas.  
+> **Fuentes:** enunciado facilitado por LIDR, «Ejercicio final», y decisiones específicas del MVP recogidas en `product-vision.md` y `architecture.md`.  
+> **Regla de interpretación:** distinguir lo **obligatorio en el enunciado**, lo **evaluado o tratado en el programa** y lo **decidido para este MVP**. Una decisión del proyecto no debe atribuirse como obligación textual de LIDR.
+
+## 1. Objetivo
+
+Construir y demostrar un sistema de IA funcional aplicado a la gestión de incidencias IT, capaz de combinar un backend FastAPI, un pipeline RAG, agentes con herramientas, evaluación objetiva y un mecanismo de demostración reproducible. El sistema se diseñará de modo que pueda evolucionar hacia un piloto empresarial integrado con ServiceNow, sin exigir dicha integración en la entrega académica.
+
+Las especificaciones y planes generados con GitHub Spec Kit deben referenciar explícitamente los requisitos identificados aquí. Ningún requisito se considerará cumplido por la mera existencia de una clase, un prompt o un diagrama: se necesita una **evidencia ejecutable o verificable**.
+
+## 2. Entregables obligatorios del enunciado
+
+| ID | Entregable obligatorio | Condiciones mínimas y evidencia esperada |
+|---|---|---|
+| **RA-01** | **README.md** | Problema y dominio; arquitectura y decisiones justificadas; CAG/RAG/agentes/evaluación; ejecución, demostración, limitaciones y próximos pasos. |
+| **RA-02** | **Servicio IA en FastAPI** | Endpoints funcionales, ejecución reproducible y pruebas básicas. |
+| **RA-03** | **Pipeline RAG** | Ingesta, chunking, embeddings, persistencia y retrieval sobre datos del dominio. Debe alimentar respuestas del sistema con evidencias identificables. |
+| **RA-04** | **Capa de agentes** | Al menos **un agente** con **function calling real** y orquestación. El MVP ha elegido **dos** agentes, pero el enunciado no exige exactamente dos. |
+| **RA-05** | **Evals documentadas** | Dataset de prueba, métricas objetivas, ejecución reproducible y **al menos un caso de regresión**. |
+| **RA-06** | **Demostración accesible** | El enunciado admite URL pública funcional **o vídeo de 2–3 minutos**. **Este proyecto elige vídeo** del sistema funcionando localmente en Docker Compose. |
+| **RA-07** | **Repositorio de entrega** | Repositorio Git accesible; si es privado, acceso para el TA; rama final con formato `finalproject-[iniciales]`. |
+| **RA-08** | **Datos reales del dominio** | El enunciado insiste en disponer de datos reales para construir el RAG. Debe documentarse el origen y la autorización de uso. Datos sintéticos pueden complementar las pruebas, pero no sustituir por sí solos esta exigencia. |
+
+**Artefactos recomendados, no obligatorios por separado según la tabla de entregables:** frontend usable (Streamlit u otro) y CI/CD básico. En este MVP **Streamlit sí es una decisión de diseño**.
+
+## 3. Competencias y criterios evaluados por el programa
+
+Estas capacidades aparecen en el recorrido formativo, en el propósito del proyecto y/o en su rúbrica. Se implementarán para mostrar integración coherente, aunque no figuren todas como artefactos independientes de entrega.
+
+| ID | Capacidad | Aplicación y prueba previstas |
+|---|---|---|
+| **AC-01** | **CAG y contexto** | Construcción explícita del contexto del ticket: descripción, historial relevante, instrucciones, límites y resultados intermedios. **Sin chat conversacional**. Prueba de que cada análisis recibe el contexto correcto y acotado. |
+| **AC-02** | **Guardrails** | Esquemas de salida, validaciones de fuentes, tratamiento de evidencia insuficiente, límites de herramientas y manejo de errores. Pruebas de casos inválidos. |
+| **AC-03** | **Human-in-the-Loop** | El técnico puede aprobar, modificar o rechazar la asignación propuesta; el backend persiste la decisión. No se modifica ServiceNow durante el MVP. |
+| **AC-04** | **Orquestación** | Workflow que coordina los agentes de Triage e Investigador y sus herramientas, con trazas de ejecución. |
+| **AC-05** | **Observabilidad y costes** | Logs estructurados, trazas de agentes y tools, latencia, errores, tokens y coste estimado cuando el proveedor facilite datos. |
+| **AC-06** | **Criterio técnico y seguridad** | Arquitectura explicada, limitaciones reconocidas, secretos fuera del repositorio y no ejecución autónoma de comandos o modificaciones de tickets. |
+
+El temario presenta CAG → RAG → agentes, guardrails, contexto y memoria, multiagentes, HITL, evals y aspectos de producción como parte del aprendizaje; eso **no obliga a construir un chat**, un sistema multiagente complejo ni una infraestructura de producción corporativa completa.
+
+## 4. Restricciones aprobadas específicamente para el MVP
+
+Estas son **decisiones del proyecto**, no citas literales de la rúbrica.
+
+| ID | Restricción de alcance | Comportamiento exigido |
+|---|---|---|
+| **MVP-01** | Streamlit y acciones fijas | Interfaz con selección de ticket y botones/acciones predefinidas; **sin chat libre ni memoria de conversaciones entre turnos**. |
+| **MVP-02** | Python + FastAPI | Backend separado de UI, agentes y persistencia. |
+| **MVP-03** | PostgreSQL + pgvector | **Una sola instancia PostgreSQL**; tablas relacionales y extensión para almacenamiento/búsqueda vectorial. |
+| **MVP-04** | Índice vectorial acotado | Generar embeddings **solo** de la **descripción** y del **resumen** de incidencias históricas. No indexar documentación técnica, soluciones ni diagnósticos. |
+| **MVP-05** | Recuperación de soluciones | Tras recuperar tickets similares por embedding, consultar **por ID** su diagnóstico, solución y notas autorizadas en tablas relacionales. |
+| **MVP-06** | Dos agentes | Triage (resumen, categorización y asignación propuesta) e Investigador (casos similares y pasos de resolución). |
+| **MVP-07** | Orquestador controlado | Workflow de backend con pasos y límites claros; agentes invocan herramientas autorizadas. |
+| **MVP-08** | HITL | Decisión humana registrada en PostgreSQL; no se ejecuta la asignación en ServiceNow. |
+| **MVP-09** | Datos iniciales | Importación de CSV/JSON y fuentes reales del dominio legalmente utilizables. Conector ServiceNow diferido. |
+| **MVP-14** | Herramienta de carga de tickets | El repositorio debe incluir un **script CLI reutilizable** para carga inicial y posteriores lotes de tickets, utilizable en Docker Compose, con validación, upsert idempotente, indexación limitada y reporte de resultados. |
+| **MVP-10** | Ejecución y entrega | Docker Compose + vídeo demostrativo de 2–3 minutos; no es necesaria una URL pública. |
+| **MVP-11** | Sin acciones peligrosas | No generación/ejecución autónoma de código o comandos, ni escrituras a ServiceNow. |
+| **MVP-12** | Proveedores LLM | Interfaz de abstracción para proveedor y modelo; no es necesario integrar simultáneamente varios proveedores en el MVP. |
+| **MVP-13** | Registro y reutilización de resoluciones técnicas | El técnico humano registra una solución **realmente aplicada** y confirmada; se persiste en PostgreSQL con ticket, autor y fecha. Debe recuperarse por ID para ayudar a resolver incidencias futuras. No se vectoriza la solución ni se actualiza ServiceNow. |
+
+### Fuera de alcance del MVP
+
+- Chat conversacional con texto libre e historial de conversación.
+- Embeddings de manuales, artículos de conocimiento, diagnósticos o soluciones.
+- Sincronización de ServiceNow y escritura de cambios de vuelta al ITSM.
+- Correlación avanzada de incidencias, alertas, RCA automatizado y post-mortems.
+- Ejecución de comandos, modificación de código o intervención autónoma en sistemas productivos.
+- Despliegue público, SSO corporativo completo, alta disponibilidad o microservicios.
+
+### Base de conocimiento de resoluciones — criterios de aceptación propios del MVP
+
+Este flujo es una **decisión funcional del proyecto (MVP-13)**, no un entregable independiente impuesto por LIDR. Complementa RAG, agentes y el uso de datos del dominio.
+
+| ID | Criterio observable | Evidencia verificable |
+|---|---|---|
+| **KB-01** | El técnico humano puede registrar desde Streamlit la solución efectivamente aplicada a una incidencia identificada. | Formulario y petición FastAPI validados. |
+| **KB-02** | La resolución queda persistida en PostgreSQL con `ticket_id`, texto de solución, autor, fecha y origen humano; diagnóstico/pasos son opcionales. | Consulta relacional y prueba de persistencia. |
+| **KB-03** | Una sugerencia del agente o texto generado por IA **no se publica** como resolución confirmada automáticamente. | Prueba de separación entre propuestas y resoluciones confirmadas. |
+| **KB-04** | La incidencia resuelta pasa a ser reutilizable en búsquedas futuras. El índice contiene **solo** descripción y resumen, no solución ni diagnóstico. | Inspección de chunks e indexación; prueba de reindexación solo si faltan o cambian textos permitidos. |
+| **KB-05** | Una nueva incidencia puede encontrar el ticket resuelto por RAG y recuperar su resolución confirmada por ID desde PostgreSQL. | Prueba de extremo a extremo y cita de ID de ticket. |
+| **KB-06** | El registro es auditable; no actualiza ServiceNow durante el MVP y las correcciones posteriores deben conservar trazabilidad. | Test de autoría/fecha y ausencia de escrituras externas. |
+
+### Importación de tickets — criterios de aceptación propios del MVP
+
+Este flujo es una **decisión del proyecto (MVP-14)** que concreta la ingesta exigida por RA-03; LIDR no obliga a utilizar un nombre de script ni una interfaz CLI específica.
+
+| ID | Criterio observable | Evidencia verificable |
+|---|---|---|
+| **IMP-01** | Existe un comando/script del repositorio (nombre de referencia: `scripts/import_tickets.py`) ejecutable en el entorno Docker Compose para cargar un lote CSV o JSON sin usar Streamlit. | Ejecución documentada en README, incluyendo modo de prueba (`--dry-run`). |
+| **IMP-02** | El mismo mecanismo sirve para **carga inicial** y **nuevos lotes** de tickets, sin procedimientos distintos. | Importar un archivo inicial y otro incremental. |
+| **IMP-03** | Cada ticket se identifica por una clave de origen estable; la repetición de una carga realiza **upsert idempotente** y no duplica tickets ni chunks. | Reimportar dos veces el mismo archivo y comprobar recuentos. |
+| **IMP-04** | Se validan formato, campos obligatorios y datos sensibles; los registros inválidos generan errores identificables y no corrompen la carga. | Dataset mixto válido/inválido y reporte de fallos. |
+| **IMP-05** | Se generan/actualizan embeddings **solo** de `description` y `summary` de tickets históricos elegibles cuando faltan o cambia ese texto. Los tickets nuevos abiertos pueden cargarse en SQL sin indexarse como antecedentes. | Prueba de indexación selectiva y ausencia de embeddings de soluciones. |
+| **IMP-06** | La importación conserva resoluciones y decisiones humanas confirmadas previamente; nunca interpreta una sugerencia de IA importada como resolución humana confirmada. | Prueba de actualización que no sobrescribe la KB local. |
+| **IMP-07** | El proceso informa de creados, actualizados, omitidos, indexados y errores, dejando trazabilidad de la ejecución. | Salida CLI y registro en `ingestion_jobs` o equivalente. |
+
+**Pendiente de `specify/plan`:** cerrar esquema CSV/JSON, criterio de «ticket histórico elegible», formato del reporte, límites del lote y política de fallos parciales. El importador **no** sincroniza ServiceNow ni ejecuta comandos de reparación.
+
+**Atención:** la validación humana de una solución realmente aplicada es **distinta** del HITL que aprueba o modifica la **asignación propuesta**. Ambas deben quedar separadas y ser comprobables.
+
+## 5. Evaluación oficial y evidencias
+
+| Dimensión de la rúbrica | Peso | Evidencia a preparar |
+|---|---:|---|
+| Arquitectura | **25 %** | Diagrama; justificación del flujo CAG → RAG → agentes; decisiones documentadas. |
+| Funcionalidad | **25 %** | Demostración completa de consulta, análisis, búsqueda y aprobación humana. |
+| Calidad de IA | **20 %** | Prompts, guardrails, evals y casos de regresión. |
+| Producción | **20 %** | Docker Compose reproducible, vídeo, manejo de errores y costes. |
+| Documentación | **10 %** | README entendible, instalación, decisiones, limitaciones y próximos pasos. |
+
+### Evaluaciones mínimas propuestas
+
+- **Clasificación:** conjunto de tickets con categoría esperada y accuracy o macro-F1 según distribución.
+- **Asignación:** comparación del equipo sugerido con una referencia humana; registrar errores y casos ambiguos.
+- **RAG:** consultas con tickets relevantes conocidos; Recall@K y/o Precision@K, incluyendo que el ticket actual no se recomiende a sí mismo.
+- **KB de resoluciones:** comprobar que una solución confirmada nueva queda almacenada y que una incidencia posterior recupera la solución por ID del ticket hallado semánticamente; descartar soluciones no confirmadas.
+- **Respuestas:** verificar que las referencias citadas existen y que los pasos sugeridos están respaldados por la evidencia recuperada.
+- **Agentes/tools:** registrar invocaciones reales, argumentos válidos y comportamiento ante herramientas fallidas.
+- **Regresión:** incorporar al menos un caso cuya salida esperada esté fijada y comprobar que no se rompe tras cambios.
+- **Operación:** latencia del análisis, errores y consumo/coste aproximado cuando haya datos disponibles.
+
+Las métricas deberán tener una línea base y resultados publicados; **no inventar umbrales de aprobación** sin datos que los justifiquen.
+
+## 6. Matriz de trazabilidad inicial
+
+| ID | Componente de referencia | Prueba/evidencia | Estado inicial |
+|---|---|---|---|
+| RA-01 | README | Revisión documental | Pendiente |
+| RA-02 | API FastAPI | Tests HTTP y demostración | Pendiente |
+| RA-03 | IngestionService, EmbeddingService, RetrievalService, pgvector | Ingesta y retrieval real | Pendiente |
+| MVP-14 / IMP-01 a IMP-07 | `scripts/import_tickets.py`, IngestionService, ingestion_jobs | Dos lotes, reimportación idempotente, validación e indexación selectiva | Pendiente |
+| RA-04 | Orquestador, agente Triage, agente Investigador, tools | Traza de function calling | Pendiente |
+| RA-05 | Suite `evals/` | Dataset, métricas y regresión | Pendiente |
+| RA-06 | Docker Compose + grabación | Vídeo 2–3 minutos | Pendiente |
+| RA-07 | Git | Rama y accesos correctos | Pendiente |
+| RA-08 | Dataset | Procedencia/autorización documentadas | Pendiente |
+| AC-01 | ContextService | Prueba de contexto acotado | Pendiente |
+| AC-02 | ValidationService | Tests de errores y guardrails | Pendiente |
+| AC-03 | ApprovalService | Aprobar/modificar/rechazar | Pendiente |
+| AC-04 | AgentOrchestrator | Traza de coordinación | Pendiente |
+| AC-05 | Audit/observabilidad | Logs, tiempos y coste | Pendiente |
+| MVP-13 / KB-01 a KB-06 | ResolutionService, PostgreSQL, Streamlit y RetrievalService | Registro de solución humana y recuperación posterior vía RAG + SQL | Pendiente |
+
+Durante SDD, añadir a esta matriz las referencias concretas de **spec → plan → tasks → tests → evidencia**, sin declarar un requisito «cumplido» antes de ejecutarlo y comprobarlo.
+
+## 7. Condiciones de finalización
+
+- [ ] Backend FastAPI y Streamlit funcionales en Docker Compose.
+- [ ] Dataset real del dominio con procedencia documentada y datos usados de manera autorizada.
+- [ ] Script CLI de importación reproducible en Docker: carga inicial y nuevos lotes, CSV/JSON, validación, upsert idempotente, reporte y `--dry-run`.
+- [ ] Ingesta, segmentación lógica, embeddings, almacenamiento y retrieval verificables en pgvector.
+- [ ] Soluciones históricas recuperadas por ID desde PostgreSQL y citadas por ticket.
+- [ ] Técnico puede registrar una resolución real con autor y fecha; un caso posterior la recupera por RAG (descripción/resumen) + SQL por ID, sin vectorizar la solución.
+- [ ] Dos agentes disponibles; al menos uno efectúa function calling real y existe coordinación demostrable.
+- [ ] Contexto CAG construido sin chat conversacional.
+- [ ] Flujo HITL registra aprobación, modificación o rechazo humano.
+- [ ] Guardrails probados y fallos manejados.
+- [ ] Evals documentadas con dataset, métricas y una regresión mínima.
+- [ ] README completo, arquitectura actualizada y limitaciones explícitas.
+- [ ] Vídeo de 2–3 minutos mostrando el sistema local funcionando con Docker.
+- [ ] Repositorio accesible y rama final nombrada según las instrucciones de LIDR.
+
+## 8. Entrega y asuntos administrativos
+
+El enunciado indica **miércoles 20 de enero** para la entrega y **miércoles 3 de febrero** para el feedback; por calendario corresponden a **2027** si se trata de la edición vigente. **Verificar año y fechas con LIDR/TA antes de cerrar el plan**. El texto original menciona a Lía como receptora de la URL final y también al TA en sus recordatorios: **confirmar el canal de entrega**.
+
+Se exige la entrega de la **URL de la rama del repositorio**, incluso cuando la evidencia de funcionamiento escogida sea un vídeo en lugar de una URL pública de la aplicación.
+
+## 9. Reglas de uso con Spec Kit
+
+1. `product-vision.md` define el problema y las funcionalidades; `architecture.md`, las decisiones técnicas; **este documento**, las obligaciones y evidencias académicas.
+2. La **Constitution** debe preservar requisitos y restricciones que no pueden perderse.
+3. Cada `spec.md` debe incluir criterios de aceptación vinculados a IDs de este documento.
+4. Cada `plan.md` debe respetar la arquitectura aprobada y justificar cambios propuestos antes de codificarlos.
+5. Cada `tasks.md` debe incluir tareas de pruebas/evaluaciones vinculadas a requisitos.
+6. Revisar consistencia con `/speckit-analyze`, contrastando además de forma explícita estos documentos. El análisis automático no garantiza por sí solo el cumplimiento académico.
+7. Solo cerrar requisitos cuando exista ejecución, tests y evidencia real; mantener README y diagrama sincronizados con el código.
