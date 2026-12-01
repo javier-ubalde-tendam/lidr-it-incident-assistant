@@ -1,0 +1,42 @@
+/speckit-implement
+
+Implementa **únicamente el bloque A1** de la feature `001-ticket-import-indexing`: tareas T001–T010 de `specs/001-ticket-import-indexing/tasks.md`.
+
+Antes de comenzar, revisa la Constitution v1.1.0, `spec.md`, `plan.md` y la versión corregida de `tasks.md`.
+
+### Restricciones
+
+- No avances a A2 ni a ningún otro bloque.
+- No crees `migrations/env.py`, modelos ORM, migraciones ni lógica de negocio.
+- `/health` debe ser básico: sin acceso a BD, Settings ni migraciones.
+- En `docker-compose.yml`, `api` NO depende de `migrate` durante A1. El servicio `migrate` puede quedar definido, pero no debe ejecutarse todavía.
+- No versiones `.env` ni secretos. Añade al `.env` local únicamente las claves necesarias que falten, sin sobrescribir las existentes.
+- Utiliza las versiones aprobadas en `plan.md` (Python 3.14 con uv).
+- Respeta la estructura del proyecto y las dependencias aprobadas. No introduzcas funcionalidades ni librerías adicionales.
+- No modifiques Constitution, `spec.md`, `plan.md` ni los documentos de `docs/`, salvo que detectes una contradicción bloqueante; en ese caso, informa antes de cambiar nada.
+- No realices commits automáticos.
+
+### Implementación y verificación
+
+1. Implementa las tareas T001–T010 que correspondan a A1.
+2. Ejecuta las comprobaciones previstas en T010:
+   - Construcción de las imágenes Docker.
+   - Arranque de PostgreSQL y comprobación de su healthcheck.
+   - Arranque de FastAPI sin ejecutar migraciones.
+   - Petición real a `GET /health` y comprobación de su respuesta.
+3. Corrige los errores encontrados siempre que la solución permanezca dentro del alcance A1.
+4. Si aparece un bloqueo que requiere implementar componentes de A2, **detente e informa**, sin adelantar funcionalidades.
+5. Marca las tareas completadas en `tasks.md` únicamente después de verificarlas.
+
+### Informe final
+
+Al terminar, proporciona:
+
+- Tareas completadas y pendientes.
+- Archivos creados y modificados.
+- Comandos de verificación ejecutados y resultados reales.
+- Errores encontrados y cómo se resolvieron.
+- Desviaciones respecto a `tasks.md`, si las hubo.
+- Confirmación explícita de si se cumple el checkpoint A1.
+
+**Detente al finalizar A1. No continúes con A2 y no hagas commit.**

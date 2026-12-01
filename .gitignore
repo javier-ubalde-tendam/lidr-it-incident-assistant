@@ -32,3 +32,8 @@ Thumbs.db
 
 # Directorios de referencia
 reference/
+
+# Salidas de ejecución y datos locales
+reports/
+data/*
+!data/samples/
