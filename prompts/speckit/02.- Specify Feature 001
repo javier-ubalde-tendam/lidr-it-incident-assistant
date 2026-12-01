@@ -1,0 +1,36 @@
+/speckit-specify
+
+Quiero especificar la primera funcionalidad del proyecto: "Importación, almacenamiento e indexación de incidencias IT".
+
+Antes de comenzar, revisa:
+- .specify/memory/constitution.md
+- docs/product-vision.md
+- docs/architecture.md
+- docs/academic-requirements.md
+
+Objetivo:
+Permitir la carga inicial y posterior incorporación de incidencias IT, almacenarlas de forma persistente y preparar la búsqueda semántica de antecedentes históricos y la recuperación de sus soluciones.
+
+Comportamiento esperado:
+1. Un administrador puede importar lotes de tickets desde CSV o JSON mediante una herramienta de línea de comandos.
+2. Puede validar un lote sin realizar modificaciones mediante dry-run.
+3. Los tickets se identifican mediante una clave de origen estable y pueden actualizarse sin duplicarse.
+4. Se conservan descripciones, resúmenes, estados, historial y resoluciones disponibles.
+5. Las resoluciones importadas conservan su procedencia y estado de validación.
+6. Los tickets históricos elegibles se indexan utilizando únicamente su descripción y resumen.
+7. No se vectorizan soluciones, diagnósticos ni documentación técnica.
+8. Se puede buscar antecedentes semánticamente similares y recuperar por ID sus soluciones relacionales.
+9. La carga no sobrescribe resoluciones confirmadas ni decisiones humanas registradas localmente.
+10. El sistema informa de los registros creados, actualizados, omitidos y rechazados, así como de los errores.
+
+Restricciones:
+- Respeta los documentos y las decisiones de arquitectura aprobadas.
+- No incluyas todavía los agentes, el frontend de análisis ni Human-in-the-Loop.
+- Referencia los requisitos académicos y del MVP relacionados con esta funcionalidad.
+- No declares cumplidos requisitos académicos completos si esta primera funcionalidad solo cubre una parte.
+- Define criterios de aceptación funcionales verificables.
+- Identifica ambigüedades que deban resolverse posteriormente con speckit-clarify.
+
+Céntrate en el QUÉ debe hacer el sistema y PARA QUÉ. Los detalles de implementación, estructura de clases, endpoints y SQL se decidirán en speckit-plan.
+
+No implementes código todavía.

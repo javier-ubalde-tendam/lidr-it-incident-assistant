@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lidr-it-incident-assistant:contracts:ticket-batch:1.0",
+  "title": "TicketBatch",
+  "description": "Lote JSON de importación de tickets (schema_version 1.0). Los errores en la raíz son estructurales (fatales); los errores dentro de un ticket, entrada de historial o resolución rechazan solo ese registro. Las propiedades desconocidas se ignoran con advertencia.",
+  "type": "object",
+  "required": ["schema_version", "tickets"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source_system": { "$ref": "#/$defs/sourceSystem" },
+    "tickets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/ticket" }
+    }
+  },
+  "$defs": {
+    "sourceSystem": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "externalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "dateTime": {
+      "type": "string",
+      "description": "ISO-8601 (con o sin zona) o 'YYYY-MM-DD HH:MM:SS'. Sin zona se interpreta en IMPORT_DEFAULT_TIMEZONE.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}([T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?)?(Z|[+-]\\d{2}:?\\d{2})?$"
+    },
+    "optionalText": {
+      "type": ["string", "null"]
+    },
+    "ticket": {
+      "type": "object",
+      "required": ["external_id", "short_description", "description", "status"],
+      "properties": {
+        "source_system": { "$ref": "#/$defs/sourceSystem" },
+        "external_id": { "$ref": "#/$defs/externalId" },
+        "short_description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "summary": { "type": ["string", "null"], "maxLength": 100000 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 64, "description": "Valor de origen; se normaliza a new|in_progress|on_hold|resolved|closed|canceled." },
+        "category": { "type": ["string", "null"], "maxLength": 255 },
+        "priority": { "type": ["string", "null"], "maxLength": 64 },
+        "assignment_group": { "type": ["string", "null"], "maxLength": 255 },
+        "opened_at": { "anyOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }] },
+        "resolved_at": { "anyOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }] },
+        "closed_at": { "anyOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }] },
+        "history": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/historyEntry" }
+        },
+        "resolutions": {
+          "type": "array",
+          "description": "El orden define source_ordinal (1..n) para las resoluciones sin external_id.",
+          "items": { "$ref": "#/$defs/resolution" }
+        }
+      }
+    },
+    "historyEntry": {
+      "type": "object",
+      "required": ["entry_at", "content"],
+      "properties": {
+        "external_id": { "$ref": "#/$defs/externalId" },
+        "entry_at": { "$ref": "#/$defs/dateTime" },
+        "author": { "type": ["string", "null"], "maxLength": 255 },
+        "entry_type": { "enum": ["comment", "work_note", null] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 100000 }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "required": ["solution"],
+      "properties": {
+        "external_id": { "$ref": "#/$defs/externalId" },
+        "solution": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "diagnosis": { "type": ["string", "null"], "maxLength": 100000 },
+        "notes": { "type": ["string", "null"], "maxLength": 100000 },
+        "resolved_at": { "anyOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }] },
+        "resolved_by": { "type": ["string", "null"], "maxLength": 255 },
+        "source_validation_status": { "type": ["string", "null"], "maxLength": 64, "description": "Informativo; nunca equivale a confirmación por técnico." }
+      }
+    }
+  }
+}

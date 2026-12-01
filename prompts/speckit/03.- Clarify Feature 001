@@ -1,0 +1,18 @@
+/speckit-clarify
+
+Quiero resolver las ambigüedades Q-01 a Q-08 identificadas en specs/001-ticket-import-indexing/spec.md antes de comenzar la planificación técnica.
+
+Prioriza las decisiones sobre:
+1. Elegibilidad de tickets históricos para RAG y tratamiento de tickets reabiertos.
+2. Protección y anonimización de datos sensibles antes de utilizar embeddings externos.
+3. Esquema lógico CSV/JSON para tickets, historial y múltiples resoluciones.
+4. Fallos parciales e idempotencia de la importación.
+5. Actualización y trazabilidad de resoluciones importadas.
+
+Presenta opciones con sus ventajas, inconvenientes y recomendación para un MVP académico que pueda evolucionar a producción.
+
+No tomes decisiones importantes por mi cuenta. Incorpora al spec.md las respuestas que apruebe, manteniendo la coherencia con la Constitution v1.1.0 y docs/.
+
+Revisa también SC-001 y SC-009 para evitar criterios de aceptación demasiado rígidos o incorrectos.
+
+No implementes código ni generes todavía el plan técnico.

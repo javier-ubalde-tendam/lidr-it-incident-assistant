@@ -1,0 +1,42 @@
+/speckit-tasks
+
+Genera las tareas de implementación de la feature 001-ticket-import-indexing.
+
+Antes de comenzar, revisa:
+- .specify/memory/constitution.md
+- specs/001-ticket-import-indexing/spec.md
+- specs/001-ticket-import-indexing/plan.md
+- Los artefactos research.md, data-model.md, contracts/ y quickstart.md
+- docs/academic-requirements.md
+- docs/architecture.md
+
+Instrucciones:
+
+1. Genera tasks.md respetando estrictamente el spec.md, las aclaraciones aprobadas, el plan.md y la Constitution v1.1.0.
+
+2. Organiza las tareas por fases y dependencias, empezando por la infraestructura mínima necesaria y continuando por historias de usuario verificables.
+
+3. Mantén identificadores de tarea, prioridad, dependencias, rutas de archivos y referencias a requisitos FR/SC cuando corresponda.
+
+4. Incluye tareas explícitas de pruebas unitarias, integración con PostgreSQL/pgvector real y criterios de aceptación.
+
+5. Divide las tareas grandes en unidades pequeñas, con resultados verificables y posibilidad de realizar commits incrementales.
+
+6. Respeta las restricciones de la feature: sin agentes, Streamlit, HITL, autenticación ni endpoints REST de búsqueda. La búsqueda y recuperación se validan mediante CLI y pruebas.
+
+7. Incluye pruebas de idempotencia, dry-run, protección de datos, indexación selectiva, fallos parciales y recuperación relacional de resoluciones.
+
+8. No añadas librerías, servicios ni funcionalidades fuera de lo aprobado en plan.md.
+
+9. Identifica los grupos de tareas que puedan implementarse y probarse de forma independiente, para ejecutar speckit-implement progresivamente y controlar el consumo de Copilot.
+
+10. Mantén la trazabilidad con los requisitos académicos del máster, sin declarar requisitos cumplidos antes de disponer de evidencia ejecutada.
+
+Genera únicamente los artefactos de tareas. No implementes código.
+
+Al finalizar, resume:
+- Número total de tareas.
+- Número de tareas por fase.
+- Dependencias principales.
+- Qué bloques se pueden implementar independientemente.
+- Qué tareas son críticas para completar la feature 001.

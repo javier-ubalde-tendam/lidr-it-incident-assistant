@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lidr-it-incident-assistant:contracts:import-report:1.0",
+  "title": "ImportReport",
+  "description": "Informe de una ejecución de import_tickets.py (dry-run o real). Nunca contiene textos de tickets, datos personales ni secretos (FR-020).",
+  "type": "object",
+  "required": ["report_version", "job_id", "mode", "status", "exit_code", "started_at", "finished_at", "inputs", "counts", "issues", "fatal_error"],
+  "additionalProperties": false,
+  "properties": {
+    "report_version": { "const": "1.0" },
+    "job_id": { "type": ["string", "null"], "format": "uuid", "description": "null en dry-run y en ejecuciones rechazadas por concurrencia." },
+    "mode": { "enum": ["dry_run", "apply"] },
+    "status": { "enum": ["completed", "completed_with_errors", "failed", "interrupted"] },
+    "exit_code": { "enum": [0, 1, 3, 4, 130] },
+    "started_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": "string", "format": "date-time" },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "app_version": { "type": "string" },
+    "source_system_param": { "type": ["string", "null"] },
+    "embedding_model": { "type": ["string", "null"], "description": "<provider>:<model>@<dims>; null si no hay proveedor configurado." },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "file_name", "format"],
+        "additionalProperties": false,
+        "properties": {
+          "role": { "enum": ["tickets", "history", "resolutions", "batch"] },
+          "file_name": { "type": "string" },
+          "format": { "enum": ["csv", "json"] },
+          "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+          "size_bytes": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "counts": { "$ref": "#/$defs/counts" },
+    "issues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/issue" }
+    },
+    "fatal_error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["code", "message"],
+          "additionalProperties": false,
+          "properties": {
+            "code": { "type": "string" },
+            "message": { "type": "string", "maxLength": 500 }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "nonNegative": { "type": "integer", "minimum": 0 },
+    "counts": {
+      "type": "object",
+      "required": ["records_read", "tickets", "history", "resolutions", "indexing", "eligibility", "embedding_usage", "warnings", "errors"],
+      "additionalProperties": false,
+      "properties": {
+        "records_read": {
+          "type": "object",
+          "required": ["tickets", "history", "resolutions", "total"],
+          "additionalProperties": false,
+          "properties": {
+            "tickets": { "$ref": "#/$defs/nonNegative" },
+            "history": { "$ref": "#/$defs/nonNegative" },
+            "resolutions": { "$ref": "#/$defs/nonNegative" },
+            "total": { "$ref": "#/$defs/nonNegative" }
+          }
+        },
+        "tickets": {
+          "type": "object",
+          "description": "Un ticket es 'updated' si cambian sus campos de origen, su historial o sus resoluciones importadas en esta ejecución.",
+          "required": ["created", "updated", "unchanged", "rejected"],
+          "additionalProperties": false,
+          "properties": {
+            "created": { "$ref": "#/$defs/nonNegative" },
+            "updated": { "$ref": "#/$defs/nonNegative" },
+            "unchanged": { "$ref": "#/$defs/nonNegative" },
+            "rejected": { "$ref": "#/$defs/nonNegative" }
+          }
+        },
+        "history": {
+          "type": "object",
+          "required": ["added", "updated", "unchanged", "rejected"],
+          "additionalProperties": false,
+          "properties": {
+            "added": { "$ref": "#/$defs/nonNegative" },
+            "updated": { "$ref": "#/$defs/nonNegative" },
+            "unchanged": { "$ref": "#/$defs/nonNegative" },
+            "rejected": { "$ref": "#/$defs/nonNegative" }
+          }
+        },
+        "resolutions": {
+          "type": "object",
+          "required": ["created", "new_versions", "unchanged", "rejected"],
+          "additionalProperties": false,
+          "properties": {
+            "created": { "$ref": "#/$defs/nonNegative" },
+            "new_versions": { "$ref": "#/$defs/nonNegative" },
+            "unchanged": { "$ref": "#/$defs/nonNegative" },
+            "rejected": { "$ref": "#/$defs/nonNegative" }
+          }
+        },
+        "indexing": {
+          "type": "object",
+          "required": ["tickets_indexed", "units_indexed", "chunks_written", "failures", "pending_remaining", "would_index"],
+          "additionalProperties": false,
+          "properties": {
+            "tickets_indexed": { "$ref": "#/$defs/nonNegative" },
+            "units_indexed": { "$ref": "#/$defs/nonNegative" },
+            "chunks_written": { "$ref": "#/$defs/nonNegative" },
+            "failures": { "$ref": "#/$defs/nonNegative" },
+            "pending_remaining": { "$ref": "#/$defs/nonNegative" },
+            "would_index": { "$ref": "#/$defs/nonNegative", "description": "Solo dry-run: tickets que se indexarían (incluye pendientes previos)." }
+          }
+        },
+        "eligibility": {
+          "type": "object",
+          "required": ["became_eligible", "became_ineligible"],
+          "additionalProperties": false,
+          "properties": {
+            "became_eligible": { "$ref": "#/$defs/nonNegative" },
+            "became_ineligible": { "$ref": "#/$defs/nonNegative" }
+          }
+        },
+        "embedding_usage": {
+          "type": "object",
+          "required": ["requests", "input_tokens"],
+          "additionalProperties": false,
+          "properties": {
+            "requests": { "$ref": "#/$defs/nonNegative" },
+            "input_tokens": { "$ref": "#/$defs/nonNegative" }
+          }
+        },
+        "warnings": { "$ref": "#/$defs/nonNegative" },
+        "errors": { "$ref": "#/$defs/nonNegative" }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "required": ["severity", "code", "entity", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "severity": { "enum": ["error", "warning"] },
+        "code": { "type": "string" },
+        "entity": { "enum": ["file", "ticket", "history", "resolution", "indexing"] },
+        "file_role": { "enum": ["tickets", "history", "resolutions", "batch", null] },
+        "position": { "type": ["integer", "null"], "minimum": 1 },
+        "source_key": { "type": ["string", "null"] },
+        "field": { "type": ["string", "null"] },
+        "message": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}

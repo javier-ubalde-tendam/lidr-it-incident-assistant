@@ -1,0 +1,49 @@
+/speckit-plan
+
+Quiero generar el plan técnico de la feature 001-ticket-import-indexing.
+
+Antes de comenzar, revisa:
+- .specify/memory/constitution.md
+- specs/001-ticket-import-indexing/spec.md, incluyendo todas las aclaraciones aprobadas
+- docs/architecture.md
+- docs/product-vision.md
+- docs/academic-requirements.md
+
+Objetivo:
+Diseñar una implementación sólida, modular y sencilla de la importación, persistencia, indexación y búsqueda de tickets IT, reutilizable por los futuros agentes y servicios FastAPI.
+
+Instrucciones:
+
+1. Respeta las tecnologías aprobadas: Python, PostgreSQL con pgvector y Docker Compose. Propón librerías auxiliares apropiadas para persistencia, migraciones, validación, CLI, pruebas y embeddings, justificando las decisiones y evitando dependencias innecesarias.
+
+2. Diseña el modelo de datos relacional y vectorial, contemplando tickets, historial, resoluciones importadas, fragmentos de descripción/resumen, embeddings y trazabilidad de importaciones. Prepara la estructura para futuras resoluciones humanas, decisiones HITL y agentes, pero no implementes todavía esas funcionalidades.
+
+3. Diseña el script CLI reutilizable para importaciones CSV/JSON, dry-run, upsert idempotente, cargas incrementales, validación, protección de datos, recuperación de errores y reporte de resultados.
+
+4. Diseña la generación selectiva de embeddings y la búsqueda semántica con pgvector. Solo se vectorizan descripción y resumen permitidos por la especificación. No se vectorizan soluciones, diagnósticos ni historial.
+
+5. La búsqueda y recuperación de soluciones deben implementarse en servicios reutilizables, verificables mediante tests y una CLI administrativa. No implementar todavía endpoints REST de búsqueda, frontend Streamlit ni agentes.
+
+6. Respeta todas las decisiones tomadas en Clarify, especialmente elegibilidad de tickets, tratamiento de datos sensibles, actualizaciones e idempotencia.
+
+7. Define las interfaces de los proveedores de embeddings, sin acoplar la lógica del proyecto a un proveedor concreto. Investiga y recomienda una configuración inicial razonable, pero identifica cualquier decisión que requiera mi aprobación.
+
+8. Diseña una estrategia de pruebas unitarias, integración con PostgreSQL/pgvector real y pruebas de aceptación. Incluye evaluaciones reproducibles y evidencias vinculadas a los requisitos académicos.
+
+9. Define Docker Compose, migraciones, configuración por variables de entorno y comandos de ejecución local para Windows 11 con Docker Desktop.
+
+10. Mantén un diseño sencillo, preparado para crecer, pero sin añadir Redis, brokers, microservicios, SSO ni otras tecnologías fuera del alcance aprobado.
+
+Genera los artefactos de planificación habituales de Spec Kit, incluido plan.md, research.md, data-model.md, contracts y quickstart.md cuando corresponda.
+
+Realiza el Constitution Check e identifica conflictos o decisiones abiertas. No modifiques la Constitution ni los documentos de referencia sin mi autorización.
+
+No implementes código de la funcionalidad ni ejecutes speckit-tasks todavía.
+
+Al finalizar, resume:
+- Arquitectura técnica propuesta.
+- Librerías y decisiones tecnológicas.
+- Modelo de datos.
+- Estrategia de embeddings y recuperación.
+- Estrategia de pruebas.
+- Riesgos y decisiones pendientes de mi aprobación.

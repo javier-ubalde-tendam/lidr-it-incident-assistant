@@ -1,0 +1,18 @@
+/speckit-analyze
+
+Analiza la coherencia de los artefactos de la feature 001-ticket-import-indexing con la Constitution v1.1.0 y los tres documentos de referencia.
+
+Prioriza:
+1. Cobertura de requisitos FR/SC y criterios académicos.
+2. Dependencias entre tareas y posibilidad real de ejecutar cada checkpoint.
+3. Posibles contradicciones de elegibilidad, especialmente T034, T100 y T117.
+4. Coherencia entre T009/T010 y la creación posterior de migraciones.
+5. Coherencia entre T098 y T100 en las transiciones de estado.
+6. Decisiones de plan.md todavía pendientes de aprobación.
+7. Tareas redundantes o complejidad innecesaria que pueda aumentar el coste de implementación.
+
+Clasifica los hallazgos como CRÍTICOS, IMPORTANTES o MENORES.
+
+No implementes código ni reescribas los documentos. Presenta solo los hallazgos, las referencias afectadas y las correcciones recomendadas.
+
+Al finalizar, indica si podemos comenzar la implementación del bloque A1.
