@@ -20,11 +20,11 @@ Las especificaciones y planes generados con GitHub Spec Kit deben referenciar ex
 | **RA-03** | **Pipeline RAG** | Ingesta, chunking, embeddings, persistencia y retrieval sobre datos del dominio. Debe alimentar respuestas del sistema con evidencias identificables. |
 | **RA-04** | **Capa de agentes** | Al menos **un agente** con **function calling real** y orquestación. El MVP ha elegido **dos** agentes, pero el enunciado no exige exactamente dos. |
 | **RA-05** | **Evals documentadas** | Dataset de prueba, métricas objetivas, ejecución reproducible y **al menos un caso de regresión**. |
-| **RA-06** | **Demostración accesible** | El enunciado admite URL pública funcional **o vídeo de 2–3 minutos**. **Este proyecto elige vídeo** del sistema funcionando localmente en Docker Compose. |
+| **RA-06** | **Demostración accesible** | El enunciado admite URL pública funcional **o vídeo de 2–3 minutos**. **Este proyecto elige vídeo** del sistema funcionando localmente en Docker Compose. El vídeo no es responsabilidad de este sistema, se hará por medios externos haciendo uso real del sistema. |
 | **RA-07** | **Repositorio de entrega** | Repositorio Git accesible; si es privado, acceso para el TA; rama final con formato `finalproject-[iniciales]`. |
 | **RA-08** | **Datos reales del dominio** | El enunciado insiste en disponer de datos reales para construir el RAG. Debe documentarse el origen y la autorización de uso. Datos sintéticos pueden complementar las pruebas, pero no sustituir por sí solos esta exigencia. |
 
-**Artefactos recomendados, no obligatorios por separado según la tabla de entregables:** frontend usable (Streamlit u otro) y CI/CD básico. En este MVP **Streamlit sí es una decisión de diseño**.
+**Artefactos recomendados, no obligatorios por separado según la tabla de entregables:** frontend usable (con Streamlit, a sustituir a futuro por otro framework al evolucionar a un sistema productivo). En este MVP **Streamlit sí es una decisión de diseño**.
 
 ## 3. Competencias y criterios evaluados por el programa
 
