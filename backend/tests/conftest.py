@@ -1,0 +1,156 @@
+import json
+import os
+import uuid
+from collections import defaultdict
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+from alembic import command
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session
+
+from incident_assistant.config import Settings
+from incident_assistant.db import Base
+from incident_assistant.db.migrations import alembic_config
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_DIR.parent
+TEST_LAYERS = ("unit", "integration", "acceptance", "regression", "provider")
+
+DatabaseFactory = Callable[[], str]
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Asigna el marcador de capa según el directorio del test (tests/<capa>/...)."""
+    for item in items:
+        relative = Path(str(item.path)).resolve().relative_to(BACKEND_DIR / "tests")
+        if relative.parts and relative.parts[0] in TEST_LAYERS:
+            item.add_marker(getattr(pytest.mark, relative.parts[0]))
+
+
+# --- Trazabilidad requisito → tests → resultado (Constitution VII) -----------------------
+
+
+def _reports_dir() -> Path:
+    configured = os.environ.get("REPORTS_DIR")
+    if configured:
+        return Path(configured)
+    container_dir = Path("/reports")
+    return container_dir if container_dir.is_dir() else REPO_ROOT / "reports"
+
+
+class TraceabilityPlugin:
+    def __init__(self) -> None:
+        self._requirements: dict[str, list[str]] = {}
+        self._outcomes: dict[str, str] = {}
+
+    def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
+        for item in items:
+            ids = [str(arg) for mark in item.iter_markers("req") for arg in mark.args]
+            self._requirements[item.nodeid] = ids
+
+    def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
+        if report.failed:
+            self._outcomes[report.nodeid] = "failed"
+        elif report.when == "call" or (report.when == "setup" and report.skipped):
+            self._outcomes[report.nodeid] = "skipped" if report.skipped else "passed"
+
+    def build_report(self) -> dict[str, object]:
+        by_requirement: dict[str, list[dict[str, str]]] = defaultdict(list)
+        without_requirement: list[str] = []
+        for nodeid, ids in self._requirements.items():
+            outcome = self._outcomes.get(nodeid, "not_run")
+            if not ids:
+                without_requirement.append(nodeid)
+            for requirement in ids:
+                by_requirement[requirement].append({"test": nodeid, "outcome": outcome})
+        return {
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "requirements": {key: by_requirement[key] for key in sorted(by_requirement)},
+            "tests_without_requirement": sorted(without_requirement),
+        }
+
+    def pytest_sessionfinish(self, session: pytest.Session) -> None:
+        if session.config.option.collectonly:
+            return
+        directory = _reports_dir()
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "traceability.json").write_text(
+            json.dumps(self.build_report(), indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.pluginmanager.register(TraceabilityPlugin(), "traceability")
+
+
+# --- Base de datos temporal sobre PostgreSQL + pgvector reales ----------------------------
+
+
+@pytest.fixture(scope="session")
+def database_factory() -> Iterator[DatabaseFactory]:
+    """Crea bases `ia_test_<uuid>` vacías en el servidor de Compose y las elimina al final."""
+    if not os.environ.get("DATABASE_URL"):
+        pytest.fail("DATABASE_URL no está definida: los tests de integración requieren PostgreSQL")
+    settings = Settings()  # type: ignore[call-arg]
+    admin_url = settings.test_database_admin_url.get_secret_value()
+    base_url = make_url(settings.database_url.get_secret_value())
+    admin_engine = create_engine(admin_url, isolation_level="AUTOCOMMIT")
+    created: list[str] = []
+
+    def create_database() -> str:
+        name = f"ia_test_{uuid.uuid4().hex}"
+        with admin_engine.connect() as connection:
+            connection.execute(text(f'CREATE DATABASE "{name}"'))
+        created.append(name)
+        return base_url.set(database=name).render_as_string(hide_password=False)
+
+    yield create_database
+
+    with admin_engine.connect() as connection:
+        for name in created:
+            connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+    admin_engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def migrated_database_url(database_factory: DatabaseFactory) -> str:
+    url = database_factory()
+    command.upgrade(alembic_config(url), "head")
+    return url
+
+
+@pytest.fixture(scope="session")
+def db_engine(migrated_database_url: str) -> Iterator[Engine]:
+    engine = create_engine(migrated_database_url)
+    yield engine
+    engine.dispose()
+
+
+def truncate_all_tables(engine: Engine) -> None:
+    tables = ", ".join(f'"{table.name}"' for table in Base.metadata.sorted_tables)
+    with engine.begin() as connection:
+        connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+def db_session(db_engine: Engine) -> Iterator[Session]:
+    """Sesión sobre la BD migrada compartida; vacía las tablas del modelo al terminar."""
+    session = Session(db_engine)
+    try:
+        yield session
+    finally:
+        session.close()
+        truncate_all_tables(db_engine)
+
+
+# --- Datasets sintéticos -------------------------------------------------------------------
+
+
+@pytest.fixture(scope="session")
+def samples_dir() -> Path:
+    container_dir = Path("/data/samples")
+    return container_dir if container_dir.is_dir() else REPO_ROOT / "data" / "samples"

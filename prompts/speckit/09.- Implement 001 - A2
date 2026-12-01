@@ -1,0 +1,46 @@
+/speckit-implement
+
+Continúa con la feature `001-ticket-import-indexing`.
+
+Implementa **exclusivamente el bloque A2 (T011–T031)** de `specs/001-ticket-import-indexing/tasks.md`.
+
+El bloque A1 ya está completado y validado.
+
+Antes de comenzar, revisa la Constitution v1.1.0, spec.md, plan.md, data-model.md, los contratos y tasks.md.
+
+### Instrucciones
+
+1. Implementa únicamente las tareas T011–T031, respetando sus dependencias.
+2. Conserva lo desarrollado durante A1. No regeneres el proyecto ni reestructures componentes ya aprobados sin necesidad.
+3. Implementa la configuración, logging, modelos ORM, migraciones y arnés de pruebas definidos para A2.
+4. Respeta estrictamente el modelo de datos aprobado, especialmente la separación entre resoluciones importadas y confirmadas por técnicos.
+5. Comprueba las restricciones de integridad, claves y relaciones de las tablas.
+6. Completa la configuración de Alembic y la dependencia de FastAPI respecto al servicio de migraciones según tasks.md.
+7. No implementes todavía importación CSV/JSON, embeddings, retrieval, agentes ni Streamlit.
+8. Escribe y ejecuta las pruebas previstas para A2, utilizando PostgreSQL y pgvector reales cuando corresponda.
+9. No relajes las pruebas ni alteres la especificación para conseguir resultados satisfactorios.
+10. Marca las tareas completadas únicamente después de verificar su funcionamiento.
+11. No hagas commits automáticos.
+
+### Verificación
+
+Ejecuta los comandos necesarios para comprobar:
+
+- Migraciones aplicadas correctamente.
+- Extensión pgvector disponible.
+- Restricciones e integridad del modelo relacional.
+- FastAPI operativo y conectado correctamente a PostgreSQL.
+- Pruebas de A2 satisfactorias.
+- Ruff y Mypy sin incidencias.
+
+### Informe final
+
+Indica:
+- Tareas completadas y pendientes.
+- Archivos creados o modificados.
+- Resultado real de las migraciones y pruebas.
+- Problemas encontrados y correcciones aplicadas.
+- Desviaciones respecto al plan.
+- Si se cumple el checkpoint A2.
+
+**Detente al finalizar A2. No avances a A3 ni a las historias de usuario.**

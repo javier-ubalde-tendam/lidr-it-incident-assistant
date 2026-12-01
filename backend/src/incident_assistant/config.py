@@ -1,0 +1,113 @@
+from typing import Literal, Self
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
+
+from incident_assistant.db.base import EMBEDDING_VECTOR_DIMENSIONS
+
+ADMIN_DATABASE_NAME = "postgres"
+
+
+class ConfigurationError(Exception):
+    """Configuración incoherente para la operación solicitada; nunca incluye valores."""
+
+
+class Settings(BaseSettings):
+    """Configuración por variables de entorno (contracts/configuration.md).
+
+    Los errores de validación no reproducen los valores recibidos (FR-042).
+    """
+
+    model_config = SettingsConfigDict(
+        extra="ignore",
+        env_ignore_empty=True,
+        hide_input_in_errors=True,
+    )
+
+    postgres_db: str = "incidents"
+    postgres_user: str = "incidents"
+    postgres_password: SecretStr | None = None
+    postgres_host_port: int = Field(default=5432, gt=0, le=65535)
+    database_url: SecretStr
+    test_database_admin_url_override: SecretStr | None = Field(
+        default=None, validation_alias="TEST_DATABASE_ADMIN_URL"
+    )
+
+    embedding_provider: Literal["openai", "none"] = "openai"
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = EMBEDDING_VECTOR_DIMENSIONS
+    embedding_batch_size: int = Field(default=64, gt=0)
+    embedding_timeout_seconds: float = Field(default=30, gt=0)
+    embedding_max_retries: int = Field(default=3, ge=0)
+    openai_api_key: SecretStr | None = None
+
+    chunk_max_chars: int = Field(default=2000, gt=0)
+    chunk_overlap_chars: int = Field(default=200, ge=0)
+
+    import_max_records: int = Field(default=10_000, gt=0)
+    import_max_file_mb: int = Field(default=50, gt=0)
+    import_default_timezone: str = "UTC"
+
+    search_default_top_k: int = Field(default=5, gt=0)
+    search_max_top_k: int = Field(default=50, gt=0)
+    search_min_similarity: float | None = Field(default=None, ge=0, le=1)
+    search_excerpt_chars: int = Field(default=300, gt=0)
+
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    log_format: Literal["json", "text"] = "json"
+
+    @field_validator("database_url", "test_database_admin_url_override")
+    @classmethod
+    def _valid_postgresql_url(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None:
+            return None
+        try:
+            url = make_url(value.get_secret_value())
+        except ArgumentError:
+            raise ValueError("debe ser una URL de SQLAlchemy válida") from None
+        if not url.drivername.startswith("postgresql"):
+            raise ValueError("debe ser una URL de PostgreSQL")
+        return value
+
+    @field_validator("import_default_timezone")
+    @classmethod
+    def _valid_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError, ValueError:
+            raise ValueError("debe ser un identificador de zona horaria IANA") from None
+        return value
+
+    @model_validator(mode="after")
+    def _check_consistency(self) -> Self:
+        if self.embedding_dimensions != EMBEDDING_VECTOR_DIMENSIONS:
+            raise ValueError(
+                "EMBEDDING_DIMENSIONS debe coincidir con la dimensión VECTOR(n) del esquema"
+            )
+        if self.chunk_overlap_chars >= self.chunk_max_chars:
+            raise ValueError("CHUNK_OVERLAP_CHARS debe ser menor que CHUNK_MAX_CHARS")
+        if self.search_default_top_k > self.search_max_top_k:
+            raise ValueError("SEARCH_DEFAULT_TOP_K no puede superar SEARCH_MAX_TOP_K")
+        return self
+
+    @property
+    def test_database_admin_url(self) -> SecretStr:
+        """Conexión con permiso CREATEDB para las bases temporales de test."""
+        if self.test_database_admin_url_override is not None:
+            return self.test_database_admin_url_override
+        url = make_url(self.database_url.get_secret_value()).set(database=ADMIN_DATABASE_NAME)
+        return SecretStr(url.render_as_string(hide_password=False))
+
+    def require_openai_api_key(self) -> SecretStr | None:
+        """Devuelve la clave si el proveedor es `openai`; `None` si no se indexa ni busca."""
+        if self.embedding_provider != "openai":
+            return None
+        if self.openai_api_key is None:
+            raise ConfigurationError(
+                "OPENAI_API_KEY es obligatoria con EMBEDDING_PROVIDER=openai "
+                "cuando la ejecución indexa o busca"
+            )
+        return self.openai_api_key
