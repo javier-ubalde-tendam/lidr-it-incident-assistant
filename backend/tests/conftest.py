@@ -5,6 +5,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from alembic import command
@@ -150,7 +151,32 @@ def db_session(db_engine: Engine) -> Iterator[Session]:
 # --- Datasets sintéticos -------------------------------------------------------------------
 
 
+@pytest.fixture
+def deps(db_engine: Engine, migrated_database_url: str) -> Iterator[Any]:
+    """Dependencias de la aplicación sobre la BD de pruebas; vacía las tablas al terminar."""
+    from incident_assistant.bootstrap import build_dependencies
+
+    settings = Settings(database_url=migrated_database_url, embedding_provider="none")  # type: ignore[call-arg]
+    dependencies = build_dependencies(settings)
+    try:
+        yield dependencies
+    finally:
+        dependencies.close()
+        truncate_all_tables(db_engine)
+
+
 @pytest.fixture(scope="session")
 def samples_dir() -> Path:
     container_dir = Path("/data/samples")
     return container_dir if container_dir.is_dir() else REPO_ROOT / "data" / "samples"
+
+
+@pytest.fixture(scope="session")
+def contracts_dir() -> Path:
+    """Contratos de la feature (`specs/001-.../contracts`), montados en `/specs` en Compose."""
+    container_dir = Path("/specs/001-ticket-import-indexing/contracts")
+    local_dir = REPO_ROOT / "specs" / "001-ticket-import-indexing" / "contracts"
+    directory = container_dir if container_dir.is_dir() else local_dir
+    if not directory.is_dir():
+        pytest.fail(f"No se encuentran los contratos de la feature en {directory}")
+    return directory

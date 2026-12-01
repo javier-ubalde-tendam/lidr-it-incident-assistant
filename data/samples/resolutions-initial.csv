@@ -1,0 +1,8 @@
+source_system,ticket_external_id,external_id,solution,diagnosis,notes,resolved_at,resolved_by,source_validation_status
+demo,INC0000917,RES-917,Reiniciar el contador de tóner de color desde el menú de servicio y reinstalar el cartucho.,Chip del cartucho no reconocido,,2025-02-11T16:30:00Z,Service Desk L2,approved
+demo,INC0000920,,Forzar la sincronización de grupos con gpupdate /force y reiniciar la sesión del usuario.,Token de acceso desactualizado,,2025-02-12T12:40:00Z,Service Desk L2,approved
+demo,INC0000931,RES-931,Conceder permiso de cámara a las aplicaciones de escritorio en Privacidad de Windows.,,Confirmado por el usuario,2025-02-14T11:00:00Z,Service Desk L2,approved
+demo,INC0001042,RES-77,Reparar el perfil de Outlook y reinstalar el complemento X.,Complemento incompatible,,2025-03-02T09:00:00Z,Service Desk L2,approved
+demo,INC0001043,,Actualizar el cliente VPN a la última versión y desactivar el ahorro de energía del adaptador Wi-Fi.,Controlador del adaptador obsoleto,,2025-03-03T15:00:00Z,Service Desk L2,approved
+demo,INC0001044,RES-1044,Desactivar programas de inicio innecesarios y ejecutar la limpieza de disco; sustituir el HDD por SSD si persiste.,Disco mecánico saturado,,2025-03-05T10:00:00Z,Service Desk L2,approved
+demo,INC0001054,RES-1054,Reinstalar el controlador de impresión a PDF.,,,2025-03-14T10:00:00Z,Service Desk L2,approved

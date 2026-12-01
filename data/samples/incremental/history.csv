@@ -1,0 +1,5 @@
+source_system,ticket_external_id,external_id,entry_at,author,entry_type,content
+demo,INC0001060,J-1060-1,2025-03-20T09:30:00Z,Agente SD,comment,Se solicita el código de error de la pantalla azul.
+demo,INC0001050,J-1050-1,2025-03-10T09:30:00Z,Agente SD,work_note,Se solicita al equipo de redes revisar el punto de acceso.
+demo,INC0001050,J-1050-2,2025-03-22T16:30:00Z,Redes,work_note,Sustituido el punto de acceso por un modelo con soporte de 5 GHz.
+demo,INC0001042,J-1042-1,2025-03-01T08:20:00Z,Agente SD,comment,Se solicita captura del error.

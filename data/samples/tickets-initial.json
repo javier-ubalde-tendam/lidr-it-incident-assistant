@@ -1,0 +1,326 @@
+{
+  "schema_version": "1.0",
+  "source_system": "demo",
+  "tickets": [
+    {
+      "external_id": "INC0000917",
+      "short_description": "Impresora de planta 2 no imprime en color",
+      "description": "Desde el lunes la impresora multifunción de la planta 2 solo imprime en blanco y negro. El panel indica tóner de color agotado pero se cambió el martes.",
+      "summary": "Impresora de planta 2 sin impresión en color",
+      "status": "Closed",
+      "category": "Hardware",
+      "priority": "4 - Low",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-02-10 09:00:00",
+      "resolved_at": "2025-02-11 16:30:00",
+      "closed_at": "2025-02-12 09:00:00",
+      "history": [
+        {
+          "external_id": "J-917-1",
+          "entry_at": "2025-02-10T09:20:00Z",
+          "author": "Agente SD",
+          "entry_type": "comment",
+          "content": "Se solicita el modelo exacto de la impresora."
+        },
+        {
+          "external_id": null,
+          "entry_at": "2025-02-11T16:00:00Z",
+          "author": "Técnico campo",
+          "entry_type": "work_note",
+          "content": "Chip del tóner sin reiniciar tras el cambio."
+        }
+      ],
+      "resolutions": [
+        {
+          "external_id": "RES-917",
+          "solution": "Reiniciar el contador de tóner de color desde el menú de servicio y reinstalar el cartucho.",
+          "diagnosis": "Chip del cartucho no reconocido",
+          "notes": null,
+          "resolved_at": "2025-02-11T16:30:00Z",
+          "resolved_by": "Service Desk L2",
+          "source_validation_status": "approved"
+        }
+      ]
+    },
+    {
+      "external_id": "INC0000920",
+      "short_description": "No se puede abrir la carpeta compartida de Contabilidad",
+      "description": "Al acceder a la carpeta compartida de Contabilidad aparece el error de acceso denegado aunque el usuario pertenece al grupo.",
+      "summary": null,
+      "status": "Resolved",
+      "category": "Accesos",
+      "priority": "3 - Moderate",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-02-12 10:05:00",
+      "resolved_at": "2025-02-12 12:40:00",
+      "closed_at": null,
+      "history": [
+        {
+          "external_id": "J-920-1",
+          "entry_at": "2025-02-12T10:30:00Z",
+          "author": "Agente SD",
+          "entry_type": "work_note",
+          "content": "Se comprueba la pertenencia al grupo de seguridad."
+        }
+      ],
+      "resolutions": [
+        {
+          "external_id": null,
+          "solution": "Forzar la sincronización de grupos con gpupdate /force y reiniciar la sesión del usuario.",
+          "diagnosis": "Token de acceso desactualizado",
+          "notes": null,
+          "resolved_at": "2025-02-12T12:40:00Z",
+          "resolved_by": "Service Desk L2",
+          "source_validation_status": "approved"
+        }
+      ]
+    },
+    {
+      "external_id": "INC0000931",
+      "short_description": "Teams no detecta la cámara web",
+      "description": "Microsoft Teams indica que no hay cámara disponible; en otras aplicaciones la cámara funciona correctamente.",
+      "summary": null,
+      "status": "Closed",
+      "category": "Software",
+      "priority": "2 - High",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-02-14 08:00:00",
+      "resolved_at": "2025-02-14 11:00:00",
+      "closed_at": "2025-02-15 08:00:00",
+      "history": [],
+      "resolutions": [
+        {
+          "external_id": "RES-931",
+          "solution": "Conceder permiso de cámara a las aplicaciones de escritorio en Privacidad de Windows.",
+          "diagnosis": null,
+          "notes": "Confirmado por el usuario",
+          "resolved_at": "2025-02-14T11:00:00Z",
+          "resolved_by": "Service Desk L2",
+          "source_validation_status": "approved"
+        }
+      ]
+    },
+    {
+      "external_id": "INC0001042",
+      "short_description": "Outlook no arranca",
+      "description": "Tras la actualización de Office, Outlook se cierra al abrirse y muestra un error de complemento.",
+      "summary": "Outlook falla al iniciar tras actualización",
+      "status": "Resolved",
+      "category": "Software",
+      "priority": "3 - Moderate",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-01 08:15:00",
+      "resolved_at": "2025-03-02 09:00:00",
+      "closed_at": null,
+      "history": [
+        {
+          "external_id": "J-1042-1",
+          "entry_at": "2025-03-01T08:20:00Z",
+          "author": "Agente SD",
+          "entry_type": "comment",
+          "content": "Se solicita captura del error."
+        },
+        {
+          "external_id": "J-1042-2",
+          "entry_at": "2025-03-01T10:45:00Z",
+          "author": "Agente SD",
+          "entry_type": "work_note",
+          "content": "Reproducido en el equipo del usuario con el complemento X activo."
+        }
+      ],
+      "resolutions": [
+        {
+          "external_id": "RES-77",
+          "solution": "Reparar el perfil de Outlook y reinstalar el complemento X.",
+          "diagnosis": "Complemento incompatible",
+          "notes": null,
+          "resolved_at": "2025-03-02T09:00:00Z",
+          "resolved_by": "Service Desk L2",
+          "source_validation_status": "approved"
+        }
+      ]
+    },
+    {
+      "external_id": "INC0001043",
+      "short_description": "VPN corporativa se desconecta cada pocos minutos",
+      "description": "La conexión VPN se corta a los cinco minutos aproximadamente cuando el usuario trabaja desde casa con Wi-Fi.",
+      "summary": null,
+      "status": "Resuelto",
+      "category": "Red",
+      "priority": "3 - Moderate",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-03 09:10:00",
+      "resolved_at": "2025-03-03 15:00:00",
+      "closed_at": null,
+      "history": [
+        {
+          "external_id": "J-1043-1",
+          "entry_at": "2025-03-03T09:40:00Z",
+          "author": "Agente SD",
+          "entry_type": "comment",
+          "content": "Se pide al usuario que pruebe con cable de red."
+        }
+      ],
+      "resolutions": [
+        {
+          "external_id": null,
+          "solution": "Actualizar el cliente VPN a la última versión y desactivar el ahorro de energía del adaptador Wi-Fi.",
+          "diagnosis": "Controlador del adaptador obsoleto",
+          "notes": null,
+          "resolved_at": "2025-03-03T15:00:00Z",
+          "resolved_by": "Service Desk L2",
+          "source_validation_status": "approved"
+        }
+      ]
+    },
+    {
+      "external_id": "INC0001044",
+      "short_description": "Equipo muy lento al arrancar",
+      "description": "El portátil tarda más de diez minutos en llegar al escritorio y el disco aparece al 100% de uso.",
+      "summary": null,
+      "status": "Cerrado",
+      "category": "Hardware",
+      "priority": "3 - Moderate",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-04 07:55:00",
+      "resolved_at": "2025-03-05 10:00:00",
+      "closed_at": "2025-03-06 09:00:00",
+      "history": [],
+      "resolutions": [
+        {
+          "external_id": "RES-1044",
+          "solution": "Desactivar programas de inicio innecesarios y ejecutar la limpieza de disco; sustituir el HDD por SSD si persiste.",
+          "diagnosis": "Disco mecánico saturado",
+          "notes": null,
+          "resolved_at": "2025-03-05T10:00:00Z",
+          "resolved_by": "Service Desk L2",
+          "source_validation_status": "approved"
+        }
+      ]
+    },
+    {
+      "external_id": "INC0001050",
+      "short_description": "Wi-Fi corporativo intermitente en la sala de reuniones",
+      "description": "En la sala de reuniones 3 la red Wi-Fi corporativa se cae varias veces durante las videollamadas.",
+      "summary": null,
+      "status": "In Progress",
+      "category": "Red",
+      "priority": "2 - High",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-10 09:00:00",
+      "resolved_at": null,
+      "closed_at": null,
+      "history": [
+        {
+          "external_id": "J-1050-1",
+          "entry_at": "2025-03-10T09:30:00Z",
+          "author": "Agente SD",
+          "entry_type": "work_note",
+          "content": "Se solicita al equipo de redes revisar el punto de acceso."
+        }
+      ],
+      "resolutions": []
+    },
+    {
+      "external_id": "INC0001051",
+      "short_description": "Solicitud de acceso al repositorio documental",
+      "description": "Se solicita acceso de lectura al repositorio documental del departamento de Calidad.",
+      "summary": null,
+      "status": "New",
+      "category": "Accesos",
+      "priority": "4 - Low",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-11 12:00:00",
+      "resolved_at": null,
+      "closed_at": null,
+      "history": [],
+      "resolutions": []
+    },
+    {
+      "external_id": "INC0001052",
+      "short_description": "Disco lleno en portátil de dirección",
+      "description": "El portátil indica poco espacio en disco y no permite instalar actualizaciones de Windows.",
+      "summary": null,
+      "status": "On Hold",
+      "category": "Hardware",
+      "priority": "3 - Moderate",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-12 08:30:00",
+      "resolved_at": null,
+      "closed_at": null,
+      "history": [
+        {
+          "external_id": "J-1052-1",
+          "entry_at": "2025-03-12T09:00:00Z",
+          "author": "Agente SD",
+          "entry_type": "comment",
+          "content": "A la espera de que el usuario libere espacio o autorice la limpieza."
+        }
+      ],
+      "resolutions": []
+    },
+    {
+      "external_id": "INC0001053",
+      "short_description": "Duplicado de la incidencia de Outlook",
+      "description": "Incidencia registrada por error; es un duplicado de otra ya abierta sobre Outlook.",
+      "summary": null,
+      "status": "Canceled",
+      "category": "Software",
+      "priority": "4 - Low",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-12 08:45:00",
+      "resolved_at": null,
+      "closed_at": null,
+      "history": [],
+      "resolutions": []
+    },
+    {
+      "external_id": "INC0001054",
+      "short_description": "Impresión a PDF genera ficheros vacíos",
+      "description": "Al imprimir a PDF desde el navegador se generan ficheros de cero bytes.",
+      "summary": null,
+      "status": "In Progress",
+      "category": "Software",
+      "priority": "3 - Moderate",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-13 10:00:00",
+      "resolved_at": "2025-03-14 10:00:00",
+      "closed_at": null,
+      "history": [
+        {
+          "external_id": "J-1054-1",
+          "entry_at": "2025-03-15T08:00:00Z",
+          "author": "Usuario",
+          "entry_type": "comment",
+          "content": "El problema ha vuelto a aparecer; se reabre la incidencia."
+        }
+      ],
+      "resolutions": [
+        {
+          "external_id": "RES-1054",
+          "solution": "Reinstalar el controlador de impresión a PDF.",
+          "diagnosis": null,
+          "notes": null,
+          "resolved_at": "2025-03-14T10:00:00Z",
+          "resolved_by": "Service Desk L2",
+          "source_validation_status": "approved"
+        }
+      ]
+    },
+    {
+      "external_id": "INC0001055",
+      "short_description": "Cuenta bloqueada tras cambio de contraseña",
+      "description": "El usuario cambió su contraseña y su cuenta quedó bloqueada en todos los sistemas corporativos.",
+      "summary": null,
+      "status": "Resolved",
+      "category": "Accesos",
+      "priority": "2 - High",
+      "assignment_group": "Service Desk L2",
+      "opened_at": "2025-03-16 08:05:00",
+      "resolved_at": "2025-03-16 08:50:00",
+      "closed_at": null,
+      "history": [],
+      "resolutions": []
+    }
+  ]
+}

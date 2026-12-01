@@ -54,6 +54,7 @@ services:
         condition: service_healthy
     volumes:
       - ./data:/data:ro
+      - ./specs:/specs:ro
       - ./reports:/reports
 
 volumes:

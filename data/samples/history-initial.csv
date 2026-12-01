@@ -1,0 +1,10 @@
+source_system,ticket_external_id,external_id,entry_at,author,entry_type,content
+demo,INC0000917,J-917-1,2025-02-10T09:20:00Z,Agente SD,comment,Se solicita el modelo exacto de la impresora.
+demo,INC0000917,,2025-02-11T16:00:00Z,Técnico campo,work_note,Chip del tóner sin reiniciar tras el cambio.
+demo,INC0000920,J-920-1,2025-02-12T10:30:00Z,Agente SD,work_note,Se comprueba la pertenencia al grupo de seguridad.
+demo,INC0001042,J-1042-1,2025-03-01T08:20:00Z,Agente SD,comment,Se solicita captura del error.
+demo,INC0001042,J-1042-2,2025-03-01T10:45:00Z,Agente SD,work_note,Reproducido en el equipo del usuario con el complemento X activo.
+demo,INC0001043,J-1043-1,2025-03-03T09:40:00Z,Agente SD,comment,Se pide al usuario que pruebe con cable de red.
+demo,INC0001050,J-1050-1,2025-03-10T09:30:00Z,Agente SD,work_note,Se solicita al equipo de redes revisar el punto de acceso.
+demo,INC0001052,J-1052-1,2025-03-12T09:00:00Z,Agente SD,comment,A la espera de que el usuario libere espacio o autorice la limpieza.
+demo,INC0001054,J-1054-1,2025-03-15T08:00:00Z,Usuario,comment,El problema ha vuelto a aparecer; se reabre la incidencia.

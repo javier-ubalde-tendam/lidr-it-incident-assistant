@@ -1,0 +1,6 @@
+source_system,ticket_external_id,external_id,solution,diagnosis,notes,resolved_at,resolved_by,source_validation_status
+demo,INC0001060,RES-1060,Actualizar el firmware de la estación de acoplamiento y el controlador gráfico.,Controlador gráfico desactualizado,,2025-03-20T13:00:00Z,Service Desk L2,approved
+demo,INC0001062,,Restablecer los componentes de Windows Update y los permisos de la carpeta SoftwareDistribution.,Permisos incorrectos en la carpeta de actualizaciones,,2025-03-22T09:00:00Z,Service Desk L2,approved
+demo,INC0001050,,Sustituir el punto de acceso de la sala 3 y fijar el canal de 5 GHz.,Punto de acceso defectuoso,,2025-03-22T17:00:00Z,Service Desk L2,approved
+demo,INC0001042,RES-77,Reparar el perfil de Outlook y reinstalar el complemento X.,Complemento incompatible,,2025-03-02T09:00:00Z,Service Desk L2,approved
+demo,INC0000917,RES-917,"Reiniciar el contador de tóner de color desde el menú de servicio, reinstalar el cartucho y actualizar el firmware de la impresora.",Chip del cartucho no reconocido,,2025-02-11T16:30:00Z,Service Desk L2,approved
