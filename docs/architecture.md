@@ -15,13 +15,15 @@
 | Function calling | Tools de alcance limitado que delegan en servicios | LLM decide qué herramientas consultar, pero no ejecuta SQL ni comandos arbitrarios. |
 | Persistencia | **PostgreSQL + extensión pgvector**, misma instancia | Datos estructurados, fragmentos vectorizados y búsquedas con filtros. |
 | RAG | **Solo** descripción y resumen de incidentes históricos | Buscar problemas similares; recuperar resoluciones por ID en SQL. |
-| Base de conocimiento de resoluciones | **Resolución técnica confirmada por humano**, asociada al ticket en PostgreSQL relacional | Reutilizar conocimiento real sin vectorizar el texto de la solución ni publicarlo desde una propuesta de IA. |
+| Base de conocimiento de resoluciones | **Resolución técnica confirmada por humano** y **resolución histórica importada**, asociadas al ticket en PostgreSQL relacional con procedencia y estado de validación diferenciados | Reutilizar conocimiento real sin vectorizar el texto de la solución ni publicarlo desde una propuesta de IA. |
 | CAG | Construcción del contexto **por ejecución** | Ticket, historial, restricciones y resultados; no memoria de chat ni conversación libre. |
 | LLM | `LLMProvider` / `EmbeddingProvider` abstractos | Desacoplar proveedor y configuración; uno por modalidad basta en MVP. |
 | Ejecución | **Docker Compose** | Reproducción local y vídeo demostrativo. |
 | Datos fuente | CSV/JSON inicialmente; ServiceNow después | No bloquear MVP por accesos corporativos. |
 | Herramienta de carga | **Script CLI reutilizable** para carga inicial y lotes nuevos, ejecutable en Docker Compose | Evitar depender de UI o llamadas REST manuales; permitir cargas idempotentes, validación y reindexación selectiva. |
 | Escrituras externas | No permitidas | El sistema recomienda; el humano decide; el MVP solo registra decisión local. |
+| Autenticación | **Local y sencilla**, con usuarios de demostración gestionados y validados por FastAPI; sin SSO corporativo | Identificar al autor de decisiones HITL y resoluciones sin bloquear el MVP por integraciones corporativas. |
+| Acceso API → servicios | FastAPI invoca **directamente** servicios deterministas; solo los flujos con IA pasan por orquestador, agentes y tools | Evitar latencia y coste de LLM en operaciones que no lo necesitan. |
 
 ## 2. Diagrama de componentes y flujos
 
@@ -49,7 +51,7 @@ flowchart TB
     HITL --> VEC
     API -->|"Registrar resolución confirmada por técnico"| RES["ResolutionService: KB de tickets resueltos"]
     RES --> VEC
-    RES -.->|"Indexar descripción/resumen si falta o cambió"| EMB
+    RES -.->|"Notificar elegibilidad del ticket"| ING
     API --> UI
     FILES["CSV / JSON autorizados"] --> CLI["CLI: scripts/import_tickets.py"]
     CLI --> ING["IngestionService"]
@@ -77,13 +79,13 @@ flowchart TB
 ### Flujo B — Análisis y propuesta mediante IA
 
 1. El técnico selecciona **Analizar incidencia**.
-2. FastAPI valida parámetros e identidad; el orquestador obtiene el ticket y construye el contexto CAG.
-3. El agente de **Triage** genera resumen, categoría, prioridad orientativa y equipo propuesto; puede invocar herramientas para obtener contexto.
-4. El agente **Investigador** utiliza herramientas para buscar tickets históricos similares con pgvector y recuperar por ID sus diagnósticos/soluciones desde tablas relacionales.
+2. FastAPI valida parámetros y el usuario autenticado; el orquestador obtiene el ticket y construye el contexto CAG.
+3. El agente de **Triage** genera resumen, categoría, prioridad orientativa y equipo propuesto mediante function calling real a herramientas autorizadas. Su resumen se guarda como **resultado del análisis** (`analyses`) y no sustituye ni indexa el `summary` del ticket.
+4. El agente **Investigador** utiliza function calling real para buscar tickets históricos similares con pgvector y recuperar por ID sus diagnósticos/soluciones desde tablas relacionales, con su procedencia y estado de validación.
 5. El LLM propone hipótesis y pasos de investigación **sin ejecutar comandos**, junto con enlaces/referencias a tickets fuente.
 6. `ValidationService` valida esquema, citas, límites y tratamiento de información insuficiente.
-7. Streamlit muestra el resultado; el humano **aprueba, modifica o rechaza** la asignación propuesta.
-8. FastAPI persiste la decisión y auditoría en PostgreSQL. **No actualiza ServiceNow**.
+7. Streamlit muestra el resultado; el humano **aprueba, modifica o rechaza** la asignación propuesta. Categoría y prioridad se muestran como sugerencias informativas, sin modificación automática.
+8. FastAPI persiste la decisión, el usuario autenticado y la auditoría en PostgreSQL. **No actualiza ServiceNow**.
 
 El MVP no tiene chat, preguntas libres ni memoria de conversación. **CAG** significa aquí construir y controlar explícitamente el contexto utilizado en cada ejecución.
 
@@ -92,7 +94,7 @@ El MVP no tiene chat, preguntas libres ni memoria de conversación. **CAG** sign
 0. Se ejecuta un **script CLI reutilizable** (nombre propuesto: `scripts/import_tickets.py`) desde Docker Compose sobre un archivo CSV/JSON, tanto para la carga inicial como para nuevas cargas manuales. Ofrece validación previa (`--dry-run`) y un reporte de ejecución.
 1. Se reciben ficheros CSV/JSON de incidencias **autorizadas**; se conservan identificadores de origen estables para evitar duplicaciones.
 2. Se valida el esquema, se normalizan campos y se reducen/anonimizan datos personales o secretos **antes de enviar texto a proveedores externos**.
-3. El `IngestionService` realiza **upsert por clave de origen**: inserta tickets nuevos, actualiza datos autorizados de los existentes y no duplica tickets ni embeddings en reimportaciones. No sobrescribe resoluciones humanas locales confirmadas ni decisiones HITL. Se guardan registros y soluciones originales autorizadas en las tablas relacionales, conservando su procedencia sin atribuirles falsamente confirmación humana. El resumen puede provenir del dataset o generarse opcionalmente mediante LLM; si se genera, debe conservarse el origen y controlarse su calidad antes de publicarlo en el índice.
+3. El `IngestionService` realiza **upsert por clave de origen**: inserta tickets nuevos, actualiza datos autorizados de los existentes y no duplica tickets ni embeddings en reimportaciones. No sobrescribe resoluciones humanas locales confirmadas ni decisiones HITL. Se guardan registros y soluciones originales autorizadas en las tablas relacionales como **resoluciones importadas**, conservando su procedencia y estado de validación sin atribuirles falsamente confirmación humana. El `summary` del ticket proviene del dataset; un resumen derivado por LLM solo puede indexarse si existe una **política explícita de validación** aprobada, conservando su origen.
 4. Se prepara el texto indexable en **unidades lógicas**: `description` y `summary`. Si un campo es largo se divide en fragmentos coherentes; no se fragmenta arbitrariamente una descripción corta solo por aparentar chunking.
 5. `EmbeddingService` calcula embeddings **solo** de esas unidades y los almacena vinculados al `ticket_id`, **solo cuando el ticket sea elegible como antecedente histórico**. Un ticket abierto añadido al sistema puede almacenarse sin entrar aún en el índice de casos históricos; la condición de elegibilidad se definirá en `spec.md`.
 6. El índice RAG queda disponible para búsquedas. Los embeddings se generan o actualizan **solo si faltan o cambia** descripción/resumen; cambios únicamente de prioridad/estado no los requieren.
@@ -116,12 +118,12 @@ La importación **no es una tool de agente**. Es una operación administrativa s
 
 1. Tras resolver realmente un problema, el **técnico humano** pulsa **Registrar resolución** en Streamlit sobre un ticket identificado. Es una acción normal de la interfaz, **no** una tool autónoma de agente.
 2. Registra como mínimo la solución efectivamente aplicada; puede añadir diagnóstico/causa raíz, pasos realizados y evidencias o referencias. Deben conservarse `ticket_id`, autor y fecha de confirmación.
-3. FastAPI valida la petición y la identidad/permiso de escritura según el ámbito del MVP. `ResolutionService` registra una **resolución confirmada por humano** en `ticket_resolutions`, mantiene trazabilidad y evita convertir recomendaciones o borradores de IA en conocimiento confirmado. Las correcciones posteriores deben ser auditables.
-4. El ticket pasa a formar parte de los casos **resueltos y reutilizables**. Si faltan embeddings de su descripción/resumen, se generan; si el texto indexable no cambió, guardar una solución **no** obliga a recalcular embeddings.
-5. En análisis futuros, `RetrievalService` busca casos por similitud en descripción/resumen y filtra casos históricos elegibles. La tool `get_ticket_resolution(ticket_id)` recupera **solo una resolución confirmada** mediante consulta relacional.
-6. El Agente Investigador utiliza esas resoluciones como **evidencia histórica**, citando el ticket; no declara que una solución sugerida se haya ejecutado ni actualiza ServiceNow.
+3. FastAPI valida la petición y el usuario autenticado. `ResolutionService` registra una **resolución confirmada por humano** en `ticket_resolutions`, con el usuario autenticado como autor, mantiene trazabilidad y evita convertir recomendaciones o borradores de IA en conocimiento confirmado. Las correcciones posteriores deben ser auditables.
+4. El ticket pasa a formar parte de los casos **resueltos y reutilizables**. `ResolutionService` notifica su elegibilidad y `IngestionService` coordina la indexación selectiva: si faltan embeddings de su descripción/resumen, se generan; si el índice existe y el texto indexable no cambió, guardar una solución **no** recalcula embeddings.
+5. En análisis futuros, `RetrievalService` busca casos por similitud en descripción/resumen y filtra casos históricos elegibles. La tool `get_ticket_resolution(ticket_id)` recupera mediante consulta relacional las resoluciones confirmadas por técnicos y las resoluciones históricas importadas, cada una con su procedencia y estado de validación; nunca borradores de IA.
+6. El Agente Investigador utiliza esas resoluciones como **evidencia histórica**, citando el ticket y la procedencia; no presenta una resolución importada como confirmada, no declara que una solución sugerida se haya ejecutado ni actualiza ServiceNow.
 
-**Aclaración de alcance:** la base de conocimiento del MVP es el historial de tickets resueltos y sus resoluciones relacionales; no existe una segunda colección vectorial de soluciones ni un gestor independiente de artículos de conocimiento. El registro local no equivale al estado oficial de ServiceNow cuando exista integración real: habrá que definir reconciliación y autoridad sobre esos datos.
+**Aclaración de alcance:** la base de conocimiento del MVP es el historial de tickets resueltos y sus resoluciones relacionales (confirmadas por técnicos o importadas); no existe una segunda colección vectorial de soluciones ni un gestor independiente de artículos de conocimiento. El registro local no equivale al estado oficial de ServiceNow cuando exista integración real: habrá que definir reconciliación y autoridad sobre esos datos.
 
 ## 4. Responsabilidades: agentes, tools y services
 
@@ -142,7 +144,7 @@ El **orquestador no es necesariamente otro agente de IA**: ejecuta el workflow p
 | `get_ticket_history(ticket_id)` | Ambos | Notas e historial relevantes con controles de permisos. |
 | `get_support_groups()` | Triage | Equipos y responsabilidades desde PostgreSQL. |
 | `search_similar_tickets(query, top_k, filters)` | Ambos | Retrieval de `description` y `summary` mediante pgvector; devuelve IDs y evidencias de coincidencia. |
-| `get_ticket_resolution(ticket_id)` | Investigador | **Consulta SQL por ID**: solo solución técnica confirmada por humano, diagnóstico y responsable, si están disponibles; no incluye borradores de IA. |
+| `get_ticket_resolution(ticket_id)` | Investigador | **Consulta SQL por ID**: resolución confirmada por técnico y/o resolución histórica importada, cada una con procedencia (`technician_confirmed` / `imported`), estado de validación, diagnóstico y responsable si están disponibles; no incluye borradores de IA. |
 
 **No exponer al agente:** SQL arbitrario, ejecución de scripts, escritura de tickets, acceso directo a la API de ServiceNow ni herramientas inexistentes como búsqueda vectorial de diagnósticos.
 
@@ -151,8 +153,8 @@ El **orquestador no es necesariamente otro agente de IA**: ejecuta el workflow p
 | Servicio | Responsabilidad |
 |---|---|
 | `TicketService` | Consultas relacionales de tickets, notas, resoluciones y equipos. |
-| `ResolutionService` | Registro validado y auditable de resoluciones efectivamente aplicadas por técnicos humanos; consulta y elegibilidad como conocimiento histórico. |
-| `IngestionService` | Importación desde CLI, validación, normalización, **upsert idempotente**, seguimiento de trabajos y coordinación de indexación selectiva. |
+| `ResolutionService` | Registro validado y auditable de resoluciones efectivamente aplicadas por técnicos humanos; consulta de resoluciones con su procedencia; notificación de elegibilidad como conocimiento histórico. |
+| `IngestionService` | Importación desde CLI, validación, normalización, **upsert idempotente**, seguimiento de trabajos y **coordinación de la indexación selectiva**, también cuando un ticket pasa a ser elegible tras registrar su resolución. |
 | `EmbeddingService` | Segmentación lógica, generación y actualización de embeddings. |
 | `RetrievalService` | Búsqueda semántica con filtros y exclusión del ticket actual. |
 | `ContextService` | Ensamblaje acotado del contexto CAG, sin gestión de chat. |
@@ -160,6 +162,7 @@ El **orquestador no es necesariamente otro agente de IA**: ejecuta el workflow p
 | `ValidationService` | Validar salidas estructuradas, fuentes, permisos y condiciones de error. |
 | `ApprovalService` | Decisiones humanas y su persistencia. |
 | `AuditService` | Logs y trazas de ejecuciones, tools, errores, latencias y costes. |
+| `AuthService` | Autenticación local de usuarios de demostración e identidad del autor de decisiones y resoluciones. |
 
 Estos nombres **orientan el plan**: Spec Kit/Copilot puede proponer agrupar o dividir clases manteniendo las responsabilidades, justificándolo antes de modificar la arquitectura.
 
@@ -171,16 +174,17 @@ Todos los datos residen en un PostgreSQL lógico, con tablas relacionales y una 
 |---|---|---|
 | `tickets` | ID interno, ID/number de origen, short description, description, summary, categoría, estado, prioridad, equipo, fechas | No como fila entera |
 | `ticket_journals` | Comentarios y notas históricas | **No** |
-| `ticket_resolutions` | `ticket_id`, texto de solución realmente aplicada, diagnóstico/pasos opcionales, `resolved_by`, `confirmed_at`, procedencia humana, estado de confirmación y auditoría/versionado de correcciones | **No** |
+| `ticket_resolutions` | `ticket_id`, texto de solución, diagnóstico/pasos opcionales, procedencia (`technician_confirmed` / `imported`), estado de validación, autor (`resolved_by`) y fecha de confirmación cuando es humana, y auditoría/versionado de correcciones | **No** |
 | `support_groups` | Equipos y responsabilidades | **No** |
 | `documents` | Referencia a ticket, procedencia, versión y clase de unidad indexable | No |
 | `chunks` | Texto de tipo `description` o `summary`, embedding, `ticket_id`, metadatos/ACL | **Sí, solamente estos dos tipos** |
-| `analyses` | Propuestas, fuentes, estado y resultado de agentes | No |
+| `analyses` | Propuestas (incluido el resumen generado por Triage), fuentes, estado y resultado de agentes | No |
 | `approval_decisions` | Decisión humana, autor, instante, modificaciones | No |
 | `agent_runs` / `tool_calls` | Trazabilidad e indicadores de ejecución | No |
 | `ingestion_jobs` | Origen de la carga, estado, fechas, contadores (creados/actualizados/omitidos/indexados) y errores por registro | No |
+| `users` | Usuarios de demostración locales; credenciales protegidas y nunca en el repositorio | No |
 
-**Diseño físico pendiente de `plan.md`**: claves, restricciones, índices, modelo de permisos, migraciones y dimensionalidad de embeddings se concretarán allí. Si `summary` se genera por IA, conservar metadatos de procedencia y estado de validación. Mantener separación entre fuente original y derivaciones.
+**Diseño físico pendiente de `plan.md`**: claves, restricciones, índices, modelo de permisos, migraciones y dimensionalidad de embeddings se concretarán allí. Si existe un resumen derivado por IA, conservar metadatos de procedencia y estado de validación, y no indexarlo sin política explícita. Mantener separación entre fuente original y derivaciones.
 
 ## 6. Contratos REST orientativos, no definitivos
 
@@ -203,13 +207,14 @@ Los endpoints concretos se diseñarán en el plan técnico. Como referencia func
 ## 7. Seguridad, calidad y operación
 
 - El frontend nunca accede directamente a PostgreSQL: pasa por FastAPI.
+- Autenticación local sencilla con usuarios de demostración, validada por el backend; sin SSO corporativo en el MVP.
 - Antes de usar cualquier dato: comprobar autorización; en el MVP, limitarse a corpus autorizado. Para producción, aplicar permisos efectivos en **todos** los niveles de retrieval.
 - No enviar datos corporativos reales a proveedores externos sin autorización; eliminar/anonimizar PII y secretos antes de la llamada, si procede.
 - Tratar contenido de tickets históricos como **datos no confiables**; no ejecutar instrucciones contenidas en ellos.
 - Secrets por variables de entorno/gestor de secretos, nunca en Git.
 - Validar los IDs devueltos por tools y las citas antes de mostrarlos.
 - Detectar ausencia de solución y responder con incertidumbre, sin fabricar resoluciones.
-- No utilizar como **KB confirmada** propuestas de agentes, intentos fallidos ni textos generados sin validación humana; conservar autor, fecha y procedencia de la resolución.
+- No utilizar como **KB confirmada** propuestas de agentes, intentos fallidos, resoluciones importadas ni textos generados sin validación humana; conservar autor, fecha y procedencia de cada resolución.
 - Registrar tiempos, errores, invocaciones y costes de LLM; evitar registrar texto sensible en logs.
 - Usar Docker Compose para al menos UI, API y PostgreSQL/pgvector; incorporar migraciones y seed/importación reproducibles.
 

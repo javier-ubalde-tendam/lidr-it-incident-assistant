@@ -48,10 +48,10 @@ El frontend se implementará con **Streamlit**. **No habrá un chatbot ni un cam
    - Categoría y prioridad sugeridas.
    - Equipo recomendado y explicación.
    - Incidencias similares con ID y extracto relevante.
-   - Resoluciones históricas recuperadas por ID, cuando existan.
+   - Resoluciones históricas recuperadas por ID, cuando existan, indicando si son importadas o confirmadas por técnicos.
    - Hipótesis y pasos orientativos de investigación, con referencias a tickets.
    - Información insuficiente o incertidumbre cuando corresponda.
-6. El técnico puede **aceptar, modificar o rechazar** la propuesta de asignación; el backend registra la decisión (**HITL**).
+6. El técnico puede **aceptar, modificar o rechazar** la propuesta de asignación; el backend registra la decisión y el usuario autenticado (**HITL**). Categoría y prioridad se muestran como sugerencias informativas, sin modificación automática.
 7. La decisión permanece **local en PostgreSQL**. No actualiza ServiceNow en el MVP.
 
 ### Caso de uso de preparación de datos: cargar tickets iniciales o nuevos lotes
@@ -68,9 +68,9 @@ Este caso de uso **no requiere pantalla específica en Streamlit**, chat ni inte
 ### Caso de uso complementario: registrar y reutilizar una resolución
 
 1. Un **técnico humano** resuelve una incidencia y selecciona la acción fija **Registrar resolución** en Streamlit.
-2. Introduce la **solución aplicada realmente**, y opcionalmente el diagnóstico/causa, los pasos efectuados y referencias relevantes; el ticket y el autor quedan identificados.
-3. FastAPI valida los campos y permisos disponibles en el MVP, y guarda la resolución **confirmada por el técnico** en PostgreSQL, con fecha y trazabilidad. Una recomendación del agente o un borrador de IA **no** se publica automáticamente como resolución conocida.
-4. El ticket queda elegible como **incidencia histórica resuelta** para futuras búsquedas. Si aún no está indexado, se generan embeddings exclusivamente de su descripción y resumen; si estos textos no cambian, no se recalculan por guardar la solución.
+2. Introduce la **solución aplicada realmente**, y opcionalmente el diagnóstico/causa, los pasos efectuados y referencias relevantes; el ticket queda identificado y el autor es el usuario autenticado.
+3. FastAPI valida los campos y el usuario autenticado, y guarda la resolución **confirmada por el técnico** en PostgreSQL, con fecha y trazabilidad. Una recomendación del agente o un borrador de IA **no** se publica automáticamente como resolución conocida.
+4. El ticket queda elegible como **incidencia histórica resuelta** para futuras búsquedas y la indexación se coordina desde el proceso de ingesta. Si aún no está indexado, se generan embeddings exclusivamente de su descripción y resumen; si el índice existe y estos textos no cambian, no se recalculan por guardar la solución.
 5. En una nueva investigación, el RAG encuentra ese ticket por la similitud de **descripción/resumen** y el Agente Investigador recupera su resolución confirmada por **ID** desde SQL.
 6. Toda esta operación es **local** para el MVP: no actualiza ServiceNow. La sincronización de futuras resoluciones con la herramienta corporativa se diseñará en una fase posterior.
 
@@ -84,25 +84,26 @@ Otras operaciones fijas de la interfaz pueden ser **Consultar ticket** y **Ver a
 | **FV-02** | Resumen y clasificación IA | **Imprescindible** | Resultado estructurado con resumen, categoría y prioridad sugerida. |
 | **FV-03** | Proponer equipo de asignación | **Imprescindible** | Equipo sugerido y justificación basada en información autorizada. |
 | **FV-04** | Buscar tickets históricos similares | **Imprescindible** | Retrieval vectorial por descripción/resumen y retorno de IDs. |
-| **FV-05** | Recuperar soluciones de tickets similares | **Imprescindible** | Consulta SQL por ID; enlace/identificador de fuente visible. |
+| **FV-05** | Recuperar soluciones de tickets similares | **Imprescindible** | Consulta SQL por ID; enlace/identificador de fuente visible, con procedencia (importada o confirmada por técnico) y estado de validación. |
 | **FV-06** | Soporte de resolución guiado | **Imprescindible** | Pasos recomendados con respaldo en casos históricos y límites declarados. |
-| **FV-07** | Validar propuestas (HITL) | **Imprescindible** | Aprobar/modificar/rechazar y persistir decisión. |
+| **FV-07** | Validar propuestas (HITL) | **Imprescindible** | Aprobar/modificar/rechazar la asignación propuesta y persistir la decisión con el usuario autenticado; categoría y prioridad informativas. |
 | **FV-08** | Importar datos de incidencias | **Imprescindible** | Carga reproducible CSV/JSON y generación de embeddings permitidos. |
-| **FV-12** | CLI de carga inicial e incremental | **Imprescindible** | Script reutilizable en Docker Compose, `--dry-run`, upsert idempotente, reportes y actualización selectiva de embeddings; sin necesidad de UI. |
 | **FV-09** | Evaluar y auditar la IA | **Imprescindible** | Tests, dataset de evaluación, métricas, regresión y trazas de tools. |
-| **FV-10** | Contenerización y demostración | **Imprescindible** | Docker Compose operativo y vídeo de 2–3 minutos. |
+| **FV-10** | Contenerización y demostración | **Imprescindible** | Docker Compose operativo que permita grabar el vídeo de 2–3 minutos (la grabación es un entregable externo al sistema). |
 | **FV-11** | Registrar una resolución técnica y reutilizarla como KB | **Imprescindible** | Formulario de resolución confirmada por humano; persistencia, autoría y fecha; disponible por ID para investigaciones posteriores. |
+| **FV-12** | CLI de carga inicial e incremental | **Imprescindible** | Script reutilizable en Docker Compose, `--dry-run`, upsert idempotente, reportes y actualización selectiva de embeddings; sin necesidad de UI. |
 
 **Importante:** «Imprescindible» significa **compromiso propio del MVP**, no que cada fila represente una exigencia independiente del enunciado académico.
 
 ## 6. Reglas del comportamiento de IA
 
 - Existen **dos agentes especializados**: Triage (comprender, clasificar, proponer asignación) e Investigador (recuperar precedentes y proponer pasos). Un orquestador coordina el flujo.
-- Los agentes utilizan **function calling** a través de herramientas autorizadas del backend; no tienen acceso libre a SQL o al sistema operativo.
+- Los agentes utilizan **function calling real** —ambos, Triage e Investigador— a través de herramientas autorizadas del backend; no tienen acceso libre a SQL o al sistema operativo.
 - El RAG indexa **únicamente descripción y resumen de incidencias históricas**. Los diagnósticos, resoluciones y notas pueden estar en PostgreSQL **sin embeddings**, para consultas por ID.
 - La incidencia nueva o seleccionada se utiliza como **consulta** para buscar antecedentes; evitar devolver la propia incidencia como resultado similar.
 - **No inventar** detalles que no existan en las fuentes. Mostrar la falta de evidencia si no se encuentran resoluciones relevantes.
-- La **KB del MVP** está formada por incidencias con resoluciones humanas confirmadas; el agente puede proponer pasos, pero **nunca convertir sus recomendaciones en soluciones confirmadas** por sí mismo.
+- La **KB del MVP** está formada por incidencias con resoluciones relacionales: las **confirmadas por técnicos** en la aplicación y las **históricas importadas**, siempre con procedencia y estado de validación diferenciados. El agente puede proponer pasos, pero **nunca convertir sus recomendaciones en soluciones confirmadas** por sí mismo ni presentar una resolución importada como confirmada.
+- El resumen generado por Triage es un **resultado del análisis**: no sustituye ni indexa automáticamente el `summary` del ticket.
 - El contexto CAG es **por análisis del ticket**, no un historial conversacional; se incluye únicamente lo necesario.
 - Toda asignación es **propuesta**, nunca acción automática sobre ServiceNow. El humano toma la decisión final.
 - No generar ni ejecutar código de reparación. Si un ticket antiguo contiene comandos o código, pueden mostrarse como referencias históricas, no ejecutarse.
@@ -113,7 +114,7 @@ Otras operaciones fijas de la interfaz pueden ser **Consultar ticket** y **Ver a
 
 - Incidencias históricas: ID, título, descripción, resumen si existe, estado, categoría, prioridad, fechas, equipo.
 - Historial y notas de trabajo autorizadas.
-- Diagnóstico y resolución histórica, cuando estén documentados.
+- Diagnóstico y resolución histórica importada, cuando estén documentados, con procedencia y estado de validación propios (no equivalen a resoluciones confirmadas por técnicos).
 - Resoluciones nuevas registradas por el técnico: ticket asociado, texto de solución, diagnóstico/pasos opcionales, identificador del responsable, momento de confirmación y procedencia humana.
 - Catálogo de equipos de soporte.
 
@@ -123,9 +124,9 @@ Otras operaciones fijas de la interfaz pueden ser **Consultar ticket** y **Ver a
 
 - Generar vectores exclusivamente de `description` y `summary` de tickets históricos, por unidad lógica y con fragmentación adicional cuando la longitud lo exija.
 - Consultar pgvector para obtener IDs de tickets similares.
-- Hacer un lookup relacional de **resoluciones confirmadas** por ID; **no** indexar el texto de la solución en embeddings.
+- Hacer un lookup relacional por ID de las **resoluciones** (confirmadas por técnicos o importadas, diferenciadas por procedencia); **no** indexar el texto de la solución en embeddings.
 - Al registrar una resolución, hacerla recuperable como conocimiento del ticket resuelto: validar su persistencia y elegibilidad en búsquedas posteriores, generando el embedding de descripción/resumen solo si falta o cambió el contenido indexable.
-- Si los resúmenes se generan automáticamente, conservar su procedencia y exigir validación/calidad antes de utilizarlos como fuente confiable.
+- Los resúmenes derivados por IA (incluido el de Triage) no sustituyen el `summary` del ticket ni se indexan sin una **política explícita de validación**; si se adopta, conservar su procedencia.
 - Proteger/anonimizar la información sensible antes de usar APIs LLM/embeddings externas.
 
 ### Evolución empresarial
@@ -140,7 +141,7 @@ ServiceNow será el **sistema maestro**. En una segunda fase se integrará una s
 - Trazabilidad de las resoluciones humanas registradas y separación explícita entre **solución realmente aplicada** y **propuesta de IA**.
 - Tratamiento explícito de errores, falta de datos, límites de llamadas al LLM y tiempos de respuesta.
 - Separar datos originales de derivados (resúmenes, embeddings, análisis).
-- Diseño preparado para incorporar control de acceso corporativo antes de utilizar información sensible en producción.
+- Diseño preparado para incorporar control de acceso corporativo antes de utilizar información sensible en producción. En el MVP, autenticación local sencilla con usuarios de demostración validada por el backend, sin SSO.
 - No prometer disponibilidad empresarial, rendimiento o seguridad de producción con el MVP académico.
 
 ## 9. Qué queda deliberadamente fuera del MVP

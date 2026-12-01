@@ -1,0 +1,31 @@
+/speckit-constitution
+
+Estamos desarrollando un asistente inteligente para la resolución de incidencias IT, como proyecto final del máster LIDR AI Engineering, con intención de evolucionarlo posteriormente a una herramienta corporativa integrada con ServiceNow.
+
+Antes de generar la Constitution, lee estos documentos:
+- docs/academic-requirements.md
+- docs/architecture.md
+- docs/product-vision.md
+
+Genera la Constitution estableciendo los principios globales que deberá respetar todo el desarrollo.
+
+Principios fundamentales:
+1. Cumplimiento verificable de los requisitos académicos del máster.
+2. Respeto a la arquitectura y tecnologías aprobadas: Python, FastAPI, Streamlit, PostgreSQL, pgvector y Docker Compose.
+3. Separación de responsabilidades entre API, orquestador, agentes, tools y servicios de backend.
+4. Implementación real de CAG, RAG, agentes con function calling, Human-in-the-Loop y evaluaciones.
+5. Desarrollo modular, mantenible, seguro y preparado para una futura integración con ServiceNow.
+6. Desarrollo guiado por especificaciones, con criterios de aceptación y pruebas.
+7. Trazabilidad entre requisitos académicos, especificaciones, implementación y pruebas.
+8. No introducir funcionalidades fuera del alcance del MVP, como chat conversacional o vectorización de documentación técnica y soluciones.
+9. Preservar el registro de resoluciones confirmadas por técnicos y el mecanismo de importación de tickets definidos en los documentos.
+10. No cambiar decisiones arquitectónicas aprobadas ni eliminar requisitos obligatorios sin mi autorización.
+
+Mantén la Constitution centrada en principios globales. Los detalles funcionales y técnicos deben permanecer en sus documentos de referencia y desarrollarse posteriormente mediante Specify y Plan.
+
+No implementes código todavía.
+
+Una vez generada la Constitution:
+- Resume los principios establecidos.
+- Identifica posibles contradicciones entre los tres documentos.
+- Señala cualquier decisión que requiera mi aprobación antes de continuar.
