@@ -1,0 +1,14 @@
+Revisa la Constitution v1.0.0 y los documentos docs/academic-requirements.md, docs/architecture.md y docs/product-vision.md.
+
+Quiero resolver las contradicciones detectadas antes de comenzar Specify. Propongo estas decisiones:
+
+1. Las resoluciones históricas importadas podrán ser consultadas por el Agente Investigador, diferenciando claramente su procedencia y estado de validación respecto a las resoluciones confirmadas por técnicos en nuestra aplicación. No se vectorizarán soluciones.
+2. El Human-in-the-Loop del MVP cubrirá la aprobación, modificación o rechazo de la asignación propuesta. Categoría y prioridad serán sugerencias informativas, sin modificación automática.
+3. Se utilizará autenticación local sencilla con usuarios de demostración, gestionada y validada por el backend. No implementar SSO corporativo.
+4. Corregir el Principio III: FastAPI puede llamar directamente a servicios deterministas sin pasar por el orquestador o los agentes. Los flujos que requieren IA sí utilizarán orquestador, agentes y tools. La CLI de ingesta invoca servicios directamente.
+5. Ambos agentes utilizarán function calling real.
+6. El resumen generado por Triage se guardará como resultado del análisis, sin sustituir ni indexar automáticamente el summary del ticket. La indexación de resúmenes derivados requerirá una política explícita de validación.
+7. IngestionService coordinará la indexación cuando una incidencia pase a ser elegible; registrar una resolución no recalculará embeddings si los textos indexables no han cambiado y ya existe el índice correspondiente.
+8. Corregir los problemas menores de numeración y clasificación documental que detectaste.
+
+Antes de aplicar cambios, presenta un resumen de las modificaciones propuestas y de los archivos afectados. Espera mi aprobación. No implementes código ni ejecutes Specify todavía.
