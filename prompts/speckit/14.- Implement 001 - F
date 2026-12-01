@@ -1,0 +1,149 @@
+/speckit-implement
+
+Continúa la implementación de la feature `001-ticket-import-indexing`.
+
+Implementa **exclusivamente el bloque F (tareas T111–T123)** de `specs/001-ticket-import-indexing/tasks.md`.
+
+Los bloques A1, A2, A3, B1, B2, C, D, E1 y E2 ya están implementados. Conserva el código existente y reutiliza sus servicios, repositorios y contratos.
+
+### Documentación
+
+Consulta `.specify/memory/constitution.md`, `spec.md`, `plan.md`, `tasks.md`, `data-model.md` y los contratos relevantes, especialmente:
+
+- `contracts/service-interfaces.md`, secciones 6 y 7.
+- `contracts/cli-kb-query.md`.
+
+Usa `tasks.md` como fuente de verdad para el alcance exacto y las dependencias.
+
+Evita explorar o modificar componentes ajenos a F.
+
+### 1. RetrievalService — Búsqueda semántica
+
+Implementa `retrieval/models.py` y `retrieval/service.py` conforme a T117–T118.
+
+Requisitos:
+
+- Permitir búsquedas mediante texto libre o ID de ticket.
+- Validar que se proporciona exactamente un tipo de consulta.
+- Generar el embedding de la consulta reutilizando el proveedor existente.
+- Proteger secretos y anonimizar PII antes de enviar el texto al proveedor.
+- Para búsquedas por ticket, utilizar únicamente su descripción y resumen protegidos, con el límite de 8.000 caracteres definido en el plan.
+- Buscar en pgvector mediante distancia coseno (`<=>`), con búsqueda exacta, sin índices ANN.
+- Recuperar únicamente tickets elegibles y chunks del modelo de embeddings activo.
+- Excluir el propio ticket cuando la búsqueda se realiza por ID.
+- Devolver un único resultado por ticket, seleccionando su chunk de mayor similitud.
+- Ordenar por similitud descendente, con desempate determinista por `ticket_id`.
+- Respetar `top_k` (5 por defecto, máximo 50) y el umbral opcional de similitud.
+- Calcular `similarity = 1 - cosine_distance`, redondeado a 4 decimales.
+- Devolver extractos del texto protegido, respetando `SEARCH_EXCERPT_CHARS`.
+- Diferenciar resultados encontrados, ausencia de resultados, peticiones inválidas y tickets inexistentes.
+
+Respeta la regla de elegibilidad aprobada: un ticket abierto, reabierto o cancelado con resolución `technician_confirmed` puede ser recuperable.
+
+### 2. ResolutionService — Recuperación de soluciones históricas
+
+Implementa `resolutions/views.py` y `resolutions/service.py` conforme a T119–T120.
+
+Requisitos:
+
+- Recuperar las resoluciones por ID de ticket mediante consultas relacionales.
+- No utilizar búsqueda vectorial sobre las soluciones.
+- Devolver todas las resoluciones vigentes con su contenido, diagnóstico, procedencia, estado de validación y versión.
+- Conservar los datos de trazabilidad y del lote de origen.
+- Distinguir claramente resoluciones `imported` y `technician_confirmed`.
+- Ordenar primero las confirmadas por técnicos.
+- Permitir consultar el historial de versiones cuando se solicite.
+- Distinguir explícitamente `found`, `no_resolutions` y `ticket_not_found`.
+- No inventar soluciones ni convertir resoluciones importadas en confirmadas.
+
+Este servicio será reutilizado posteriormente por las tools del Agente Investigador.
+
+### 3. CLI administrativa kb_query
+
+Implementa T121–T122, ampliando `kb_query.py` con:
+
+**Comando `search`:**
+
+- `--text`, `--text-file`, `--ticket-id` o `--ticket-key` (exactamente uno).
+- `--top-k`.
+- `--min-similarity`.
+- `--output text|json`.
+
+**Comando `resolutions`:**
+
+- `--ticket-id` o `--ticket-key`.
+- `--with-history`.
+- `--output text|json`.
+
+Respeta estrictamente las estructuras JSON y los códigos de salida 0/1/2/3 del contrato.
+
+### 4. Integración
+
+Implementa T123:
+
+- Registrar `RetrievalService` y `ResolutionService` en `bootstrap.py`.
+- Reutilizar la inyección de dependencias existente.
+- Mantener separados los servicios de búsqueda y recuperación de soluciones.
+- No exponer todavía endpoints REST adicionales en FastAPI.
+
+### 5. Pruebas
+
+Implementa los tests T111–T116 siguiendo TDD:
+
+- Integración de búsqueda con PostgreSQL y pgvector reales.
+- Búsqueda mediante proveedor falso determinista.
+- Ranking, límites, deduplicación, exclusión y elegibilidad.
+- Consultas inválidas y tickets inexistentes.
+- Protección de datos antes de generar embeddings.
+- Recuperación de resoluciones, procedencia e historial.
+- Tests unitarios de la CLI y sus contratos JSON.
+- Tests de aceptación US4-AS1…AS7.
+- Test opt-in del proveedor OpenAI real (`-m provider`).
+
+**Importante:** implementa el test del proveedor real, pero no lo ejecutes sin mi autorización explícita. Los tests con proveedor falso validan la lógica, pero no constituyen evidencia académica de RAG real.
+
+### 6. Verificación
+
+Ejecuta:
+
+1. Tests unitarios, de integración y de aceptación del bloque F.
+2. Pruebas de integración con PostgreSQL y pgvector reales.
+3. Suite de regresión de los bloques anteriores.
+4. Ruff check y format check.
+5. Mypy.
+
+Realiza una demostración funcional reproducible utilizando datos sintéticos:
+
+1. Buscar una incidencia similar por texto.
+2. Buscar incidencias similares por ID de ticket.
+3. Comprobar ranking, similitud y ausencia de duplicados.
+4. Obtener las resoluciones históricas de un ticket recuperado.
+5. Confirmar que las fuentes y procedencias aparecen correctamente.
+
+### Restricciones
+
+- No implementes G ni H.
+- No implementes agentes, Streamlit ni Human-in-the-Loop.
+- No generes código de resolución de incidencias.
+- No implementes endpoints REST de búsqueda.
+- No cambies el modelo de datos ni las especificaciones aprobadas sin autorización.
+- No añadas dependencias innecesarias.
+- No realices llamadas reales a OpenAI sin autorización.
+- No marques como completados requisitos que aún carezcan de evidencia.
+- Marca las tareas completadas en tasks.md únicamente tras verificarlas.
+- No hagas commits automáticos.
+
+### Informe final
+
+Resume:
+
+1. Tareas completadas y pendientes.
+2. Archivos creados y modificados.
+3. Pruebas ejecutadas y resultados reales.
+4. Ejemplos de búsquedas realizadas, con sus similitudes y tickets encontrados.
+5. Ejemplo de recuperación de resoluciones con procedencia.
+6. Problemas encontrados y correcciones.
+7. Desviaciones respecto al plan.
+8. Confirmación de si se cumple el checkpoint F.
+
+**Detente al finalizar F. No avances a G ni H y no hagas commit.**

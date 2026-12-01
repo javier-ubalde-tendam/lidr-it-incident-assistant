@@ -1,0 +1,58 @@
+"""Vistas de solo lectura de las resoluciones (contracts/service-interfaces.md §7; FR-036, FR-037).
+
+Una importada nunca figura como confirmada por técnico: la procedencia y el estado de validación
+se leen tal cual de la base de datos, donde un `CHECK` los mantiene coherentes (FR-023).
+"""
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal
+
+Provenance = Literal["imported", "technician_confirmed"]
+ValidationStatus = Literal["not_validated_by_technician", "technician_confirmed"]
+
+
+@dataclass(frozen=True)
+class ResolutionView:
+    resolution_id: int
+    provenance: Provenance
+    validation_status: ValidationStatus
+    solution_text: str
+    diagnosis: str | None
+    notes: str | None
+    version_no: int
+    source_system: str | None
+    external_id: str | None
+    source_ordinal: int | None
+    source_validation_status: str | None
+    resolved_at_source: datetime | None
+    resolved_by_source: str | None
+    ingestion_job_id: uuid.UUID | None  # lote de origen de la versión vigente
+    confirmed_by_user_id: int | None
+    confirmed_at: datetime | None
+
+
+@dataclass(frozen=True)
+class ResolutionVersionView:
+    resolution_id: int
+    version_no: int
+    is_current: bool
+    solution_text: str
+    diagnosis: str | None
+    notes: str | None
+    source_validation_status: str | None
+    resolved_at_source: datetime | None
+    resolved_by_source: str | None
+    created_at: datetime
+    created_by_job_id: uuid.UUID | None
+    superseded_at: datetime | None
+    superseded_by_job_id: uuid.UUID | None
+
+
+@dataclass(frozen=True)
+class ResolutionLookup:
+    status: Literal["found", "no_resolutions", "ticket_not_found"]
+    ticket_id: int | None
+    source_key: str | None
+    resolutions: list[ResolutionView]

@@ -33,6 +33,9 @@ from incident_assistant.ingestion.repositories.resolutions import ResolutionRepo
 from incident_assistant.ingestion.repositories.tickets import TicketRepository
 from incident_assistant.ingestion.service import IngestionService
 from incident_assistant.protection.protector import DataProtector
+from incident_assistant.resolutions.service import ResolutionService
+from incident_assistant.retrieval.service import RetrievalService
+from incident_assistant.ticket_lookup import TicketLookup
 
 FALLBACK_APP_VERSION = "0.0.0"
 
@@ -45,6 +48,9 @@ class AppDependencies:
     ingestion_service: IngestionService
     embedding_service: EmbeddingService
     index_repository: IndexRepository
+    ticket_lookup: TicketLookup
+    retrieval_service: RetrievalService
+    resolution_service: ResolutionService
 
     def close(self) -> None:
         self.engine.dispose()
@@ -131,6 +137,24 @@ def build_ingestion_service(
     )
 
 
+def build_retrieval_service(
+    settings: Settings,
+    session_factory: sessionmaker[Session],
+    *,
+    protector: DataProtector,
+    provider: EmbeddingProvider | None,
+) -> RetrievalService:
+    return RetrievalService(
+        session_factory=session_factory,
+        provider=provider,
+        protector=protector,
+        default_top_k=settings.search_default_top_k,
+        max_top_k=settings.search_max_top_k,
+        min_similarity=settings.search_min_similarity,
+        excerpt_chars=settings.search_excerpt_chars,
+    )
+
+
 def build_dependencies(
     settings: Settings, *, embedding_provider: EmbeddingProvider | None = None
 ) -> AppDependencies:
@@ -138,13 +162,19 @@ def build_dependencies(
     session_factory = create_session_factory(engine)
     protector = DataProtector()
     index_repository = IndexRepository()
+    provider = (
+        embedding_provider
+        if embedding_provider is not None
+        else build_lazy_embedding_provider(settings)
+    )
     embedding_service = build_embedding_service(
         settings,
         session_factory,
         protector=protector,
-        provider=embedding_provider,
+        provider=provider,
         repository=index_repository,
     )
+    ticket_lookup = TicketLookup(session_factory)
     return AppDependencies(
         settings=settings,
         engine=engine,
@@ -154,4 +184,9 @@ def build_dependencies(
         ),
         embedding_service=embedding_service,
         index_repository=index_repository,
+        ticket_lookup=ticket_lookup,
+        retrieval_service=build_retrieval_service(
+            settings, session_factory, protector=protector, provider=provider
+        ),
+        resolution_service=ResolutionService(session_factory, ticket_lookup),
     )
