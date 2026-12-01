@@ -1,10 +1,16 @@
-"""`IngestionService`: lee → valida → planifica → aplica → informe (FR-003, FR-005, FR-039; IMP-02).
+"""`IngestionService`: lee → valida → planifica → aplica → indexa → informe (FR-003, FR-039).
 
 Los errores de datos se reflejan en el informe (`status`, `fatal_error`, `issues`), no se propagan
 como excepciones: `run` solo propaga errores de programación. No expone la importación como tool
 de agente ni como endpoint (FR-005). El dry-run (FR-004) ejecuta las mismas etapas de lectura,
-validación y planificación que la importación real, pero no aplica el plan, no registra ningún job y
-solo emite lecturas. La indexación llega en bloques posteriores.
+validación y planificación que la importación real, pero no aplica el plan, no registra ningún job,
+no construye ni llama al proveedor de embeddings y solo emite lecturas.
+
+La indexación (FR-031; P-05, P-10) se ejecuta tras aplicar el lote: sincroniza los tickets
+creados o actualizados y completa las indexaciones pendientes de ejecuciones anteriores, aunque
+sus tickets no estén en el lote. Un fallo del proveedor nunca revierte un ticket ya persistido: se
+informa como incidencia de error (estado `completed_with_errors`, código de salida 3) y la unidad
+queda pendiente.
 """
 
 import logging
@@ -13,17 +19,22 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Protocol
 from zoneinfo import ZoneInfo
 
 from sqlalchemy.exc import SQLAlchemyError
 
 from incident_assistant.domain.eligibility import EligibilityPolicy
+from incident_assistant.domain.errors import TicketNotFound
+from incident_assistant.embeddings.models import EmbeddingSyncOutcome
+from incident_assistant.embeddings.service import CODE_NOT_CONFIGURED, EmbeddingService
 from incident_assistant.ingestion.applier import ApplyAborted, ApplyResult, ImportApplier
 from incident_assistant.ingestion.issues import (
     Entity,
     ImportIssue,
     StructuralError,
     error_issue,
+    warning_issue,
 )
 from incident_assistant.ingestion.jobs import JobRecorder
 from incident_assistant.ingestion.limits import ImportLimits
@@ -35,19 +46,28 @@ from incident_assistant.ingestion.planner import (
 )
 from incident_assistant.ingestion.readers import describe_inputs, select_reader
 from incident_assistant.ingestion.readers.base import BatchInput, ReadRequest, RequestedFormat
-from incident_assistant.ingestion.report import ImportReport, ReportMode, build_report
+from incident_assistant.ingestion.report import (
+    EmbeddingUsage,
+    ImportReport,
+    IndexingCounts,
+    ReportMode,
+    build_report,
+)
 from incident_assistant.ingestion.validation import BatchValidator, EntityCounts, ValidatedBatch
 from incident_assistant.protection.protector import DataProtector
 
 logger = logging.getLogger(__name__)
 
 
+class TicketEligibility(Protocol):
+    """Recalcula y persiste la elegibilidad de un ticket almacenado."""
+
+    def refresh_eligibility(self, ticket_id: int, policy: EligibilityPolicy) -> bool | None: ...
+
+
 @dataclass(frozen=True)
 class ImportRequest:
-    """Petición de importación (contracts/service-interfaces.md §4).
-
-    `index` se incorpora con el bloque E2.
-    """
+    """Petición de importación (contracts/service-interfaces.md §4)."""
 
     tickets_file: Path | None = None
     history_file: Path | None = None
@@ -58,6 +78,7 @@ class ImportRequest:
     delimiter: str = ","
     max_records: int | None = None
     dry_run: bool = False
+    index: bool = True
 
 
 @dataclass
@@ -68,6 +89,9 @@ class _Progress:
     rejected: EntityCounts = field(default_factory=EntityCounts)
     plan_counts: PlanCounts = field(default_factory=PlanCounts)
     issues: list[ImportIssue] = field(default_factory=list)
+    indexing: IndexingCounts = field(default_factory=IndexingCounts)
+    usage: EmbeddingUsage = field(default_factory=EmbeddingUsage)
+    embedding_model: str | None = None
 
     def record_validation(self, validated: ValidatedBatch) -> None:
         self.read = validated.read
@@ -83,6 +107,20 @@ class _Progress:
         )
         self.issues.extend(result.issues)
 
+    def record_indexing(
+        self, outcome: EmbeddingSyncOutcome, *, pending_remaining: int, model_id: str | None
+    ) -> None:
+        self.indexing = IndexingCounts(
+            tickets_indexed=outcome.tickets_indexed,
+            units_indexed=outcome.units_indexed,
+            chunks_written=outcome.chunks_written,
+            failures=len(outcome.failures),
+            pending_remaining=pending_remaining,
+        )
+        self.usage = EmbeddingUsage(requests=outcome.requests, input_tokens=outcome.input_tokens)
+        self.embedding_model = model_id
+        self.issues.extend(_indexing_issues(outcome))
+
 
 class IngestionService:
     def __init__(
@@ -96,6 +134,8 @@ class IngestionService:
         default_timezone: ZoneInfo,
         limits: ImportLimits,
         app_version: str,
+        embeddings: EmbeddingService | None = None,
+        ticket_eligibility: TicketEligibility | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._stored_state = stored_state
@@ -106,6 +146,8 @@ class IngestionService:
         self._timezone = default_timezone
         self._limits = limits
         self._app_version = app_version
+        self._embeddings = embeddings
+        self._ticket_eligibility = ticket_eligibility
         self._clock = clock
 
     def run(self, request: ImportRequest) -> ImportReport:
@@ -134,7 +176,9 @@ class IngestionService:
         fatal: ImportIssue | None = None
         try:
             plan = self._plan(request, read_request, progress)
-            progress.record_apply(self._applier.apply(plan, job_id))
+            result = self._applier.apply(plan, job_id)
+            progress.record_apply(result)
+            self._index(request, result, job_id, progress)
         except StructuralError as error:
             fatal = error.to_issue()
         except ApplyAborted as aborted:
@@ -152,6 +196,34 @@ class IngestionService:
         self._finish(job_id, report)
         return report
 
+    def refresh_ticket(self, ticket_id: int) -> EmbeddingSyncOutcome:
+        """Recalcula la elegibilidad de un ticket y sincroniza su índice (contrato para MVP-13).
+
+        No registra resoluciones ni crea jobs: solo reevalúa `EligibilityPolicy` con el estado
+        almacenado y delega la indexación selectiva en `EmbeddingService`.
+        """
+        assert self._ticket_eligibility is not None
+        if self._ticket_eligibility.refresh_eligibility(ticket_id, self._eligibility) is None:
+            raise TicketNotFound(ticket_id)
+        if self._embeddings is None:
+            return EmbeddingSyncOutcome(enabled=False)
+        return self._embeddings.sync_tickets([ticket_id], job_id=None)
+
+    def _index(
+        self, request: ImportRequest, result: ApplyResult, job_id: uuid.UUID, progress: _Progress
+    ) -> None:
+        embeddings = self._embeddings
+        if embeddings is None:
+            return
+        if not (request.index and embeddings.enabled):
+            return
+        outcome = embeddings.sync_tickets(result.indexable_ids, job_id=job_id)
+        if outcome.halted_code is None:
+            outcome = outcome.merge(embeddings.sync_pending(job_id=job_id))
+        progress.record_indexing(
+            outcome, pending_remaining=embeddings.count_pending(), model_id=embeddings.model_id
+        )
+
     def _dry_run(
         self,
         request: ImportRequest,
@@ -163,13 +235,26 @@ class IngestionService:
         progress = _Progress()
         fatal: ImportIssue | None = None
         try:
-            progress.plan_counts = self._plan(request, read_request, progress).counts
+            plan = self._plan(request, read_request, progress)
+            progress.plan_counts = plan.counts
+            self._predict_indexing(request, plan, progress)
         except StructuralError as error:
             fatal = error.to_issue()
         except SQLAlchemyError as error:
             _log_database_failure("dry_run_database_failure", error)
             fatal = _DATABASE_ERROR
         return self._report(None, request, started_at, inputs, progress, fatal)
+
+    def _predict_indexing(
+        self, request: ImportRequest, plan: ImportPlan, progress: _Progress
+    ) -> None:
+        embeddings = self._embeddings
+        if embeddings is None or not (request.index and embeddings.enabled):
+            return
+        progress.indexing = IndexingCounts(
+            would_index=embeddings.count_would_index(plan.index_candidates)
+        )
+        progress.embedding_model = embeddings.model_id
 
     def _plan(
         self, request: ImportRequest, read_request: ReadRequest, progress: _Progress
@@ -215,6 +300,9 @@ class IngestionService:
             plan_counts=progress.plan_counts,
             issues=issues,
             fatal=fatal,
+            indexing=progress.indexing,
+            embedding_usage=progress.usage,
+            embedding_model=progress.embedding_model,
         )
 
     def _finish(self, job_id: uuid.UUID | None, report: ImportReport) -> None:
@@ -231,12 +319,17 @@ class IngestionService:
                 "job_id": str(job_id),
                 "status": report.status,
                 "duration_ms": report.duration_ms,
+                "requests": report.counts.embedding_usage.requests,
+                "input_tokens": report.counts.embedding_usage.input_tokens,
                 "counts": {
                     "read": report.counts.records_read.total,
                     "created": report.counts.tickets.created,
                     "updated": report.counts.tickets.updated,
                     "unchanged": report.counts.tickets.unchanged,
                     "rejected": report.counts.tickets.rejected,
+                    "indexed": report.counts.indexing.tickets_indexed,
+                    "index_failures": report.counts.indexing.failures,
+                    "pending_remaining": report.counts.indexing.pending_remaining,
                     "warnings": report.counts.warnings,
                     "errors": report.counts.errors,
                 },
@@ -245,6 +338,24 @@ class IngestionService:
 
 
 _DATABASE_ERROR = error_issue("database_error", Entity.FILE)
+
+
+def _indexing_issues(outcome: EmbeddingSyncOutcome) -> list[ImportIssue]:
+    issues = [
+        error_issue(
+            failure.code, Entity.INDEXING, source_key=failure.source_key, field=failure.unit_type
+        )
+        for failure in outcome.failures
+    ]
+    issues += [
+        warning_issue(
+            warning.code, Entity.INDEXING, source_key=warning.source_key, field=warning.unit_type
+        )
+        for warning in outcome.warnings
+    ]
+    if outcome.halted_code == CODE_NOT_CONFIGURED:
+        issues.append(error_issue(CODE_NOT_CONFIGURED, Entity.INDEXING))
+    return issues
 
 
 def _log_database_failure(

@@ -3,8 +3,11 @@
 Ningún formato incluye textos de tickets, datos personales ni secretos (FR-020).
 """
 
+import json
 from collections import Counter
+from dataclasses import asdict
 
+from incident_assistant.embeddings.models import IndexStats
 from incident_assistant.ingestion.issues import Severity
 from incident_assistant.ingestion.report import ImportReport, ReportIssue
 from incident_assistant.text_safety import escape_control_characters
@@ -41,7 +44,14 @@ def render_text(report: ImportReport) -> str:
         f"sin cambios {counts.resolutions.unchanged} · rechazadas {counts.resolutions.rejected}",
         f"Elegibilidad  pasan a elegibles {counts.eligibility.became_eligible} · "
         f"dejan de serlo {counts.eligibility.became_ineligible}",
+        _indexing_line(report),
     ]
+    if report.embedding_model and report.mode == "apply":
+        usage = counts.embedding_usage
+        lines.append(
+            f"Proveedor     {report.embedding_model} · {usage.requests} peticiones · "
+            f"{usage.input_tokens} tokens"
+        )
     if counts.warnings:
         by_code = Counter(i.code for i in report.issues if i.severity is Severity.WARNING)
         summary = ", ".join(f"{code} {total}" for code, total in sorted(by_code.items()))
@@ -55,6 +65,19 @@ def render_text(report: ImportReport) -> str:
         if len(ordered) > MAX_ISSUE_LINES:
             lines.append(f"  … y {len(ordered) - MAX_ISSUE_LINES} más (usa --report-file)")
     return "\n".join(lines)
+
+
+def _indexing_line(report: ImportReport) -> str:
+    indexing = report.counts.indexing
+    if report.mode == "dry_run":
+        return (
+            f"Indexación    se indexarían {indexing.would_index} tickets (sin llamar al proveedor)"
+        )
+    return (
+        f"Indexación    tickets indexados {indexing.tickets_indexed} · "
+        f"unidades {indexing.units_indexed} · chunks {indexing.chunks_written} · "
+        f"fallos {indexing.failures} · pendientes {indexing.pending_remaining}"
+    )
 
 
 def _issue_line(issue: ReportIssue) -> str:
@@ -72,3 +95,24 @@ def _issue_line(issue: ReportIssue) -> str:
 
 def render(report: ImportReport, output: str) -> str:
     return render_json(report) if output == "json" else render_text(report)
+
+
+def render_index_stats(stats: IndexStats, output: str) -> str:
+    """Recuentos del índice (SC-005, SC-006); nunca incluye texto de tickets."""
+    if output == "json":
+        return json.dumps(asdict(stats), indent=2, ensure_ascii=False)
+
+    def counts(values: dict[str, int]) -> str:
+        return " · ".join(
+            f"{escape_control_characters(key)} {total}" for key, total in values.items()
+        )
+
+    return "\n".join(
+        [
+            f"Chunks por tipo de unidad    {counts(stats.chunks_by_unit_type)}",
+            f"Chunks por elegibilidad      {counts(stats.chunks_by_eligibility)}",
+            f"Unidades por estado          {counts(stats.units_by_status)}",
+            f"Chunks por modelo            {counts(stats.chunks_by_embedding_model) or '-'}",
+            f"Tickets nunca elegibles con chunks  {stats.never_eligible_tickets_with_chunks}",
+        ]
+    )

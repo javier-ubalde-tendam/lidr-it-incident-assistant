@@ -57,7 +57,21 @@ MESSAGES: dict[str, str] = {
     "orphan_child_record": "El ticket referenciado no existe en el lote ni en el almacén.",
     "parent_ticket_rejected": "Registro rechazado porque su ticket ha sido rechazado.",
     "persistence_error": "Error al persistir el ticket; no se ha escrito ningún dato suyo.",
+    # Indexación (el ticket queda persistido; la unidad se completa en una ejecución posterior)
+    "embedding_provider_unavailable": (
+        "El proveedor de embeddings no está disponible; la indexación queda pendiente."
+    ),
+    "embedding_provider_error": (
+        "El proveedor de embeddings ha rechazado la petición; la unidad queda fallida."
+    ),
+    "embedding_provider_not_configured": (
+        "El proveedor de embeddings no está configurado; define sus credenciales, "
+        "EMBEDDING_PROVIDER=none o usa --no-index."
+    ),
     # Advertencias
+    "indexable_text_empty_after_protection": (
+        "El texto indexable queda vacío tras la protección de datos; la unidad no se indexa."
+    ),
     "secret_masked": "Secreto enmascarado (categoría: {detail}).",
     "unknown_field": "Campo desconocido ignorado.",
     "duplicate_history_collapsed": "Entrada de historial repetida colapsada en una.",

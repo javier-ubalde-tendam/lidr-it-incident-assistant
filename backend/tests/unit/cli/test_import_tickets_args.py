@@ -271,3 +271,29 @@ def test_unexpected_errors_exit_with_code_1_without_leaking_their_message(
     captured = capsys.readouterr()
     assert secret_text not in captured.out + captured.err
     assert "RuntimeError" in captured.err
+
+
+# --- Opción `--no-index` (bloque E2) -----------------------------------------------------------
+
+
+@pytest.mark.req("FR-031", "FR-004")
+def test_indexing_is_enabled_by_default() -> None:
+    assert parse_args(["--file", "t.csv"]).request.index is True
+
+
+@pytest.mark.req("FR-031", "FR-004")
+def test_no_index_disables_indexing_and_combines_with_dry_run() -> None:
+    plain = parse_args(["--file", "t.csv", "--no-index"]).request
+    both = parse_args(["--file", "t.csv", "--no-index", "--dry-run"]).request
+
+    assert plain.index is False and plain.dry_run is False
+    assert both.index is False and both.dry_run is True
+
+
+@pytest.mark.req("FR-031")
+def test_no_index_reaches_the_service() -> None:
+    service = StubService(canned_report("completed"))
+
+    main(["--file", "t.csv", "--no-index"], deps_with(service))
+
+    assert [request.index for request in service.requests] == [False]

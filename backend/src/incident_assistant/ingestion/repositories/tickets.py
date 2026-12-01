@@ -14,6 +14,8 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from incident_assistant.db.models.tickets import Ticket
+from incident_assistant.domain.eligibility import EligibilityPolicy
+from incident_assistant.domain.enums import TicketStatus
 from incident_assistant.ingestion.planner import StoredTicketState, TicketPlan
 from incident_assistant.ingestion.records import SourceKey
 from incident_assistant.ingestion.repositories.journal import JournalRepository
@@ -80,6 +82,38 @@ class TicketRepository:
     def has_technician_confirmed(self, ticket_id: int) -> bool:
         with self._session_factory() as session:
             return self._resolutions.has_technician_confirmed(session, ticket_id)
+
+    def refresh_eligibility(self, ticket_id: int, policy: EligibilityPolicy) -> bool | None:
+        """Recalcula y persiste la elegibilidad de un ticket ya almacenado (Flujo D).
+
+        Devuelve `None` si el ticket no existe; en otro caso, la elegibilidad resultante.
+        """
+        with self._session_factory.begin() as session:
+            row = session.execute(
+                select(Ticket.status, Ticket.description, Ticket.is_search_eligible)
+                .where(Ticket.id == ticket_id)
+                .with_for_update()
+            ).one_or_none()
+            if row is None:
+                return None
+            eligible = policy.is_eligible(
+                status=TicketStatus(row.status),
+                description=row.description,
+                has_technician_confirmed_resolution=self._resolutions.has_technician_confirmed(
+                    session, ticket_id
+                ),
+            )
+            if eligible != row.is_search_eligible:
+                session.execute(
+                    update(Ticket)
+                    .where(Ticket.id == ticket_id)
+                    .values(
+                        is_search_eligible=eligible,
+                        eligibility_changed_at=func.now(),
+                        updated_at=func.now(),
+                    )
+                )
+            return eligible
 
     # --- Escritura dentro de la transacción del ticket ------------------------------------------
 

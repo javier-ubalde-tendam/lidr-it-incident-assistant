@@ -4,7 +4,9 @@ Cada ticket (fila, historial, resoluciones y elegibilidad) se confirma por compl
 un error de persistencia lo rechaza (`persistence_error`) y el resto del lote continúa; un error de
 conexión con la base de datos es fatal y detiene la ejecución. Las escrituras se limitan al
 conjunto permitido de data-model.md §5 (tickets, historial, resoluciones importadas y sus
-versiones); las resoluciones confirmadas por técnico solo se leen.
+versiones, y las unidades `index_*`); las resoluciones confirmadas por técnico solo se leen. Si el
+texto indexable de un ticket cambia, sus chunks se invalidan en esa misma transacción (FR-029,
+FR-030); la generación de embeddings ocurre después, fuera de ella.
 """
 
 import logging
@@ -14,6 +16,7 @@ from dataclasses import dataclass
 from sqlalchemy.exc import InterfaceError, OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
+from incident_assistant.embeddings.service import EmbeddingService
 from incident_assistant.ingestion.issues import Entity, ImportIssue, error_issue
 from incident_assistant.ingestion.planner import (
     ChildAction,
@@ -42,6 +45,8 @@ class FailedTicket:
 class ApplyResult:
     applied: tuple[TicketPlan, ...]
     failed: tuple[FailedTicket, ...]
+    # Tickets del lote persistidos con cambios propios: los que hay que sincronizar con el índice.
+    indexable_ids: tuple[int, ...] = ()
 
     @property
     def counts(self) -> PlanCounts:
@@ -77,24 +82,29 @@ class ImportApplier:
         tickets: TicketRepository,
         journal: JournalRepository,
         resolutions: ResolutionRepository,
+        index: EmbeddingService | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._tickets = tickets
         self._journal = journal
         self._resolutions = resolutions
+        self._index = index
 
     def apply(self, plan: ImportPlan, job_id: uuid.UUID) -> ApplyResult:
         applied: list[TicketPlan] = []
         failed: list[FailedTicket] = []
+        indexable: list[int] = []
         for ticket_plan in plan.tickets:
             if ticket_plan.action is TicketAction.UNCHANGED:
                 applied.append(ticket_plan)
                 continue
             try:
                 with self._session_factory.begin() as session:
-                    self._apply_ticket(session, ticket_plan, job_id)
+                    ticket_id = self._apply_ticket(session, ticket_plan, job_id)
             except OperationalError, InterfaceError:
-                raise ApplyAborted(ApplyResult(tuple(applied), tuple(failed))) from None
+                raise ApplyAborted(
+                    ApplyResult(tuple(applied), tuple(failed), tuple(indexable))
+                ) from None
             except SQLAlchemyError as error:
                 failed.append(FailedTicket(ticket_plan, _persistence_issue(ticket_plan)))
                 logger.warning(
@@ -109,11 +119,21 @@ class ImportApplier:
                 )
             else:
                 applied.append(ticket_plan)
-        return ApplyResult(tuple(applied), tuple(failed))
+                if ticket_plan.ticket is not None:
+                    indexable.append(ticket_id)
+        return ApplyResult(tuple(applied), tuple(failed), tuple(indexable))
 
-    def _apply_ticket(self, session: Session, plan: TicketPlan, job_id: uuid.UUID) -> None:
+    def _apply_ticket(self, session: Session, plan: TicketPlan, job_id: uuid.UUID) -> int:
         if plan.ticket is not None and plan.write_ticket_row:
             ticket_id = self._tickets.write(session, plan, job_id)
+            if self._index is not None:
+                self._index.stage_ticket(
+                    session,
+                    ticket_id=ticket_id,
+                    description=plan.ticket.description,
+                    summary=plan.ticket.summary,
+                    eligible=bool(plan.is_search_eligible),
+                )
         else:
             assert plan.stored_id is not None
             ticket_id = plan.stored_id
@@ -137,6 +157,7 @@ class ImportApplier:
                 self._resolutions.add_version(
                     session, item.stored_id, item.version_no, item.resolution, job_id
                 )
+        return ticket_id
 
 
 def _persistence_issue(plan: TicketPlan) -> ImportIssue:

@@ -161,6 +161,9 @@ def build_report(
     plan_counts: PlanCounts,
     issues: Sequence[ImportIssue],
     fatal: ImportIssue | None = None,
+    indexing: IndexingCounts | None = None,
+    embedding_usage: EmbeddingUsage | None = None,
+    embedding_model: str | None = None,
 ) -> ImportReport:
     """Informe a partir de los resultados de las etapas; el estado deriva de errores y rechazos."""
     report_issues = tuple(_report_issue(issue) for issue in issues)
@@ -182,6 +185,7 @@ def build_report(
         duration_ms=max(0, round((finished_at - started_at).total_seconds() * 1000)),
         app_version=app_version,
         source_system_param=source_system_param,
+        embedding_model=embedding_model,
         inputs=tuple(
             ReportInput(
                 role=item.role,
@@ -217,12 +221,12 @@ def build_report(
                 unchanged=plan_counts.resolutions_unchanged,
                 rejected=rejected.resolutions,
             ),
-            indexing=IndexingCounts(),
+            indexing=indexing or IndexingCounts(),
             eligibility=EligibilityCounts(
                 became_eligible=plan_counts.became_eligible,
                 became_ineligible=plan_counts.became_ineligible,
             ),
-            embedding_usage=EmbeddingUsage(),
+            embedding_usage=embedding_usage or EmbeddingUsage(),
             warnings=len(report_issues) - errors,
             errors=errors,
         ),

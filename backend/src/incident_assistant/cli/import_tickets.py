@@ -3,7 +3,8 @@
 Contrato: contracts/cli-import-tickets.md. Operación administrativa independiente
 (Constitution III; FR-005): invoca servicios directamente y no es una tool de agente ni un endpoint
 REST. Códigos de salida: 0 completada, 1 fallida, 2 error de uso, 3 completada con registros
-rechazados. (Los códigos 4 y 130 llegan en el bloque G.) `--dry-run` usa los códigos 0, 1, 2 y 3.
+rechazados o fallos de indexación. (Los códigos 4 y 130 llegan en el bloque G.) `--dry-run` usa los
+códigos 0, 1, 2 y 3; `--no-index` persiste sin indexar ni construir el proveedor.
 """
 
 import argparse
@@ -80,6 +81,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Valida y calcula el informe sin escribir nada ni llamar al proveedor.",
     )
+    parser.add_argument(
+        "--no-index",
+        action="store_true",
+        help="Persiste sin indexar: las unidades quedan pendientes y no se llama al proveedor.",
+    )
     parser.add_argument("--encoding", type=_known_encoding, default="utf-8-sig")
     parser.add_argument("--delimiter", type=_single_character, default=",")
     parser.add_argument("--max-records", type=_positive_int, help="Límite de tickets del lote.")
@@ -112,6 +118,7 @@ def parse_args(argv: Sequence[str] | None = None) -> ImportArgs:
         delimiter=namespace.delimiter,
         max_records=namespace.max_records,
         dry_run=namespace.dry_run,
+        index=not namespace.no_index,
     )
     return ImportArgs(request, namespace.output, namespace.report_file, namespace.verbose)
 

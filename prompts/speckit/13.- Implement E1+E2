@@ -1,0 +1,97 @@
+/speckit-implement
+
+Continúa la implementación de la feature `001-ticket-import-indexing`.
+
+Implementa exclusivamente los bloques **E1 y E2 (tareas T087–T110)** de `specs/001-ticket-import-indexing/tasks.md`.
+
+Los bloques A1, A2, A3, B1, B2, C y D ya están implementados. Conserva el código existente y reutiliza sus componentes.
+
+### Documentación
+
+Consulta `.specify/memory/constitution.md`, `spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `research.md` y los contratos aplicables.
+
+Usa `tasks.md` como fuente de verdad para el alcance exacto, las dependencias y las verificaciones de cada tarea. Evita reexplorar archivos sin relación con estos bloques.
+
+### Fase 1 — E1 (T087–T095): infraestructura de embeddings
+
+Implementa los tests y componentes definidos en las tareas:
+
+- `Chunker` determinista v1: máximo 2.000 caracteres, solapamiento de 200 y cortes conforme al plan.
+- `OpenAIEmbeddingProvider` mediante el SDK oficial: modelo `text-embedding-3-small`, 1536 dimensiones, lotes de 64, timeout de 30 segundos y 3 reintentos.
+- Factoría `build_embedding_provider`, incluyendo `EMBEDDING_PROVIDER=none`.
+- Repositorio de `index_documents` e `index_chunks`, con sustitución atómica por unidad y control de estado.
+- `EmbeddingService` con planificación y sincronización selectiva de unidades indexables.
+
+**Reglas obligatorias:**
+
+1. Solo se vectorizan `description` y `summary` del origen. Nunca resoluciones, diagnósticos, notas, historial, `short_description` ni resúmenes generados por IA.
+2. Solo se indexan tickets elegibles conforme a `EligibilityPolicy`.
+3. Antes de llamar al proveedor, aplicar `anonymize_for_external` y protección de secretos.
+4. Reutilizar embeddings cuando el texto, el modelo y la versión del chunker no han cambiado.
+5. Conservar los chunks de tickets que pierden elegibilidad si el texto sigue siendo válido, excluyéndolos de búsquedas posteriores. Si cambia un texto mientras no es elegible, invalidar los chunks afectados sin generar embeddings.
+6. No registrar textos sensibles, claves de API ni respuestas completas del proveedor en logs.
+7. Un fallo del proveedor nunca debe provocar la pérdida de un ticket ya importado.
+
+**Checkpoint E1:** ejecutar tests unitarios específicos, Ruff y Mypy. No avanzar a E2 si E1 presenta fallos.
+
+### Fase 2 — E2 (T096–T110): integración y verificación
+
+Implementa todas las tareas correspondientes a E2, incluyendo:
+
+- Tests de integración de indexación selectiva, idempotencia, cambios de texto, transiciones de elegibilidad, fallos y protección de datos.
+- Integración en `ImportApplier`: invalidación de los chunks correspondientes dentro de la transacción de actualización del ticket.
+- Integración en `IngestionService`: indexación de tickets importados y recuperación de indexaciones pendientes.
+- Contadores de indexación, consumo del proveedor y errores en informes de importación.
+- Opción `--no-index` en la CLI.
+- Predicción `would_index` en `--dry-run`, sin instanciar ni llamar al proveedor.
+- Construcción perezosa del proveedor en `bootstrap.py`.
+- `IngestionService.refresh_ticket(ticket_id)` para recalcular elegibilidad y sincronizar el índice, sin registrar resoluciones.
+- CLI `kb_query index-stats` para consultar estadísticas de indexación, sin mostrar contenido sensible.
+
+### Decisiones P-05 y P-10
+
+Para esta implementación, aplica las opciones recomendadas en `plan.md`:
+
+- **P-05:** una importación real también intenta completar indexaciones pendientes de ejecuciones anteriores, incluso de tickets no incluidos en el lote actual. Informa de los pendientes restantes.
+- **P-10:** si falla la indexación, conserva los tickets persistidos y registra el job como `completed_with_errors`, con código de salida 3.
+
+Registra estas decisiones como aprobadas en el apartado correspondiente de `plan.md`, sin modificar otros requisitos ni decisiones arquitectónicas.
+
+### Pruebas y seguridad
+
+- Utiliza PostgreSQL con pgvector real y un proveedor falso determinista para las pruebas automáticas.
+- No utilices datos corporativos reales para las pruebas.
+- **No ejecutes llamadas reales a OpenAI sin autorización explícita**. El proveedor real debe quedar implementado, pero las pruebas que consumen API deben ser opt-in.
+- Comprueba que los textos enviados al proveedor falso y los almacenados en `index_chunks` no contienen secretos ni las categorías de PII definidas.
+- Comprueba que los tickets abiertos, reabiertos y cancelados con resolución `technician_confirmed` siguen la regla especial de elegibilidad aprobada.
+- Comprueba que una segunda importación sin cambios genera **0 llamadas nuevas** al proveedor.
+- Comprueba la sustitución selectiva y atómica cuando cambia únicamente una descripción o un resumen.
+- Comprueba la recuperación tras fallos transitorios y que los errores rechazados no provocan reintentos indebidos.
+- Ejecuta los tests unitarios, de integración y de aceptación de E1/E2, además de la regresión de los bloques anteriores, Ruff y Mypy.
+
+### Restricciones
+
+- No implementes F, G ni H.
+- No implementes búsqueda vectorial, recuperación de resoluciones, agentes ni Streamlit.
+- No incorpores un proveedor local o alternativo.
+- No añadas un índice HNSW: el plan establece búsqueda exacta para el MVP.
+- No cambies la estructura de datos ni los contratos aprobados salvo incompatibilidad bloqueante.
+- No modifiques tests existentes para ocultar fallos.
+- No realices refactorizaciones ajenas al alcance.
+- Marca las tareas completadas en `tasks.md` únicamente tras verificarlas.
+- No hagas commits automáticos.
+
+### Informe final
+
+Al terminar, informa por separado para E1 y E2:
+
+1. Tareas completadas y pendientes.
+2. Archivos creados y modificados.
+3. Tests ejecutados y resultados reales.
+4. Número de embeddings generados con el proveedor falso, unidades reutilizadas e indexaciones pendientes.
+5. Verificación de que el dry-run y `--no-index` realizan cero llamadas al proveedor.
+6. Errores encontrados y soluciones.
+7. Desviaciones respecto al plan.
+8. Confirmación de los checkpoints E1 y E2.
+
+**Detente al finalizar E2. No avances a F y no hagas commit.**

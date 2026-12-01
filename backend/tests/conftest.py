@@ -165,6 +165,49 @@ def deps(db_engine: Engine, migrated_database_url: str) -> Iterator[Any]:
         truncate_all_tables(db_engine)
 
 
+@pytest.fixture
+def fake_provider() -> Any:
+    """Proveedor de embeddings determinista que registra llamadas y textos recibidos."""
+    from tests.support.fake_embedding_provider import FakeEmbeddingProvider
+
+    return FakeEmbeddingProvider()
+
+
+@pytest.fixture
+def make_deps(db_engine: Engine, migrated_database_url: str) -> Iterator[Callable[..., Any]]:
+    """Fábrica de dependencias con indexación sobre la BD de pruebas (sin llamadas a OpenAI).
+
+    `make_deps(provider, **ajustes)` inyecta el proveedor indicado; los ajustes (p. ej.
+    `embedding_batch_size=2`) sobrescriben la configuración.
+    """
+    from pydantic import SecretStr
+
+    from incident_assistant.bootstrap import build_dependencies
+
+    created: list[Any] = []
+
+    def make(provider: Any, **overrides: Any) -> Any:
+        values: dict[str, Any] = {
+            "database_url": migrated_database_url,
+            "embedding_provider": "openai",
+            "openai_api_key": SecretStr("sk-no-real-key"),
+        }
+        settings = Settings(**(values | overrides))
+        dependencies = build_dependencies(settings, embedding_provider=provider)
+        created.append(dependencies)
+        return dependencies
+
+    yield make
+    for dependencies in created:
+        dependencies.close()
+    truncate_all_tables(db_engine)
+
+
+@pytest.fixture
+def indexing_deps(make_deps: Callable[..., Any], fake_provider: Any) -> Any:
+    return make_deps(fake_provider)
+
+
 @pytest.fixture(scope="session")
 def samples_dir() -> Path:
     container_dir = Path("/data/samples")

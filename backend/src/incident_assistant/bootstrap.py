@@ -1,7 +1,9 @@
 """Composición de dependencias para las CLIs y los tests (contracts/service-interfaces.md §8).
 
 Las CLIs aceptan `main(argv, deps: AppDependencies | None = None)` para que los tests inyecten la
-base de datos de prueba sin *monkeypatching*.
+base de datos de prueba y el proveedor determinista sin *monkeypatching*. El proveedor de
+embeddings se construye de forma perezosa: nunca en dry-run, con `--no-index` ni en importaciones
+sin nada que indexar.
 """
 
 from dataclasses import dataclass
@@ -14,6 +16,15 @@ from sqlalchemy.orm import Session, sessionmaker
 from incident_assistant.config import Settings
 from incident_assistant.db.session import create_db_engine, create_session_factory
 from incident_assistant.domain.eligibility import EligibilityPolicy
+from incident_assistant.embeddings.chunker import Chunker
+from incident_assistant.embeddings.providers.base import EmbeddingProvider
+from incident_assistant.embeddings.providers.factory import (
+    build_embedding_provider,
+    configured_model_id,
+)
+from incident_assistant.embeddings.providers.lazy import LazyEmbeddingProvider
+from incident_assistant.embeddings.repository import IndexRepository
+from incident_assistant.embeddings.service import EmbeddingService
 from incident_assistant.ingestion.applier import ImportApplier
 from incident_assistant.ingestion.jobs import JobRecorder
 from incident_assistant.ingestion.limits import ImportLimits
@@ -32,6 +43,8 @@ class AppDependencies:
     engine: Engine
     session_factory: sessionmaker[Session]
     ingestion_service: IngestionService
+    embedding_service: EmbeddingService
+    index_repository: IndexRepository
 
     def close(self) -> None:
         self.engine.dispose()
@@ -44,6 +57,37 @@ def app_version() -> str:
         return FALLBACK_APP_VERSION
 
 
+def build_lazy_embedding_provider(settings: Settings) -> EmbeddingProvider | None:
+    """Proveedor configurado, sin construirlo hasta su primer uso; `None` con `none`."""
+    model_id = configured_model_id(settings)
+    if model_id is None:
+        return None
+    return LazyEmbeddingProvider(
+        model_id=model_id,
+        dimensions=settings.embedding_dimensions,
+        factory=lambda: build_embedding_provider(settings),
+    )
+
+
+def build_embedding_service(
+    settings: Settings,
+    session_factory: sessionmaker[Session],
+    *,
+    protector: DataProtector | None = None,
+    provider: EmbeddingProvider | None = None,
+    repository: IndexRepository | None = None,
+) -> EmbeddingService:
+    """`provider` sustituye al configurado (tests); sin él, se usa el de `EMBEDDING_PROVIDER`."""
+    return EmbeddingService(
+        repository=repository or IndexRepository(),
+        session_factory=session_factory,
+        protector=protector or DataProtector(),
+        chunker=Chunker(settings.chunk_max_chars, settings.chunk_overlap_chars),
+        provider=provider if provider is not None else build_lazy_embedding_provider(settings),
+        batch_size=settings.embedding_batch_size,
+    )
+
+
 def build_ingestion_service(
     settings: Settings,
     session_factory: sessionmaker[Session],
@@ -52,36 +96,62 @@ def build_ingestion_service(
     tickets: TicketRepository | None = None,
     journal: JournalRepository | None = None,
     resolutions: ResolutionRepository | None = None,
+    embeddings: EmbeddingService | None = None,
 ) -> IngestionService:
     """Servicio de importación; los repositorios son sustituibles (p. ej. para inyectar fallos)."""
+    shared_protector = protector or DataProtector()
     journal_repository = journal or JournalRepository()
     resolution_repository = resolutions or ResolutionRepository()
     ticket_repository = tickets or TicketRepository(
         session_factory, journal_repository, resolution_repository
     )
+    embedding_service = embeddings or build_embedding_service(
+        settings, session_factory, protector=shared_protector
+    )
     version = app_version()
     return IngestionService(
         stored_state=ticket_repository,
         applier=ImportApplier(
-            session_factory, ticket_repository, journal_repository, resolution_repository
+            session_factory,
+            ticket_repository,
+            journal_repository,
+            resolution_repository,
+            embedding_service,
         ),
         jobs=JobRecorder(session_factory, version),
-        protector=protector or DataProtector(),
+        protector=shared_protector,
         eligibility=EligibilityPolicy(),
         default_timezone=ZoneInfo(settings.import_default_timezone),
         limits=ImportLimits.from_megabytes(
             max_records=settings.import_max_records, max_file_mb=settings.import_max_file_mb
         ),
         app_version=version,
+        embeddings=embedding_service,
+        ticket_eligibility=ticket_repository,
     )
 
 
-def build_dependencies(settings: Settings) -> AppDependencies:
+def build_dependencies(
+    settings: Settings, *, embedding_provider: EmbeddingProvider | None = None
+) -> AppDependencies:
     engine = create_db_engine(settings.database_url.get_secret_value())
     session_factory = create_session_factory(engine)
+    protector = DataProtector()
+    index_repository = IndexRepository()
+    embedding_service = build_embedding_service(
+        settings,
+        session_factory,
+        protector=protector,
+        provider=embedding_provider,
+        repository=index_repository,
+    )
     return AppDependencies(
         settings=settings,
         engine=engine,
         session_factory=session_factory,
-        ingestion_service=build_ingestion_service(settings, session_factory),
+        ingestion_service=build_ingestion_service(
+            settings, session_factory, protector=protector, embeddings=embedding_service
+        ),
+        embedding_service=embedding_service,
+        index_repository=index_repository,
     )

@@ -368,16 +368,16 @@ bloque A1**; deben cerrarse antes del bloque que las usa (ver tabla de bloques d
 | P-07 | 2026-12-01 | FR-022/SC-007 se verifican con un **test de conjunto de escritura** (listener SQL con las 8 tablas permitidas) y una **tabla sintética de decisiones** con FK a `tickets`, creada solo en la BD de pruebas. No se crean tablas de análisis/decisiones en esta feature. |
 | P-04 | 2026-12-01 | **FastAPI con un `GET /health` básico desde A1**, sin dependencia de BD ni migraciones; la comprobación de BD y de revisión de migración se añade en A2. Sin endpoints de búsqueda, recuperación ni importación. |
 | P-11 | 2026-12-01 | **Python 3.14 + uv** con `uv.lock`, manteniendo las versiones previstas en este plan. |
+| P-05 | 2026-12-01 | Cada **importación real completa también las indexaciones pendientes de ejecuciones anteriores**, incluso de tickets no incluidos en el lote actual; los pendientes restantes se informan por separado (`pending_remaining`). |
+| P-10 | 2026-12-01 | Si **falla la indexación**, los tickets persistidos se conservan y el job queda `completed_with_errors` con **código de salida 3** (detectable automáticamente). |
 
 ### Decisiones abiertas
 
 | ID | Decisión | Recomendación | Alternativas |
 |---|---|---|---|
 | P-03 | Búsqueda exacta sin índice ANN en el MVP | Exacta (determinista, recall 100 %) | HNSW desde el inicio |
-| P-05 | Cada importación real completa también las indexaciones pendientes de ejecuciones anteriores (aunque esos tickets no estén en el lote) | Sí, informado por separado (`pending_remaining`) | Solo tickets del lote; o comando explícito de reindexación |
 | P-08 | Límites | 10.000 = tickets por lote; añadir 50 MB por fichero | Contar todos los registros (tickets + hijos) |
 | P-09 | Entrada de historial con `external_id` existente y contenido distinto | Actualizar en el sitio (fuente autoritativa; no indexada) | Ignorar el cambio; o versionar |
-| P-10 | Fallos de indexación ⇒ estado `completed_with_errors` (código 3) | Sí (detectable automáticamente) | `completed` con advertencias |
 | P-12 | Actualizar `docs/academic-requirements.md` §6 y README/diagrama (Principio VII) | Autorizar su actualización durante implement, con evidencias reales | Mantener la matriz solo en `specs/.../evidence/` hasta el cierre |
 | P-13 | Ubicación de evidencias | `specs/001-ticket-import-indexing/evidence/` (versionado); salidas brutas en `reports/` (ignorado) | `docs/evidence/` |
 | P-14 | Zona horaria para fechas sin zona | `UTC` (configurable, p. ej. `Europe/Madrid`) | `Europe/Madrid` por defecto |

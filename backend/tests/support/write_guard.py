@@ -1,7 +1,8 @@
 """Guarda del conjunto de escritura de la importación (data-model.md §5; FR-022; ✅ P-07).
 
 Intercepta cada sentencia SQL que emite un `Engine`, reconoce las tablas que escribe y falla en
-cuanto aparece una fuera del conjunto permitido, un borrado o una sentencia de esquema.
+cuanto aparece una fuera del conjunto permitido, un borrado (salvo los chunks derivados del índice)
+o una sentencia de esquema.
 """
 
 import re
@@ -33,6 +34,8 @@ _SCHEMA_OR_LOCK = re.compile(
     r"^\s*(CREATE|ALTER|DROP|GRANT|REVOKE|LOCK|VACUUM|REINDEX|REFRESH|CALL|DO)\b", re.IGNORECASE
 )
 _FORBIDDEN_VERBS = ("DELETE", "TRUNCATE", "COPY", "MERGE")
+# Dato derivado: la sustitución de las unidades de un texto cambiado borra sus chunks (FR-030).
+ALLOWED_DELETE_TABLES = frozenset({"index_chunks"})
 
 
 class WriteSetViolation(AssertionError):
@@ -68,7 +71,7 @@ class WriteSetGuard:
         verb = match.group("verb").split()[0].upper()
         table = match.group("table").lower()
         self.written_tables.add(table)
-        if verb in _FORBIDDEN_VERBS:
+        if verb in _FORBIDDEN_VERBS and not (verb == "DELETE" and table in ALLOWED_DELETE_TABLES):
             self._violation(f"{verb} sobre {table}: la importación nunca borra ni copia en bloque")
         if table not in ALLOWED_WRITE_TABLES:
             self._violation(f"{verb} sobre la tabla no permitida {table}")

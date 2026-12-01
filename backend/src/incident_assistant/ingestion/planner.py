@@ -13,6 +13,7 @@ from enum import StrEnum
 from typing import Protocol
 
 from incident_assistant.domain.eligibility import EligibilityPolicy
+from incident_assistant.embeddings.models import IndexableTicket
 from incident_assistant.ingestion.records import SourceKey
 from incident_assistant.ingestion.validation import (
     ChildOnlyTicket,
@@ -193,6 +194,25 @@ class ImportPlan:
     @property
     def has_writes(self) -> bool:
         return any(plan.action is not TicketAction.UNCHANGED for plan in self.tickets)
+
+    @property
+    def index_candidates(self) -> tuple[IndexableTicket, ...]:
+        """Estado resultante de los tickets creados o actualizados, para predecir la indexación.
+
+        Los tickets sin cambios no se incluyen: su texto y su elegibilidad no varían, así que solo
+        pueden tener indexaciones pendientes de ejecuciones anteriores.
+        """
+        return tuple(
+            IndexableTicket(
+                ticket_id=plan.stored_id,
+                source_key=str(plan.key),
+                description=plan.ticket.description,
+                summary=plan.ticket.summary,
+                eligible=bool(plan.is_search_eligible),
+            )
+            for plan in self.tickets
+            if plan.ticket is not None and plan.action is not TicketAction.UNCHANGED
+        )
 
 
 def _journal_matches(entry: ValidatedHistoryEntry, stored: StoredJournalEntry) -> bool:
