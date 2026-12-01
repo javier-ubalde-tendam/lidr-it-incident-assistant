@@ -14,7 +14,7 @@ Versiones verificadas en PyPI y Docker Hub el 2026-12-01; se fijarán exactament
 ## R-01 · Runtime Python y gestión de dependencias
 
 - **Decision**: Python **3.14** (imagen `python:3.14-slim-trixie`; `requires-python = ">=3.14,<3.15"`)
-  y **uv** (0.13.x) con `pyproject.toml` + `uv.lock` versionado. ⚠ Aprobación (P-11, menor).
+  y **uv** (0.13.x) con `pyproject.toml` + `uv.lock` versionado. ✅ Aprobado (P-11, 2026-12-01).
 - **Rationale**: el entorno local ya dispone de Python 3.14.7; usar la misma versión en local y en
   contenedor elimina diferencias de comportamiento. Todas las dependencias elegidas publican soporte
   para 3.14. `uv` produce un lockfile multiplataforma reproducible (Windows local + Linux en Docker),
@@ -310,7 +310,7 @@ Versiones verificadas en PyPI y Docker Hub el 2026-12-01; se fijarán exactament
     upsert, versionado, preservación, dry-run, concurrencia, índice y búsqueda. Proveedor de
     embeddings falso determinista (hashing de tokens) que registra las llamadas y los textos enviados.
   - `acceptance` — un test por escenario de aceptación de la spec, ejecutando `main(argv)` de las
-    CLIs contra la base real con datasets de `tests/fixtures/datasets/`.
+    CLIs contra la base real con los datasets sintéticos de `data/samples/` (fuente única, montada en `/data`).
   - `provider` — opt-in (requiere credenciales): embeddings reales de extremo a extremo (evidencia de
     RAG real, Principio IV).
   - `regression` — salidas doradas fijadas (informe normalizado del dataset de referencia y salida del
@@ -353,7 +353,7 @@ Versiones verificadas en PyPI y Docker Hub el 2026-12-01; se fijarán exactament
   `.env.example`. Para Windows 11 + Docker Desktop (WSL2): comandos PowerShell en el quickstart,
   sin scripts `.sh` (los *entrypoints* son comandos Python, evitando problemas de CRLF), rutas de
   fichero siempre del contenedor (`/data/...`), `tzdata` como dependencia para `zoneinfo` en
-  Windows. ⚠ Aprobación (P-04) sobre el contenido mínimo de `api`.
+  Windows. ✅ P-04 aprobada: contenido mínimo de `api` = `GET /health` básico desde A1.
 - **Rationale**: un único comando reproduce el entorno (RA-06, MVP-10); el comando
   `docker compose run --rm api python scripts/import_tickets.py …` coincide con el contrato de
   `docs/architecture.md` §3.
@@ -362,8 +362,9 @@ Versiones verificadas en PyPI y Docker Hub el 2026-12-01; se fijarán exactament
 
 ## R-21 · Contenido mínimo del servicio `api` en esta feature
 
-- **Decision** (propuesta, ⚠ P-04): FastAPI 0.165 + uvicorn con **solo `GET /health`** (estado de la
-  conexión y revisión de migración; sin datos de tickets). Ningún endpoint de búsqueda, recuperación
+- **Decision** (✅ aprobada, P-04): FastAPI 0.165 + uvicorn con **solo `GET /health`**, sin datos de
+  tickets. Desde A1 devuelve un estado básico sin acceder a BD ni a migraciones; en A2 añade la
+  comprobación de conexión y de revisión de migración. Ningún endpoint de búsqueda, recuperación
   ni importación (FR-038).
 - **Rationale**: el servicio `api` es el ancla documentada para los comandos CLI y para las features
   siguientes; un `/health` permite verificar el arranque de Compose.

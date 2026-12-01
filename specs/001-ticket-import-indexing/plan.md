@@ -31,11 +31,11 @@ Sin endpoints REST de búsqueda, sin Streamlit, sin agentes.
 
 ## Technical Context
 
-**Language/Version**: Python 3.14 (imagen `python:3.14-slim-trixie`; local 3.14.7) — research R-01 (⚠ P-11)
+**Language/Version**: Python 3.14 (imagen `python:3.14-slim-trixie`; local 3.14.7) — research R-01 (✅ P-11)
 
 **Primary Dependencies** (runtime): SQLAlchemy 2.1, psycopg[binary] 3.3, pgvector (python) 0.5,
 Alembic 1.20, Pydantic 2.14, pydantic-settings 2.16, openai 3.x, tzdata; FastAPI 0.165 + uvicorn solo
-para `GET /health` (⚠ P-04). Dev: pytest 9, ruff, mypy. Gestión: uv + `uv.lock` — research R-01…R-07, R-14, R-21
+para `GET /health` (✅ P-04). Dev: pytest 9, ruff, mypy. Gestión: uv + `uv.lock` — research R-01…R-07, R-14, R-21
 
 **Storage**: PostgreSQL 18 + pgvector 0.8.7 en una sola instancia (`pgvector/pgvector:0.8.7-pg18-trixie`) — R-04
 
@@ -93,7 +93,7 @@ Todas las incógnitas quedan resueltas en [research.md](./research.md); no hay `
 | VII | IDs en contratos, data-model, tests e informes; matriz §6 pendiente de autorización | ⚠ CONDICIONAL (P-12) |
 | VIII | `CHECK (unit_type IN ('description','summary'))` en BD; sin generación de resúmenes; sin escrituras externas | ✅ PASS |
 | IX | `CHECK` provenance ↔ validation_status; versionado de importadas; importación nunca escribe `technician_confirmed` (test de guarda) | ✅ PASS |
-| X | Decisiones registradas: 4 aprobadas (P-01, P-02, P-06, P-07) y 11 abiertas no bloqueantes con recomendación (§ Decisiones pendientes) | ✅ PASS |
+| X | Decisiones registradas: 6 aprobadas (P-01, P-02, P-04, P-06, P-07, P-11) y 9 abiertas no bloqueantes con recomendación (§ Decisiones pendientes) | ✅ PASS |
 
 **Conflictos y tensiones identificados** (ninguno bloquea el plan; se resuelven con aprobación):
 
@@ -177,7 +177,7 @@ backend/
 └── tests/
     ├── conftest.py                 # BD temporal, fixtures, plugin de trazabilidad (marcador req)
     ├── support/                    # proveedor de embeddings determinista, snapshot de BD, builders
-    ├── fixtures/datasets/          # lotes de prueba (CSV/JSON) y salidas doradas
+    ├── fixtures/golden/            # salidas doradas (regresión); los lotes de prueba viven en data/samples/
     ├── unit/
     ├── integration/
     ├── acceptance/
@@ -268,8 +268,8 @@ flowchart LR
 |---|---|---|
 | `db` | `pgvector/pgvector:0.8.7-pg18-trixie` | PostgreSQL + pgvector; volumen `pgdata:/var/lib/postgresql`; puerto `127.0.0.1:${POSTGRES_HOST_PORT}`; healthcheck `pg_isready`. |
 | `migrate` | `./backend` (target `runtime`) | One-shot `alembic upgrade head`; depende de `db` sano. |
-| `api` | `./backend` (target `runtime`) | `uvicorn … /health` (P-04); depende de `migrate` completado; monta `./data:/data:ro` y `./reports:/reports`. Ejecuta las CLIs con `docker compose run --rm api python scripts/…`. |
-| `test` (perfil `test`) | `./backend` (target `test`) | `pytest` con dependencias de desarrollo; usa el servidor `db` creando bases temporales; monta `./reports:/reports`. |
+| `api` | `./backend` (target `runtime`) | `uvicorn … /health` (✅ P-04); en el estado final depende de `migrate` completado; monta `./data:/data:ro` y `./reports:/reports`. Ejecuta las CLIs con `docker compose run --rm api python scripts/…`. **Despliegue por bloques**: en A1 `/health` es básico (sin BD ni migraciones) y `api` arranca sin depender de `migrate`; en A2 se activa la dependencia y `/health` añade la comprobación de BD y de revisión de migración. |
+| `test` (perfil `test`) | `./backend` (target `test`) | `pytest` con dependencias de desarrollo; usa el servidor `db` creando bases temporales; monta `./data:/data:ro` (datasets de `data/samples/`) y `./reports:/reports`. |
 
 Configuración exclusivamente por variables de entorno ([configuration.md](./contracts/configuration.md));
 `.env` no versionado. Comandos de Windows 11 en [quickstart.md](./quickstart.md).
@@ -280,7 +280,7 @@ Configuración exclusivamente por variables de entorno ([configuration.md](./con
 |---|---|---|---|
 | `unit` | Lectores, validación, estados, protección (cada detector con positivos/negativos), chunker, elegibilidad, planificador, informe (valida contra JSON Schema), parsing CLI | Ninguna | Siempre |
 | `integration` | Migraciones y `CHECK`; upsert e identidad; historial y versionado; preservación y conjunto de escritura; dry-run con snapshot completo de BD; indexación selectiva; búsqueda; recuperación; jobs; advisory lock | PostgreSQL 18 + pgvector reales; proveedor determinista que registra llamadas y textos | Siempre (Compose) |
-| `acceptance` | Un test por escenario US1-AS1…US6-AS3 y por SC medible, vía `main(argv)` de las CLIs | Igual que integration + datasets de `tests/fixtures/datasets/` | Siempre (Compose) |
+| `acceptance` | Un test por escenario US1-AS1…US6-AS3 y por SC medible, vía `main(argv)` de las CLIs | Igual que integration + datasets de `data/samples/` (fuente única, sintética) | Siempre (Compose) |
 | `regression` | Informe normalizado del dataset de referencia (sin ids/tiempos) y salida del chunker fijados como ficheros dorados | Igual que integration | Siempre |
 | `provider` | Importación + búsqueda con embeddings **reales** (SC-009a, evidencia RAG real) y contrato del proveedor (dimensión, lotes, errores) | OpenAI API (`OPENAI_API_KEY`) | Opt-in (`-m provider`) |
 | Eval retrieval | Recall@K, Precision@K, MRR y auto-recuperación sobre corpus etiquetado; línea base sin umbral | Proveedor real | Manual/opt-in |
@@ -291,6 +291,10 @@ Pruebas clave por riesgo:
   exacta) + 0 instanciaciones del proveedor + recuentos iguales a la ejecución real posterior.
 - **SC-001 / SC-006 / FR-029**: el proveedor determinista cuenta llamadas; reimportación ⇒ 0 llamadas;
   cambio de prioridad ⇒ 0; cambio de descripción ⇒ solo la unidad `description` del ticket.
+- **FR-024 / FR-024a / SC-005 (elegibilidad)**: matriz estado (abierto, reabierto, cancelado, resuelto,
+  cerrado) × resolución confirmada por técnico (con/sin), a nivel de política (unit) y de búsqueda e
+  indexación (integration); un ticket abierto, reabierto o cancelado **con** resolución confirmada es
+  elegible (FR-024, vía b) y **sin** ella no es recuperable. La regla aprobada en Clarify no cambia.
 - **SC-008 / FR-019–FR-020**: dataset con PII y secretos ficticios; se inspeccionan todas las columnas
   de texto (0 secretos), `index_chunks.content` y textos enviados al proveedor (0 PII/secretos),
   informe JSON, `ingestion_job_issues` y logs capturados (0 valores).
@@ -309,7 +313,9 @@ Pruebas clave por riesgo:
 Evidencias: `pytest --junitxml=/reports/junit.xml` + `/reports/traceability.json` (requisito →
 tests → resultado, generado por el marcador `req`) + informes JSON de las ejecuciones del quickstart +
 resultados de la eval. Las seleccionadas se copian a `specs/001-ticket-import-indexing/evidence/`
-(P-13). Ningún requisito se declara cumplido sin ejecutar estas pruebas (Principio I).
+(P-13). Ningún requisito se declara cumplido sin ejecutar estas pruebas (Principio I). El proveedor
+determinista de la suite offline **no constituye evidencia** de embeddings/RAG real (Principio IV): la
+evidencia de RA-03 y MVP-04 sobre RAG real exige las pruebas `provider` y la eval con proveedor real.
 
 ## Trazabilidad requisitos → diseño → pruebas
 
@@ -345,12 +351,12 @@ resultados de la eval. Las seleccionadas se copian a `specs/001-ticket-import-in
 | R7 | Escalado de la búsqueda exacta | Latencia con > ~100k chunks | Medir línea base; HNSW con `iterative_scan` como extensión documentada |
 | R8 | Evidencia RAG dependiente de red/credenciales | Evals no reproducibles offline | Suite offline completa; registrar modelo, fecha y hash del dataset en cada eval |
 | R9 | Particularidades de Windows (codificación de Excel, rutas, CRLF, puertos) | Fallos en el primer intento (SC-012) | `--encoding`/`--delimiter`, rutas `/data`, sin scripts `.sh`, sección de problemas del quickstart |
-| R10 | Python 3.14 relativamente reciente | Incompatibilidades puntuales de wheels | Versiones verificadas; `uv.lock`; fallback a 3.13 sin cambios de código (P-11) |
+| R10 | Python 3.14 relativamente reciente | Incompatibilidades puntuales de wheels | Versiones verificadas; `uv.lock`; fallback a 3.13 sin cambios de código (P-11 aprobada con 3.14) |
 
 ## Decisiones pendientes de aprobación
 
-Cada una tiene un valor recomendado ya aplicado en el diseño. **No quedan decisiones bloqueantes**;
-las abiertas pueden confirmarse en bloque antes de `/speckit-implement`.
+Cada una tiene un valor recomendado ya aplicado en el diseño. **Ninguna decisión abierta bloquea el
+bloque A1**; deben cerrarse antes del bloque que las usa (ver tabla de bloques de `tasks.md`).
 
 ### Registro de decisiones aprobadas
 
@@ -360,18 +366,18 @@ las abiertas pueden confirmarse en bloque antes de `/speckit-implement`.
 | P-02 | 2026-12-01 | **1536 dimensiones** (`VECTOR(1536)`) y **distancia coseno** (`<=>`, similitud = 1 − distancia). |
 | P-06 | 2026-12-01 | Detección de datos sensibles con **catálogo propio de regex + validadores** (categorías de FR-019/FR-019a). **Los nombres de personas no se anonimizan**: limitación aceptada y documentada (README y riesgo R3); sin cambios en la spec. |
 | P-07 | 2026-12-01 | FR-022/SC-007 se verifican con un **test de conjunto de escritura** (listener SQL con las 8 tablas permitidas) y una **tabla sintética de decisiones** con FK a `tickets`, creada solo en la BD de pruebas. No se crean tablas de análisis/decisiones en esta feature. |
+| P-04 | 2026-12-01 | **FastAPI con un `GET /health` básico desde A1**, sin dependencia de BD ni migraciones; la comprobación de BD y de revisión de migración se añade en A2. Sin endpoints de búsqueda, recuperación ni importación. |
+| P-11 | 2026-12-01 | **Python 3.14 + uv** con `uv.lock`, manteniendo las versiones previstas en este plan. |
 
 ### Decisiones abiertas
 
 | ID | Decisión | Recomendación | Alternativas |
 |---|---|---|---|
 | P-03 | Búsqueda exacta sin índice ANN en el MVP | Exacta (determinista, recall 100 %) | HNSW desde el inicio |
-| P-04 | Contenido del servicio `api` en esta feature | FastAPI mínimo con solo `GET /health` | `api` sin servidor (solo imagen para `run`); FastAPI en la siguiente feature |
 | P-05 | Cada importación real completa también las indexaciones pendientes de ejecuciones anteriores (aunque esos tickets no estén en el lote) | Sí, informado por separado (`pending_remaining`) | Solo tickets del lote; o comando explícito de reindexación |
 | P-08 | Límites | 10.000 = tickets por lote; añadir 50 MB por fichero | Contar todos los registros (tickets + hijos) |
 | P-09 | Entrada de historial con `external_id` existente y contenido distinto | Actualizar en el sitio (fuente autoritativa; no indexada) | Ignorar el cambio; o versionar |
 | P-10 | Fallos de indexación ⇒ estado `completed_with_errors` (código 3) | Sí (detectable automáticamente) | `completed` con advertencias |
-| P-11 | Runtime | Python 3.14 + uv | Python 3.13; pip + requirements |
 | P-12 | Actualizar `docs/academic-requirements.md` §6 y README/diagrama (Principio VII) | Autorizar su actualización durante implement, con evidencias reales | Mantener la matriz solo en `specs/.../evidence/` hasta el cierre |
 | P-13 | Ubicación de evidencias | `specs/001-ticket-import-indexing/evidence/` (versionado); salidas brutas en `reports/` (ignorado) | `docs/evidence/` |
 | P-14 | Zona horaria para fechas sin zona | `UTC` (configurable, p. ej. `Europe/Madrid`) | `Europe/Madrid` por defecto |

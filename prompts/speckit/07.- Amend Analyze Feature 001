@@ -1,0 +1,31 @@
+Revisa el último informe de `/speckit-analyze` de la feature `001-ticket-import-indexing`.
+
+Quiero corregir los hallazgos antes de comenzar la implementación, conservando las decisiones ya aprobadas en Constitution, Specify, Clarify y Plan.
+
+**Decisiones aprobadas para esta corrección:**
+
+1. **P-11:** aprobar Python 3.14 con uv, manteniendo las versiones previstas en el plan.
+2. **P-04:** aprobar FastAPI con un endpoint `/health` básico desde A1. No debe depender de migraciones inexistentes; la validación de base de datos y migraciones se completará en A2.
+3. **I3:** mantener la política de elegibilidad aprobada en Clarify: un ticket es elegible si está resuelto/cerrado o tiene una resolución confirmada por un técnico. Añadir casos de prueba para tickets abiertos, reabiertos y cancelados con y sin resolución confirmada. No cambiar silenciosamente esta regla.
+
+**Correcciones solicitadas:**
+
+- Resolver I1 e I2 para que el checkpoint A1 sea ejecutable.
+- Resolver I4–I10, ajustando tareas y dependencias sin modificar el alcance funcional aprobado.
+- Resolver I11: los proveedores falsos sirven para las pruebas automatizadas, pero la evidencia académica de embeddings/RAG real requiere ejecutar las pruebas con un proveedor real.
+- Resolver I12 incorporando una tarea de revisión del diagrama de arquitectura; la actualización efectiva de la matriz académica se autorizará cuando exista evidencia.
+- Aplicar las correcciones menores M1–M9 cuando aporten simplificación o eviten dependencias incorrectas.
+- Reducir tareas redundantes de ejecución de tests, commits y datasets duplicados, sin eliminar las comprobaciones necesarias.
+- Mantener la trazabilidad FR/SC/IMP de todas las tareas afectadas.
+- No añadir tecnologías ni funcionalidades nuevas.
+
+Actualiza `tasks.md` y únicamente los otros artefactos que necesiten correcciones para mantener la coherencia. Si cambias identificadores de tareas, actualiza sus referencias y dependencias.
+
+No ejecutes `/speckit-implement` todavía. No escribas código de la funcionalidad.
+
+Al finalizar, indica:
+1. Qué archivos has modificado.
+2. Qué hallazgos has corregido.
+3. Número final de tareas.
+4. Si el bloque A1 puede ejecutarse sin dependencias de A2.
+5. Qué decisiones siguen pendientes antes de los bloques posteriores.
