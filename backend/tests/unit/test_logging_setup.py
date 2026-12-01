@@ -4,7 +4,14 @@ import logging
 
 import pytest
 
-from incident_assistant.logging_setup import REDACTED, JsonFormatter, Sensitive, configure_logging
+from incident_assistant.logging_setup import (
+    REDACTED,
+    JsonFormatter,
+    Sensitive,
+    TextFormatter,
+    configure_logging,
+    unexpected_error_fields,
+)
 
 TICKET_TEXT = "El usuario Ana no puede entrar, su clave es Hunter2"
 
@@ -117,3 +124,38 @@ def test_configure_logging_is_idempotent_and_supports_text_format() -> None:
     logging.getLogger("incident_assistant.test").info("job_finished", extra={"count": 4})
     assert "job_finished" in stream.getvalue()
     assert "count=4" in stream.getvalue()
+
+
+@pytest.mark.req("FR-020", "FR-021")
+@pytest.mark.parametrize("formatter", [TextFormatter(), JsonFormatter()], ids=["text", "json"])
+def test_control_characters_in_identifiers_cannot_forge_log_lines(
+    formatter: logging.Formatter,
+) -> None:
+    record = make_record(source_key="demo:INC-1\nERROR falso\x1b[2J", field="a\rb")
+
+    line = formatter.format(record)
+
+    assert "\n" not in line
+    assert not any(ord(char) < 0x20 or 0x7F <= ord(char) <= 0x9F for char in line)
+    assert "INC-1" in line
+
+
+@pytest.mark.req("FR-020", "FR-041")
+def test_unexpected_error_fields_carry_type_and_origin_but_never_the_message() -> None:
+    try:
+        raise RuntimeError(TICKET_TEXT)
+    except RuntimeError as exc:
+        fields = unexpected_error_fields(exc)
+
+    assert fields["code"] == "unexpected_error"
+    assert fields["status"] == "RuntimeError"
+    assert str(fields["location"]).startswith(f"{__name__}:")
+    assert TICKET_TEXT not in repr(fields)
+    payload = format_record(make_record(**fields))
+    assert payload["location"] == fields["location"]
+    assert TICKET_TEXT not in json.dumps(payload)
+
+
+@pytest.mark.req("FR-020")
+def test_unexpected_error_fields_without_a_traceback_report_an_unknown_origin() -> None:
+    assert unexpected_error_fields(RuntimeError("x"))["location"] == "unknown"

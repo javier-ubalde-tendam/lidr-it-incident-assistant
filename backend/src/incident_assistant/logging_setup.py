@@ -1,8 +1,11 @@
 import json
 import logging
 import sys
+import traceback
 from datetime import UTC, datetime
 from typing import Any, Literal
+
+from incident_assistant.text_safety import escape_control_characters
 
 REDACTED = "[REDACTED]"
 MAX_FIELD_LENGTH = 200
@@ -26,6 +29,7 @@ ALLOWED_FIELDS = frozenset(
         "requests",
         "input_tokens",
         "embedding_model",
+        "location",
     }
 )
 
@@ -51,7 +55,7 @@ def _safe_value(value: object) -> object:
     if value is None or isinstance(value, bool | int | float):
         return value
     if isinstance(value, str):
-        return value[:MAX_FIELD_LENGTH]
+        return escape_control_characters(value)[:MAX_FIELD_LENGTH]
     if isinstance(value, dict) and all(
         isinstance(k, str) and isinstance(v, int) and not isinstance(v, bool)
         for k, v in value.items()
@@ -95,6 +99,27 @@ class TextFormatter(logging.Formatter):
         fields = " ".join(f"{k}={v}" for k, v in _safe_fields(record).items())
         line = f"{_timestamp(record)} {record.levelname} {record.name} {record.msg}"
         return f"{line} {fields}".rstrip()
+
+
+def exception_location(error: BaseException) -> str:
+    """Dónde se originó la excepción (`módulo:función:línea`), sin su mensaje ni su traza."""
+    origin = None
+    for frame, line in traceback.walk_tb(error.__traceback__):
+        origin = (frame.f_globals.get("__name__", "?"), frame.f_code.co_name, line)
+    return ":".join(map(str, origin)) if origin else "unknown"
+
+
+def unexpected_error_fields(error: BaseException) -> dict[str, object]:
+    """Campos de log de un error inesperado: tipo y origen, nunca su mensaje.
+
+    El mensaje de una excepción puede incluir datos de la sentencia o del registro procesado
+    (FR-020), así que no debe registrarse con `logger.exception` ni con `exc_info`.
+    """
+    return {
+        "code": "unexpected_error",
+        "status": type(error).__name__,
+        "location": exception_location(error),
+    }
 
 
 def configure_logging(level: str = "INFO", log_format: Literal["json", "text"] = "json") -> None:

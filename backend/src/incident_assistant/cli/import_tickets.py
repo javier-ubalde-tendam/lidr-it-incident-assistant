@@ -3,7 +3,7 @@
 Contrato: contracts/cli-import-tickets.md. Operación administrativa independiente
 (Constitution III; FR-005): invoca servicios directamente y no es una tool de agente ni un endpoint
 REST. Códigos de salida: 0 completada, 1 fallida, 2 error de uso, 3 completada con registros
-rechazados. (Los códigos 4 y 130 llegan en el bloque G.)
+rechazados. (Los códigos 4 y 130 llegan en el bloque G.) `--dry-run` usa los códigos 0, 1, 2 y 3.
 """
 
 import argparse
@@ -20,7 +20,7 @@ from incident_assistant.bootstrap import AppDependencies, build_dependencies
 from incident_assistant.cli.render import render
 from incident_assistant.config import ConfigurationError, Settings
 from incident_assistant.ingestion.service import ImportRequest
-from incident_assistant.logging_setup import configure_logging
+from incident_assistant.logging_setup import configure_logging, unexpected_error_fields
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +75,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--source-system", help="Sistema de origen de los registros que no lo indiquen."
     )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Valida y calcula el informe sin escribir nada ni llamar al proveedor.",
+    )
     parser.add_argument("--encoding", type=_known_encoding, default="utf-8-sig")
     parser.add_argument("--delimiter", type=_single_character, default=",")
     parser.add_argument("--max-records", type=_positive_int, help="Límite de tickets del lote.")
@@ -106,6 +111,7 @@ def parse_args(argv: Sequence[str] | None = None) -> ImportArgs:
         encoding=namespace.encoding,
         delimiter=namespace.delimiter,
         max_records=namespace.max_records,
+        dry_run=namespace.dry_run,
     )
     return ImportArgs(request, namespace.output, namespace.report_file, namespace.verbose)
 
@@ -135,7 +141,7 @@ def main(argv: Sequence[str] | None = None, deps: AppDependencies | None = None)
     try:
         report = deps.ingestion_service.run(args.request)
     except Exception as error:
-        logger.exception("import_unexpected_error")
+        logger.error("import_unexpected_error", extra=unexpected_error_fields(error))
         print(f"Error inesperado durante la importación ({type(error).__name__}).", file=sys.stderr)
         return EXIT_FAILED
     finally:

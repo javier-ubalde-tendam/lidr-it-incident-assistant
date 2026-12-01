@@ -56,6 +56,15 @@ FICTITIOUS_PII: dict[str, str] = {
     "iban": "ES91 2100 0418 4502 0005 1332",
     "card": "4111 1111 1111 1111",
 }
+# Fragmentos de FICTITIOUS_SECRETS que no deben persistirse, mostrarse ni registrarse nunca.
+FICTITIOUS_SECRET_VALUES: tuple[str, ...] = (
+    "Hunter2-ficticia-0001",
+    "sk-ficticia-0000000000000000000000",
+    "ficticio.token.0000000000000000",
+    FICTITIOUS_SECRETS["jwt"],
+    "RklDVElDSU8tMDAwMC1OTy1FUy1VTkEtQ0xBVkU=",
+    "usuario:clave-ficticia",
+)
 
 
 def ticket_with_sensitive_data(external_id: str = "INC9000001") -> dict[str, Any]:

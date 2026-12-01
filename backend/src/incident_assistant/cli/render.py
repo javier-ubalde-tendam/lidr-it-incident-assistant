@@ -7,6 +7,7 @@ from collections import Counter
 
 from incident_assistant.ingestion.issues import Severity
 from incident_assistant.ingestion.report import ImportReport, ReportIssue
+from incident_assistant.text_safety import escape_control_characters
 
 MAX_ISSUE_LINES = 200
 
@@ -24,7 +25,9 @@ def render_text(report: ImportReport) -> str:
         f"duración={report.duration_ms / 1000:.1f} s"
     ]
     if report.inputs:
-        files = " · ".join(f"{item.file_name} ({item.format})" for item in report.inputs)
+        files = " · ".join(
+            f"{escape_control_characters(item.file_name)} ({item.format})" for item in report.inputs
+        )
         lines.append(f"Ficheros: {files}")
     lines += [
         f"Tickets       leídos {read.tickets} · creados {counts.tickets.created} · "
@@ -58,8 +61,8 @@ def _issue_line(issue: ReportIssue) -> str:
     cells = (
         issue.file_role.value if issue.file_role else "-",
         str(issue.position) if issue.position is not None else "-",
-        issue.source_key or "-",
-        issue.field or "-",
+        escape_control_characters(issue.source_key) if issue.source_key else "-",
+        escape_control_characters(issue.field) if issue.field else "-",
         issue.code,
         issue.message,
     )

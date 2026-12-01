@@ -2,7 +2,9 @@
 
 Los errores de datos se reflejan en el informe (`status`, `fatal_error`, `issues`), no se propagan
 como excepciones: `run` solo propaga errores de programación. No expone la importación como tool
-de agente ni como endpoint (FR-005). Indexación y dry-run llegan en bloques posteriores.
+de agente ni como endpoint (FR-005). El dry-run (FR-004) ejecuta las mismas etapas de lectura,
+validación y planificación que la importación real, pero no aplica el plan, no registra ningún job y
+solo emite lecturas. La indexación llega en bloques posteriores.
 """
 
 import logging
@@ -26,13 +28,14 @@ from incident_assistant.ingestion.issues import (
 from incident_assistant.ingestion.jobs import JobRecorder
 from incident_assistant.ingestion.limits import ImportLimits
 from incident_assistant.ingestion.planner import (
+    ImportPlan,
     ImportPlanner,
     PlanCounts,
     StoredStateReader,
 )
 from incident_assistant.ingestion.readers import describe_inputs, select_reader
 from incident_assistant.ingestion.readers.base import BatchInput, ReadRequest, RequestedFormat
-from incident_assistant.ingestion.report import ImportReport, build_report
+from incident_assistant.ingestion.report import ImportReport, ReportMode, build_report
 from incident_assistant.ingestion.validation import BatchValidator, EntityCounts, ValidatedBatch
 from incident_assistant.protection.protector import DataProtector
 
@@ -43,7 +46,7 @@ logger = logging.getLogger(__name__)
 class ImportRequest:
     """Petición de importación (contracts/service-interfaces.md §4).
 
-    `dry_run` e `index` se incorporan con los bloques C y E2.
+    `index` se incorpora con el bloque E2.
     """
 
     tickets_file: Path | None = None
@@ -54,6 +57,7 @@ class ImportRequest:
     encoding: str = "utf-8-sig"
     delimiter: str = ","
     max_records: int | None = None
+    dry_run: bool = False
 
 
 @dataclass
@@ -116,6 +120,8 @@ class IngestionService:
             delimiter=request.delimiter,
         )
         inputs = describe_inputs(read_request)
+        if request.dry_run:
+            return self._dry_run(request, read_request, started_at, inputs)
         try:
             job_id = self._jobs.start(
                 inputs=inputs, source_system_param=request.source_system, started_at=started_at
@@ -127,7 +133,8 @@ class IngestionService:
         progress = _Progress()
         fatal: ImportIssue | None = None
         try:
-            self._execute(job_id, request, read_request, progress)
+            plan = self._plan(request, read_request, progress)
+            progress.record_apply(self._applier.apply(plan, job_id))
         except StructuralError as error:
             fatal = error.to_issue()
         except ApplyAborted as aborted:
@@ -145,13 +152,29 @@ class IngestionService:
         self._finish(job_id, report)
         return report
 
-    def _execute(
+    def _dry_run(
         self,
-        job_id: uuid.UUID,
         request: ImportRequest,
         read_request: ReadRequest,
-        progress: _Progress,
-    ) -> None:
+        started_at: datetime,
+        inputs: Sequence[BatchInput],
+    ) -> ImportReport:
+        """Predice el resultado de la importación real sin escribir, bloquear ni registrar nada."""
+        progress = _Progress()
+        fatal: ImportIssue | None = None
+        try:
+            progress.plan_counts = self._plan(request, read_request, progress).counts
+        except StructuralError as error:
+            fatal = error.to_issue()
+        except SQLAlchemyError as error:
+            _log_database_failure("dry_run_database_failure", error)
+            fatal = _DATABASE_ERROR
+        return self._report(None, request, started_at, inputs, progress, fatal)
+
+    def _plan(
+        self, request: ImportRequest, read_request: ReadRequest, progress: _Progress
+    ) -> ImportPlan:
+        """Lee, valida y planifica (solo lecturas): etapas comunes al dry-run y a la importación."""
         batch = select_reader(read_request).read(read_request)
         validator = BatchValidator(
             self._protector,
@@ -164,8 +187,7 @@ class IngestionService:
             find_stored_tickets=self._stored_state.existing_ticket_keys,
         )
         progress.record_validation(validated)
-        plan = ImportPlanner(self._eligibility, self._stored_state).plan(validated)
-        progress.record_apply(self._applier.apply(plan, job_id))
+        return ImportPlanner(self._eligibility, self._stored_state).plan(validated)
 
     def _report(
         self,
@@ -179,9 +201,10 @@ class IngestionService:
         issues = list(progress.issues)
         if fatal is not None:
             issues.append(fatal)
+        mode: ReportMode = "dry_run" if request.dry_run else "apply"
         return build_report(
             job_id=job_id,
-            mode="apply",
+            mode=mode,
             started_at=started_at,
             finished_at=max(self._clock(), started_at),
             app_version=self._app_version,

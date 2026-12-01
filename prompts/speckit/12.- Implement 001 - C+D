@@ -1,0 +1,97 @@
+/speckit-implement
+
+Continúa con la implementación de la feature `001-ticket-import-indexing`.
+
+Implementa exclusivamente los **bloques C y D (tareas T075–T086)** de `specs/001-ticket-import-indexing/tasks.md`.
+
+Los bloques A1, A2, A3, B1 y B2 ya están implementados. Conserva su código y reutiliza los componentes existentes.
+
+### Documentación
+
+Antes de empezar, revisa:
+
+- `.specify/memory/constitution.md` (v1.1.0).
+- `specs/001-ticket-import-indexing/spec.md`.
+- `specs/001-ticket-import-indexing/plan.md`.
+- `specs/001-ticket-import-indexing/tasks.md`.
+- `specs/001-ticket-import-indexing/data-model.md`.
+- Los contratos aplicables de `specs/001-ticket-import-indexing/contracts/`.
+
+Utiliza tasks.md como fuente de verdad para el alcance y las dependencias de cada tarea.
+
+### Fase 1 — Bloque C: Dry-run (T075–T079)
+
+Implementa las pruebas y la funcionalidad `--dry-run`.
+
+Requisitos principales:
+
+1. Reutiliza el lector, validador y planificador de B1+B2.
+2. El dry-run debe calcular las operaciones previstas sin modificar la base de datos.
+3. No debe crear ni modificar `ingestion_jobs` o `ingestion_job_issues`.
+4. No debe consumir secuencias de PostgreSQL.
+5. No debe adquirir locks de escritura ni instanciar proveedores de embeddings.
+6. Los recuentos y errores por registro deben coincidir con una importación real posterior sobre el mismo estado.
+7. Incorpora `--dry-run` a la CLI respetando los contratos.
+8. Comprueba los escenarios de ficheros inválidos y errores estructurales.
+
+Escribe primero las pruebas T075–T077 y ejecútalas. Implementa T078–T079 y vuelve a ejecutarlas.
+
+**Checkpoint C:** verifica mediante PostgreSQL real que el snapshot de tablas y secuencias permanece idéntico antes y después del dry-run.
+
+Si C no supera sus verificaciones, detente sin avanzar a D.
+
+### Fase 2 — Bloque D: Protección de datos (T080–T086)
+
+Implementa las pruebas de integración y aceptación previstas en tasks.md para comprobar:
+
+1. La importación solo escribe en las tablas expresamente autorizadas.
+2. Las resoluciones `technician_confirmed` nunca se modifican, sobrescriben ni eliminan.
+3. Una resolución importada nunca obtiene procedencia o validación humana por el hecho de venir marcada como aprobada en el sistema de origen.
+4. Los secretos se enmascaran antes de almacenar textos libres en PostgreSQL.
+5. Los datos personales se conservan localmente conforme a la política aprobada; su anonimización para embeddings se verificará en E2.
+6. Los informes, registros de auditoría y logs no exponen secretos ni textos sensibles.
+7. Los contenidos recibidos de los tickets se tratan como datos no confiables, nunca como instrucciones ejecutables.
+8. Los fallos parciales no comprometen la integridad de otros registros.
+
+Revisa especialmente el uso de `logger.exception()` y el contenido de los mensajes de error. Si puede filtrar datos sensibles, corrígelo dentro del alcance D sin perder capacidad de diagnóstico.
+
+Utiliza exclusivamente datasets sintéticos y pruebas reproducibles.
+
+### Restricciones
+
+- No avances a E1, E2 ni otros bloques.
+- No implementes embeddings, proveedores reales ni búsquedas vectoriales.
+- No añadas endpoints REST, agentes ni Streamlit.
+- No reestructures B1/B2 innecesariamente.
+- No modifiques Constitution, Spec, Plan ni documentos arquitectónicos sin autorización.
+- No modifiques pruebas existentes simplemente para hacerlas pasar.
+- No introduzcas dependencias nuevas salvo necesidad justificada y aprobada.
+- No hagas commits automáticos.
+
+### Verificación final
+
+Ejecuta:
+
+1. Tests del bloque C.
+2. Tests del bloque D.
+3. Suite de regresión de A1–B2.
+4. Ruff check y format check.
+5. Mypy.
+6. Pruebas de integración y aceptación con PostgreSQL real en Docker Compose.
+
+No declares ninguna tarea completada sin haber ejecutado satisfactoriamente su verificación.
+
+### Informe final
+
+Proporciona un informe separado para C y D indicando:
+
+- Tareas completadas y pendientes.
+- Archivos creados y modificados.
+- Comandos y resultados reales de las pruebas.
+- Verificación de que el dry-run no modifica tablas, jobs ni secuencias.
+- Verificación de la preservación de datos humanos.
+- Incidencias de seguridad detectadas y correcciones aplicadas.
+- Desviaciones respecto al plan.
+- Confirmación explícita de los checkpoints C y D.
+
+**Detente al finalizar D. No avances a E1 y no hagas commit.**

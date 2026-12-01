@@ -161,6 +161,49 @@ def test_usage_errors_exit_with_code_2_and_touch_nothing(
     assert "usage" in captured.err.lower()
 
 
+@pytest.mark.req("FR-004", "FR-041", "IMP-01")
+def test_dry_run_is_off_by_default_and_enabled_by_its_flag() -> None:
+    assert parse_args(["--file", "t.csv"]).request.dry_run is False
+    assert parse_args(["--file", "t.csv", "--dry-run"]).request.dry_run is True
+
+
+@pytest.mark.req("FR-004", "FR-041")
+def test_dry_run_requires_the_same_input_arguments_as_a_real_import() -> None:
+    assert main(["--dry-run"], deps_with(StubService(canned_report("completed")))) == 2
+    assert (
+        main(
+            ["--dry-run", "--file", "t.json", "--history-file", "h.csv"],
+            deps_with(StubService(canned_report("completed"))),
+        )
+        == 2
+    )
+
+
+@pytest.mark.req("FR-004", "FR-041")
+def test_dry_run_request_reaches_the_service_and_its_exit_code_is_returned(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    service = StubService(canned_report("completed_with_errors"))
+
+    code = main(["--file", "t.csv", "--dry-run", "--output", "json"], deps_with(service))
+
+    assert code == 3
+    [request] = service.requests
+    assert request.dry_run is True
+    assert json.loads(capsys.readouterr().out)["status"] == "completed_with_errors"
+
+
+@pytest.mark.req("FR-004", "FR-041")
+def test_dry_run_unexpected_errors_exit_with_code_1(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    service = StubService(RuntimeError("boom"))
+
+    assert main(["--file", "t.csv", "--dry-run"], deps_with(service)) == 1
+
+    assert "RuntimeError" in capsys.readouterr().err
+
+
 # --- Códigos de salida e informe --------------------------------------------------------------
 
 

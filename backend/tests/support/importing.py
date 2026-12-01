@@ -1,10 +1,12 @@
 """Utilidades para ejecutar importaciones reales en los tests de integración y aceptación."""
 
 import json
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import pytest
 from sqlalchemy import Engine, text
 
 from incident_assistant.bootstrap import AppDependencies
@@ -98,6 +100,19 @@ def counts_of(report: ImportReport) -> dict[str, tuple[int, ...]]:
             c.resolutions.rejected,
         ),
     }
+
+
+def log_dump(caplog: pytest.LogCaptureFixture) -> str:
+    """Todo lo capturado por los logs: mensajes, tracebacks con sus excepciones y campos extra."""
+    formatter = logging.Formatter()
+    return "\n".join(
+        f"{formatter.format(record)}\n{record.__dict__!r}" for record in caplog.records
+    )
+
+
+def found_in(texts: Sequence[str], forbidden: Sequence[str]) -> list[str]:
+    """Valores prohibidos que aparecen en alguno de los textos."""
+    return [value for value in forbidden if any(value in text for text in texts)]
 
 
 def tables_containing(engine: Engine, forbidden: Sequence[str]) -> list[str]:
