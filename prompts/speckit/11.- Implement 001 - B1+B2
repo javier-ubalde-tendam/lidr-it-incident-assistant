@@ -1,0 +1,123 @@
+/speckit-implement
+
+Continúa con la implementación de la feature `001-ticket-import-indexing`.
+
+Implementa **los bloques B1 y B2 (tareas T045–T074)** de `specs/001-ticket-import-indexing/tasks.md`.
+
+Los bloques A1, A2 y A3 ya están implementados. Conserva todo el código existente y reutiliza los componentes desarrollados anteriormente.
+
+### Documentación de referencia
+
+Antes de comenzar, revisa:
+
+- `.specify/memory/constitution.md` (v1.1.0).
+- `specs/001-ticket-import-indexing/spec.md`.
+- `specs/001-ticket-import-indexing/plan.md`.
+- `specs/001-ticket-import-indexing/tasks.md`.
+- `specs/001-ticket-import-indexing/data-model.md`.
+- Los contratos de `specs/001-ticket-import-indexing/contracts/`.
+- `docs/architecture.md` y `docs/academic-requirements.md` cuando sea necesario.
+
+Utiliza **tasks.md como fuente de verdad** para los identificadores, las dependencias y el alcance exacto de cada tarea.
+
+### Fase 1 — Implementar B1
+
+Implementa T045–T056, incluyendo:
+
+1. Lectores de archivos JSON y CSV conforme a los contratos aprobados.
+2. Modelos de entrada y validación de registros.
+3. Normalización de datos y estados reutilizando los componentes de A3.
+4. Validación de campos obligatorios, fechas, identificadores y referencias entre registros.
+5. Control de duplicados, límites de lote y errores de formato.
+6. Protección de secretos en los textos importados.
+7. Planificación de operaciones de creación, actualización y omisión de tickets.
+8. Comparación de cambios mediante fingerprints.
+9. Reutilización de la política de elegibilidad aprobada.
+10. Pruebas unitarias previstas para B1.
+
+**Checkpoint B1:**
+
+- Ejecuta las pruebas unitarias correspondientes.
+- Comprueba que los lectores y validadores cumplen los contratos.
+- Comprueba que el planificador puede probarse sin escrituras en PostgreSQL.
+- Ejecuta Ruff y Mypy.
+- Si existen errores que no puedas resolver dentro del alcance B1, detente y presenta el problema.
+
+**Solo si B1 supera sus verificaciones, continúa con B2.**
+
+### Fase 2 — Implementar B2
+
+Implementa T057–T074, incluyendo:
+
+1. Repositorios para tickets, historial y resoluciones importadas.
+2. Persistencia mediante upsert idempotente por clave de origen.
+3. Conservación de la identidad interna del ticket al actualizarlo.
+4. Versionado de resoluciones históricas importadas.
+5. Protección frente a sobrescritura de resoluciones confirmadas por técnicos.
+6. Operaciones transaccionales por ticket, evitando escrituras parciales.
+7. Implementación de `IngestionService`, reutilizando lectores, validadores y planificador de B1.
+8. Registro mínimo de ejecuciones de importación.
+9. Implementación de la CLI `scripts/import_tickets.py`.
+10. Generación de informes de resultados y errores.
+11. Datasets sintéticos de ejemplo para carga inicial, incremental y registros inválidos.
+12. Pruebas unitarias, de integración y de aceptación definidas en tasks.md.
+
+### Restricciones
+
+- No avances a C, D, E1, E2 ni ningún otro bloque.
+- No implementes todavía `--dry-run`; corresponde al bloque C.
+- No generes embeddings ni implementes indexación vectorial; corresponde a E1/E2.
+- No implementes búsqueda semántica, agentes, Streamlit ni Human-in-the-Loop.
+- No añadas endpoints REST de importación o búsqueda.
+- No implementes funcionalidades de ServiceNow.
+- No modifiques las decisiones arquitectónicas aprobadas ni añadas librerías innecesarias.
+- No modifiques Constitution, Spec, Plan ni documentos de referencia sin mi autorización.
+- No utilices datos corporativos reales para las pruebas; utiliza los datasets sintéticos definidos.
+- No expongas secretos ni datos sensibles en logs o informes.
+- No sobrescribas datos humanos confirmados al reimportar tickets.
+- No hagas commits automáticos.
+
+### Pruebas y verificaciones
+
+Sigue la estrategia TDD definida en tasks.md.
+
+Ejecuta las pruebas unitarias de B1 y las pruebas unitarias, de integración y de aceptación de B2.
+
+Las pruebas de integración deben utilizar PostgreSQL real en el entorno Docker Compose y una base de datos de pruebas aislada.
+
+Al finalizar B2, realiza una comprobación funcional:
+
+1. Importa el dataset inicial CSV o JSON utilizando la CLI.
+2. Comprueba que los tickets, su historial y sus resoluciones quedan almacenados.
+3. Reimporta exactamente el mismo fichero.
+4. Comprueba que no se generan duplicados ni cambios innecesarios.
+5. Importa un lote incremental con tickets nuevos y existentes modificados.
+6. Comprueba que se crean y actualizan los registros esperados.
+7. Importa un lote con registros inválidos y comprueba su rechazo controlado sin afectar a los válidos.
+8. Comprueba que las resoluciones humanas preexistentes permanecen intactas.
+
+Ejecuta también Ruff, Mypy y las pruebas correspondientes al checkpoint B2.
+
+Corrige los errores encontrados siempre que la solución permanezca dentro del alcance aprobado. No relajes las pruebas para conseguir que pasen.
+
+### Gestión de tareas
+
+- Marca las tareas completadas en tasks.md únicamente después de verificar su funcionamiento.
+- Conserva las tareas pendientes sin modificar.
+- No declares requisitos académicos completos sin la evidencia correspondiente.
+- Si detectas inconsistencias entre código y documentación, informa antes de modificar las especificaciones.
+
+### Informe final
+
+Proporciona un informe separado para B1 y B2 con:
+
+1. Tareas completadas y pendientes.
+2. Archivos creados y modificados.
+3. Pruebas ejecutadas, número de pruebas correctas y fallidas.
+4. Comandos reales de importación ejecutados.
+5. Recuentos de tickets creados, actualizados, omitidos y rechazados.
+6. Errores encontrados y soluciones aplicadas.
+7. Desviaciones respecto al plan.
+8. Confirmación explícita de si se cumple el checkpoint B1 y el checkpoint B2.
+
+**Detente al finalizar B2. No continúes con otros bloques y no hagas commit.**

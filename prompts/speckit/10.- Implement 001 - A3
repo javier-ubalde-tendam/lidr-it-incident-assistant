@@ -1,0 +1,94 @@
+/speckit-implement
+
+Continúa con la implementación de la feature `001-ticket-import-indexing`.
+
+Implementa **exclusivamente el bloque A3 (tareas T032–T044)** de `specs/001-ticket-import-indexing/tasks.md`.
+
+Los bloques A1 y A2 ya están implementados. Conserva todo el código existente y no modifiques funcionalidades aprobadas de bloques anteriores salvo que sea imprescindible para resolver un problema de compatibilidad.
+
+### Documentación de referencia
+
+Antes de comenzar, revisa:
+
+- `.specify/memory/constitution.md` (v1.1.0).
+- `specs/001-ticket-import-indexing/spec.md`.
+- `specs/001-ticket-import-indexing/plan.md`.
+- `specs/001-ticket-import-indexing/tasks.md`.
+- `specs/001-ticket-import-indexing/research.md`.
+- `specs/001-ticket-import-indexing/data-model.md`.
+- `specs/001-ticket-import-indexing/contracts/service-interfaces.md`.
+
+### Alcance de implementación
+
+Implementa las siguientes capacidades, respetando las tareas y contratos aprobados:
+
+**1. Normalización de estados (T032–T033)**
+
+- Normalización de estados de tickets conforme al catálogo aprobado.
+- Tratamiento de mayúsculas, acentos y valores desconocidos.
+- Pruebas unitarias de las correspondencias previstas.
+
+**2. Fingerprints y detección de cambios (T034–T035)**
+
+- Canonicalización determinista de textos y fechas.
+- Generación de huellas SHA-256.
+- Pruebas de estabilidad y detección de cambios reales.
+
+**3. Elegibilidad para RAG (T036–T037)**
+
+- Implementar `EligibilityPolicy` conforme a la regla aprobada en Clarify.
+- Un ticket es elegible si está resuelto/cerrado con descripción válida o dispone de resolución confirmada por un técnico.
+- Respetar los escenarios de tickets abiertos, reabiertos y cancelados, con y sin resolución confirmada.
+- No modificar las reglas aprobadas ni introducir criterios adicionales.
+
+**4. Protección de datos sensibles (T038–T043)**
+
+- Detección y enmascarado de secretos.
+- Detección y anonimización de las categorías de PII definidas en el plan.
+- Implementación de `DataProtector.mask_secrets` y `anonymize_for_external`.
+- Protección frente a falsos positivos.
+- Garantizar que los hallazgos, errores y logs no contienen los valores sensibles detectados.
+- Comprobar determinismo e idempotencia mediante pruebas unitarias.
+
+**5. Abstracción de embeddings (T044)**
+
+- Implementar exclusivamente el contrato `EmbeddingProvider` y sus tipos y excepciones.
+- No implementar todavía ningún proveedor real ni generar embeddings.
+
+### Restricciones
+
+1. No avances a B1, B2 ni a ningún otro bloque.
+2. No implementes importadores CSV/JSON, servicios de ingesta, persistencia de tickets ni búsquedas vectoriales.
+3. No implementes todavía llamadas a OpenAI ni a otros proveedores externos.
+4. A3 debe poder probarse sin conexión a PostgreSQL ni servicios externos.
+5. Respeta las interfaces, librerías y decisiones existentes en el plan.
+6. No introduzcas funcionalidades ni dependencias adicionales.
+7. Sigue las instrucciones TDD de `tasks.md`, ejecutando primero las pruebas previstas cuando corresponda.
+8. No modifiques Constitution, Spec, Plan ni documentos de referencia sin mi autorización.
+9. Marca las tareas completadas en `tasks.md` únicamente después de verificar su funcionamiento.
+10. No hagas commits automáticos.
+
+### Verificación
+
+Ejecuta:
+
+- Pruebas unitarias correspondientes a T032–T044.
+- Verificación de que las pruebas no necesitan PostgreSQL.
+- `ruff check`.
+- `ruff format --check`.
+- `mypy`, conforme a la configuración del proyecto.
+
+Corrige los errores encontrados siempre que la solución permanezca dentro de A3. No relajes las pruebas para hacerlas pasar.
+
+### Informe final
+
+Al terminar, proporciona:
+
+1. Tareas completadas y pendientes.
+2. Archivos creados y modificados.
+3. Resultados reales de las pruebas, indicando cuántas se han ejecutado y cuántas han pasado.
+4. Errores encontrados y soluciones aplicadas.
+5. Desviaciones respecto al plan.
+6. Confirmación de si se cumple el checkpoint A3.
+
+**Detente al finalizar A3. No continúes con B1 y no hagas commit.**
