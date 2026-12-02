@@ -1,0 +1,98 @@
+Realiza una revisión puntual de la especificación de la feature `002-incident-assistant-mvp` antes de ejecutar `/speckit-plan`.
+
+La especificación ha sido revisada externamente y su alcance funcional general es correcto. No regeneres la especificación, no amplíes el alcance y conserva los identificadores de requisitos e historias existentes siempre que sea posible.
+
+Aplica exclusivamente los siguientes ajustes:
+
+### 1. Evaluaciones y constitución
+
+Revisa US6, FR-045, FR-046, FR-047, SC-012 y sus criterios de aceptación para garantizar su coherencia con los principios I, IV y VI de la constitución.
+
+Distingue claramente entre:
+
+- Tests unitarios con proveedores simulados deterministas.
+- Pruebas de integración conforme a la constitución.
+- Evaluaciones académicas reproducibles con proveedores reales.
+- Regresión funcional y regresión de calidad de IA.
+
+Los mocks no deben utilizarse como evidencia de cumplimiento académico. No exigir resultados idénticos entre ejecuciones de un LLM real. La reproducibilidad debe basarse en el dataset, configuración, metodología, modelo y versión del sistema.
+
+Mantener las evaluaciones reales, las métricas objetivas y al menos un caso de regresión. No introducir umbrales de aprobación arbitrarios.
+
+### 2. Protección de datos
+
+Reconciliar FR-027, FR-029, SC-010 y las assumptions con la limitación P-06 aprobada en la feature 001: el mecanismo actual no anonimiza nombres de personas ni garantiza la detección universal de datos personales.
+
+Mantener la reutilización del mecanismo existente para proteger todos los contenidos enviados a proveedores externos, incluyendo historial, contexto y resultados de herramientas.
+
+Distinguir las categorías de datos sensibles cubiertas por el mecanismo y sus limitaciones conocidas.
+
+Los datos reales utilizados con proveedores externos deberán estar autorizados y adecuadamente tratados previamente.
+
+No debilitar los principios de seguridad de la constitución ni introducir un nuevo sistema de anonimización en esta fase.
+
+### 3. Catálogo derivado
+
+Mantener la decisión registrada en FR-018: categorías, prioridades y equipos derivados automáticamente de los tickets almacenados, sin descripciones de responsabilidades ni gestión manual de catálogos.
+
+Autorizo explícitamente actualizar `docs/architecture.md` en los apartados afectados por esta decisión, eliminando la necesidad de una tabla independiente `support_groups` para el MVP y adaptando la definición de las herramientas correspondientes.
+
+Limitar el cambio documental a esta decisión. No modificar otros aspectos de la arquitectura.
+
+Mantener como evolución futura la posibilidad de disponer de un catálogo formal de equipos y responsabilidades.
+
+### 4. Suficiencia de evidencia
+
+Aclarar FR-024 y los criterios correspondientes: recuperar Top-K resultados no implica necesariamente disponer de antecedentes relevantes.
+
+El sistema debe distinguir entre:
+
+- Antecedentes relevantes.
+- Antecedentes recuperados pero insuficientemente relevantes.
+- Antecedentes sin resoluciones.
+- Fallos del servicio de búsqueda.
+
+Dejar para Plan la estrategia concreta de suficiencia de evidencia, reutilizando el retrieval y el filtrado existentes en la feature 001.
+
+No establecer un umbral numérico de similitud sin evidencia.
+
+### 5. Trazabilidad y fuentes
+
+Aclarar que la validez de los identificadores citados no equivale por sí sola a la fundamentación de las recomendaciones.
+
+La evaluación deberá contemplar ambas propiedades.
+
+Cuando una recomendación utilice una resolución versionada, debe poder identificarse la versión concreta utilizada como evidencia.
+
+### 6. Prioridades y alcance
+
+Aclarar que US5 y US6, aunque tengan prioridad P2 en el orden de implementación, forman parte obligatoria del alcance final de esta feature.
+
+El vídeo de 2–3 minutos es un entregable demostrativo externo y no constituye por sí mismo un SLA de latencia del sistema.
+
+Mantener pendientes T135 y T141 de la feature 001.
+
+Registrar como dependencia de planificación la reconciliación futura de T134 con los endpoints y proveedores autorizados por la feature 002. No eliminar las guardas de seguridad y separación de responsabilidades.
+
+### 7. Restricciones de esta revisión
+
+- No ejecutar Plan, Tasks ni Implement.
+- No generar código.
+- No modificar la constitución.
+- No modificar las especificaciones de la feature 001.
+- No alterar mis otros cambios locales, especialmente en `prompts/`.
+- No cambiar decisiones previamente aprobadas salvo la actualización documental del catálogo autorizada expresamente.
+- No realizar una exploración exhaustiva del repositorio.
+- No añadir infraestructura ni funcionalidades.
+
+Actualiza la checklist de calidad y registra las aclaraciones relevantes en la especificación.
+
+Al finalizar, proporciona únicamente:
+
+1. Ficheros modificados.
+2. Requisitos y criterios de aceptación ajustados.
+3. Contradicciones resueltas.
+4. Posibles contradicciones que permanezcan.
+5. Confirmación de si la especificación está preparada para `/speckit-plan`.
+
+No hagas commit.

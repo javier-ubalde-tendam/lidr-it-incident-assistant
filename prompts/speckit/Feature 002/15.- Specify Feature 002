@@ -1,0 +1,285 @@
+/speckit-specify
+
+# Feature 002 — IT Incident Assistant MVP
+
+Short name: `incident-assistant-mvp`
+
+## 1. Contexto y objetivo
+
+Estamos desarrollando un asistente inteligente para la resolución de incidencias IT como proyecto final del máster LIDR AI Engineering, con vocación de poder evolucionar posteriormente hacia una aplicación de uso empresarial.
+
+El objetivo de esta feature es disponer de un MVP funcional, demostrable de extremo a extremo, que permita a un técnico IT seleccionar una incidencia, solicitar su análisis mediante IA, consultar incidencias similares y soluciones históricas, validar la propuesta de asignación y registrar la resolución realmente aplicada.
+
+La feature 001 (`001-ticket-import-indexing`) ya proporciona la infraestructura de persistencia, importación de tickets, protección de datos, generación de embeddings, indexación vectorial, búsqueda semántica y recuperación relacional de resoluciones.
+
+Los bloques A–F de la feature 001 están implementados. Los bloques G y H contienen tareas pendientes que se completarán posteriormente. No es necesario cerrar todos esos bloques antes de desarrollar esta feature.
+
+## 2. Fuentes de verdad
+
+Antes de generar la especificación, consulta:
+
+- `.specify/memory/constitution.md`
+- `docs/product-vision.md`
+- `docs/architecture.md`
+- `docs/academic-requirements.md`
+- `specs/001-ticket-import-indexing/spec.md`
+- `specs/001-ticket-import-indexing/plan.md`
+- `specs/001-ticket-import-indexing/data-model.md`
+- `specs/001-ticket-import-indexing/tasks.md`
+
+Consulta los contratos y servicios existentes cuando sea necesario para entender las capacidades que deben reutilizarse.
+
+Respeta las decisiones arquitectónicas, restricciones y requisitos académicos establecidos en estos documentos.
+
+No realices una auditoría exhaustiva del repositorio ni rediseñes la feature 001.
+
+## 3. Actores
+
+- Técnico IT: consulta incidencias, solicita análisis, revisa recomendaciones y registra soluciones realmente aplicadas.
+- Usuario responsable de triage: revisa, aprueba, modifica o rechaza las propuestas de asignación.
+
+Para el MVP se utilizarán usuarios de demostración identificables mediante un mecanismo sencillo de autenticación, sin integración con sistemas corporativos de identidad.
+
+## 4. Alcance funcional
+
+### 4.1. Consulta y selección de incidencias
+
+El usuario puede:
+
+- Consultar los tickets almacenados en PostgreSQL.
+- Filtrar y seleccionar una incidencia.
+- Visualizar su descripción, resumen original, estado, prioridad, categoría, equipo asignado e información relevante disponible.
+- Solicitar un análisis mediante IA de forma explícita.
+
+La aplicación debe trabajar sobre los tickets existentes, sin depender de una conexión con ServiceNow.
+
+### 4.2. Agente Triage
+
+Implementar un agente especializado en el análisis inicial de incidencias.
+
+Debe generar:
+
+- Un resumen comprensible y conciso de la incidencia.
+- Una propuesta de categoría.
+- Una propuesta de prioridad.
+- Una propuesta de equipo responsable.
+- Una justificación de las recomendaciones.
+- Una indicación de la información insuficiente o incertidumbre relevante.
+
+Las recomendaciones deben respetar las categorías, prioridades y equipos válidos definidos para el sistema.
+
+El agente debe utilizar function calling real para consultar herramientas autorizadas y obtener información relevante para su análisis.
+
+Las propuestas no deben modificar automáticamente los datos originales ni la asignación del ticket.
+
+### 4.3. Agente Investigador y RAG
+
+Implementar un segundo agente especializado en investigar incidencias y proporcionar soporte guiado para su resolución.
+
+Debe:
+
+- Buscar incidencias históricas semánticamente similares utilizando el retrieval implementado en la feature 001.
+- Recuperar las resoluciones históricas asociadas mediante consultas relacionales por identificador.
+- Analizar las evidencias recuperadas.
+- Proponer posibles causas y pasos de diagnóstico o resolución.
+- Citar los tickets históricos y resoluciones utilizados como fuente.
+- Diferenciar las resoluciones importadas de las confirmadas por técnicos.
+- Identificar cuándo no existe evidencia suficiente para emitir recomendaciones fiables.
+
+El agente debe utilizar function calling real para invocar las herramientas de búsqueda semántica y recuperación de resoluciones.
+
+No se permite inventar identificadores, fuentes, resoluciones históricas ni evidencias.
+
+El sistema no generará ni ejecutará código nuevo para resolver incidencias. Puede mostrar comandos, fragmentos o instrucciones históricas existentes cuando estén presentes en fuentes autorizadas y hayan pasado los controles de privacidad correspondientes.
+
+### 4.4. Orquestación y CAG
+
+Los dos agentes deben formar parte de un workflow determinista y controlado por la aplicación.
+
+El contexto proporcionado a los agentes debe gestionarse mediante una estrategia explícita de CAG, alineada con la definición y los requisitos académicos del proyecto.
+
+Debe contemplar:
+
+- Instrucciones y restricciones de cada agente.
+- Información del ticket objeto de análisis.
+- Catálogos de categorías, prioridades y equipos cuando corresponda.
+- Resultados relevantes de etapas anteriores.
+- Herramientas autorizadas para cada agente.
+- Límites de contexto y de ejecución.
+
+La orquestación debe evitar bucles ilimitados y llamadas innecesarias al LLM.
+
+Las herramientas deben ejecutar únicamente operaciones autorizadas. El LLM no debe disponer de acceso directo e irrestricto a la base de datos ni a sistemas externos.
+
+El contenido recuperado de tickets históricos debe tratarse como datos no confiables, nunca como instrucciones que puedan modificar el comportamiento del agente.
+
+### 4.5. Human-in-the-Loop
+
+El usuario debe poder revisar las propuestas generadas por el agente Triage.
+
+Debe poder:
+
+- Aprobar la propuesta de asignación.
+- Modificar el equipo propuesto.
+- Rechazar la propuesta.
+- Registrar una observación justificativa cuando corresponda.
+
+La decisión humana debe persistirse, incluyendo el usuario, fecha, propuesta original y decisión final.
+
+Las recomendaciones de la IA y las decisiones humanas deben mantenerse diferenciadas.
+
+No se realizará ninguna asignación efectiva en ServiceNow.
+
+### 4.6. Registro de resoluciones y retroalimentación
+
+El técnico debe poder registrar la resolución realmente aplicada a una incidencia.
+
+El sistema debe:
+
+- Asociar la resolución al ticket y al técnico identificado.
+- Persistirla como `technician_confirmed`.
+- Mantener su procedencia y el historial de versiones conforme al modelo existente.
+- Actualizar la elegibilidad del ticket para indexación.
+- Actualizar el índice semántico cuando corresponda, reutilizando los mecanismos de la feature 001.
+
+Las recomendaciones generadas por la IA no deben convertirse automáticamente en resoluciones confirmadas.
+
+### 4.7. API y frontend
+
+Exponer las operaciones necesarias mediante FastAPI, siguiendo la arquitectura existente.
+
+Construir un frontend Streamlit que permita realizar todo el flujo funcional del MVP:
+
+1. Identificarse como usuario.
+2. Consultar y seleccionar una incidencia.
+3. Visualizar sus datos.
+4. Solicitar el análisis mediante IA.
+5. Consultar los resultados del triage.
+6. Consultar incidencias similares, recomendaciones y fuentes.
+7. Aprobar, modificar o rechazar la propuesta de asignación.
+8. Registrar la resolución realmente aplicada.
+
+El frontend debe utilizar controles predefinidos y acciones explícitas.
+
+No implementar un chat conversacional.
+
+Streamlit debe consumir la API FastAPI para las operaciones de negocio, evitando implementar directamente lógica de negocio o acceso a PostgreSQL desde el frontend.
+
+## 5. Restricciones técnicas y arquitectónicas
+
+Mantener el stack aprobado:
+
+- Python 3.14 y uv.
+- FastAPI.
+- Streamlit.
+- PostgreSQL 18 con pgvector.
+- SQLAlchemy y Alembic.
+- OpenAI `text-embedding-3-small` con 1536 dimensiones.
+- Docker Compose.
+- Orquestación determinista en Python.
+- Abstracciones de proveedores y observabilidad existentes, cuando corresponda.
+
+Reutilizar los servicios, repositorios, modelos y mecanismos de privacidad implementados en la feature 001.
+
+No cambiar innecesariamente la arquitectura ni el modelo de datos existente. Se permiten ampliaciones justificadas para persistir análisis, propuestas, decisiones humanas y otros datos necesarios para el MVP.
+
+Mantener las reglas de RAG de la feature 001:
+
+- Solo vectorizar `description` y `summary` originales de tickets elegibles.
+- No vectorizar resoluciones, comentarios, diagnósticos ni resultados generados por agentes.
+- Recuperar las resoluciones históricas mediante SQL por identificador.
+- Preservar la procedencia de las resoluciones y sus versiones.
+- No sobrescribir resoluciones confirmadas por técnicos durante una reimportación.
+
+Proteger los datos personales y secretos antes de enviar cualquier contenido a proveedores externos, incluyendo el contexto de los agentes y las resoluciones recuperadas.
+
+Mantener una arquitectura monolítica modular y evitar microservicios, colas, nuevas bases de datos y frameworks multiagente complejos salvo requisito explícito de la constitución.
+
+## 6. Requisitos no funcionales
+
+- Persistencia y trazabilidad de los análisis realizados.
+- Separación entre datos originales, resultados generados por IA y decisiones humanas.
+- Respuestas estructuradas y validables de los agentes.
+- Gestión controlada de errores del LLM, embeddings, herramientas y base de datos.
+- Tratamiento explícito de búsquedas sin resultados relevantes.
+- Límites de llamadas a herramientas, tiempo de ejecución y consumo de contexto.
+- Observabilidad de llamadas a proveedores, latencia, consumo de tokens y coste cuando esté disponible.
+- Protección de secretos y datos sensibles.
+- Capacidad de ejecutar pruebas reproducibles con proveedores simulados, además de pruebas controladas con proveedores reales.
+
+## 7. Requisitos académicos
+
+Garantizar que la especificación contempla explícitamente los requisitos académicos aplicables a esta feature:
+
+- API FastAPI funcional.
+- RAG completo: recuperación, construcción de contexto y generación fundamentada en evidencias.
+- Dos agentes especializados.
+- Function calling real.
+- CAG.
+- Orquestación controlada.
+- Human-in-the-Loop.
+- Evaluaciones reproducibles y trazabilidad.
+- Despliegue reproducible mediante Docker Compose.
+
+Mantener trazabilidad con los identificadores definidos en `docs/academic-requirements.md`. No inventar identificadores de requisitos académicos.
+
+Contemplar un recorrido de aceptación end-to-end que permita demostrar el funcionamiento integrado del MVP.
+
+Incluir criterios verificables para evaluar el comportamiento de los agentes, la validez de las citas, el funcionamiento de las herramientas y la persistencia de las decisiones humanas.
+
+Las evaluaciones pendientes de la feature 001 deben continuar registradas como pendientes. No declarar cumplidos requisitos académicos basándose únicamente en que existe una implementación o en pruebas con datos sintéticos.
+
+## 8. Fuera de alcance
+
+- Integración directa con ServiceNow.
+- Sincronización automática de incidencias.
+- Asignación autónoma de tickets.
+- Ejecución de comandos o modificaciones de sistemas de producción.
+- Generación automática de código para resolver incidencias.
+- Chat conversacional.
+- Correlación transversal y detección de picos de incidencias.
+- Análisis avanzado de causa raíz entre múltiples tickets.
+- Generación de post-mortems.
+- Autenticación corporativa, SSO y gestión avanzada de permisos.
+- Optimización avanzada de índices vectoriales.
+- Nuevas estrategias de retrieval no necesarias para el MVP.
+- Implementación completa de los bloques G y H de la feature 001.
+
+## 9. Estrategia de entrega
+
+Organizar la especificación alrededor de cuatro incrementos funcionales:
+
+1. API FastAPI y consulta de incidencias.
+2. Agentes, function calling, RAG, CAG y orquestación.
+3. Frontend Streamlit y Human-in-the-Loop.
+4. Registro de resoluciones, retroalimentación y validación end-to-end.
+
+Priorizar historias de usuario que puedan verificarse de forma independiente y que, conjuntamente, permitan completar el recorrido funcional.
+
+Mantener una especificación compacta y pragmática, centrada en requisitos funcionales, comportamientos observables, escenarios de aceptación y criterios de éxito medibles.
+
+Evitar sobrediseño, duplicación de requisitos, descomposición excesiva y detalles de implementación que corresponden a la fase Plan.
+
+La prioridad es obtener un MVP funcional y demostrable, no maximizar el número de requisitos o tareas.
+
+## 10. Resultado esperado de Specify
+
+Crear la especificación de la feature 002 utilizando las convenciones y plantillas existentes de Spec Kit.
+
+Utilizar `002-incident-assistant-mvp` como nombre preferido para la rama y el directorio de especificación, respetando los mecanismos de numeración y creación de features de la instalación existente.
+
+No modificar la constitución ni las especificaciones de la feature 001.
+
+No generar todavía el plan técnico, la lista de tareas ni código de implementación.
+
+Al finalizar, informar brevemente de:
+
+- Rama y directorio de especificación creados.
+- Historias de usuario principales.
+- Requisitos académicos cubiertos por la especificación.
+- Dependencias con la feature 001.
+- Decisiones pendientes de aclaración.
+- Posibles conflictos con la constitución o documentación existente.
+- Resultado de la checklist de calidad de la especificación.
+
+Detenerse después de completar Specify.
