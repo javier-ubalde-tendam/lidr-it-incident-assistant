@@ -1,0 +1,170 @@
+El plan técnico de la feature 002 ha sido revisado externamente y su arquitectura general se aprueba.
+
+No regeneres el plan desde cero. Realiza únicamente una revisión puntual de los artefactos existentes, registra las decisiones aprobadas y corrige los problemas indicados a continuación.
+
+## 1. Aprobación de decisiones
+
+Apruebo las siguientes decisiones, con los matices posteriores:
+
+- D-01: utilizar inicialmente `gpt-6-luna` con reasoning `low` para ambos agentes, priorizando el ahorro de costes durante el desarrollo y la validación del MVP.
+
+El modelo LLM y el nivel de razonamiento deben ser configurables de forma independiente para cada agente, reutilizando el mismo LLMProvider y AgentRunner.
+
+Contemplar `gpt-6.1-terra` como alternativa para las evaluaciones comparativas posteriores.
+
+La selección definitiva de modelos se realizará a partir de métricas de calidad, fundamentación, function calling, latencia y coste sobre el mismo dataset de evaluación.
+
+Registrar el modelo solicitado, el modelo devuelto y el nivel de razonamiento en las trazas y evidencias.
+
+Actualizar los artefactos de Plan, research, configuración, evaluación y quickstart afectados por esta decisión.
+
+No implementar model routing dinámico ni fallback automático entre modelos. No modificar el proveedor ni el modelo de embeddings de la feature 001.
+- D-02: SDK directo de OpenAI, Responses API y Pydantic. Sin frameworks adicionales de agentes.
+- D-03: ejecución síncrona y acotada, sin colas.
+- D-04: límites iniciales propuestos, configurables y sujetos a medición.
+- D-05: autenticación local con scrypt y sesiones opacas en PostgreSQL.
+- D-06: normalización del catálogo mediante recorte de espacios exteriores, sin fusionar variantes.
+- D-07: juicio de relevancia del LLM y clasificación determinista de la suficiencia de evidencia.
+- D-08: LLM as a Judge para fundamentación, con revisión humana de aproximadamente el 20 % de las afirmaciones y muestra mínima documentada.
+- D-09: dataset sintético inicial de aproximadamente 40 históricos y 30 casos, con etiquetas revisadas por humano.
+- D-10: mocks únicamente en tests unitarios nuevos de 002. Clasificar la regresión golden con proveedor simulado como test unitario de regresión. Mantener las pruebas preexistentes de 001 sin refactorización, documentando la excepción histórica y sin utilizarlas como evidencia de IA real.
+- D-11: autorizo sustituir la restricción de rutas de test_api_surface.py por una lista blanca exacta de métodos y rutas, conservando el test de registro de servicios separados y las guardas de seguridad. La lista blanca evolucionará con los incrementos.
+- D-12: excluir las etiquetas actuales del ticket analizado del contexto del Triage, incluyendo el acceso mediante herramientas.
+- D-13: store=false y contexto gestionado por nuestra aplicación. No equiparar store=false con Zero Data Retention.
+- D-14: autorizo actualizar docs/architecture.md, la matriz de trazabilidad de docs/academic-requirements.md y README conforme avance la implementación. No declarar requisitos cumplidos sin evidencias.
+- D-15: autorizo adaptar los helpers existentes de pruebas de 001 a las nuevas claves foráneas de usuario, preservando las aserciones originales.
+
+Mantener Python 3.14 para backend y frontend. Comprobar la compatibilidad real de Streamlit y sus dependencias al comienzo del incremento 1. No cambiar preventivamente la versión de Python.
+
+## 2. Autenticación
+
+Cambiar los parámetros de scrypt a N=2^17, r=8, p=1, configurando adecuadamente maxmem, o una combinación equivalente de las recomendadas por OWASP.
+
+Conservar la revocación de sesiones al cambiar contraseñas y desactivar usuarios, ya prevista en el contrato administrativo.
+
+Mantener la exposición local mediante 127.0.0.1 y documentar las limitaciones de seguridad para una futura implantación empresarial.
+
+Aplicar la misma normalización de catálogo a consultas, filtros y validaciones.
+
+## 3. Evitar label leakage en Triage
+
+Existe una contradicción entre R-06/D-12 y el contrato de get_ticket: el contexto inicial oculta categoría, prioridad y equipo del ticket analizado, pero la herramienta permite recuperarlos.
+
+Corregir el contrato de herramientas para que, cuando Triage consulte el ticket objeto de análisis, esos campos nunca se devuelvan.
+
+Mantenerlos disponibles para antecedentes históricos recuperados.
+
+Evitar también la fuga de etiquetas de referencia mediante historiales, comentarios, datos del dataset o cualquier otra vía utilizada en las evaluaciones.
+
+Añadir una comprobación específica de ausencia de label leakage.
+
+## 4. Suficiencia de evidencia y function calling
+
+Corregir R-08 y los contratos correspondientes.
+
+No confundir:
+
+- Búsqueda no ejecutada con búsqueda sin resultados.
+- Resoluciones no consultadas con resoluciones inexistentes.
+- Fallo de una herramienta con ausencia de datos.
+- Datos recuperados internamente con evidencia realmente enviada al agente.
+
+El Investigador debe ejecutar efectivamente la búsqueda y consultar las resoluciones necesarias de los antecedentes relevantes que utilice.
+
+Una clasificación relevant_without_resolutions requiere evidencia de consultas ejecutadas que realmente no devolvieron resoluciones.
+
+Si faltan llamadas necesarias, permitir la reparación dentro de los límites aprobados; si no se completa, marcar la etapa como incompleta o fallida, sin inventar una situación de evidencia.
+
+Mantener las cinco situaciones funcionales aprobadas cuando exista información suficiente para clasificarlas.
+
+Restringir las consultas por ID al ticket analizado y a los antecedentes autorizados mediante EvidenceRegistry. La recuperación de resoluciones se limita a antecedentes recuperados.
+
+Validar citas sobre el contenido efectivamente entregado al modelo tras protección y truncado.
+
+No introducir llamadas artificiales únicamente para satisfacer el contador de function calling.
+
+## 5. Evaluaciones
+
+Mantener el tamaño aproximado y las métricas propuestas.
+
+Diseñar escenarios aislados cuando sea necesario para evaluar las cinco situaciones de suficiencia de evidencia.
+
+En particular, no_results requiere un corpus sin antecedentes recuperables; un corpus con tickets irrelevantes normalmente devolverá resultados si no hay umbral de similitud.
+
+Separar claramente los históricos indexables de los tickets utilizados como consultas de evaluación, evitando contaminación entre casos y recuperación de etiquetas de referencia.
+
+La revisión humana del juez LLM debe utilizar una muestra reproducible y documentar tamaño, método de selección y acuerdo juez-humano.
+
+Registrar también fallos, abstenciones, casos incompletos y sus denominadores, evitando mejorar artificialmente las métricas por excluirlos.
+
+Mantener la evaluación compartida con T135 y conservar T135 y T141 pendientes hasta disponer de las evidencias necesarias.
+
+## 6. Plazos, concurrencia y recuperación
+
+Aplicar el presupuesto temporal de análisis a llamadas LLM, herramientas, consultas y embeddings.
+
+Revisar los timeouts y reintentos del proveedor de embeddings de 001 para que las búsquedas de los agentes respeten el plazo restante, sin alterar innecesariamente el comportamiento de importación.
+
+Evitar reintentos opacos del SDK que impidan respetar los límites o contabilizar intentos.
+
+Unificar requested_at/started_at en el modelo y la recuperación de análisis interrumpidos.
+
+Evitar que una ejecución antigua pueda sobrescribir un análisis que ya haya sido marcado como interrumpido o terminado.
+
+Mantener la ejecución síncrona sin colas ni workers adicionales.
+
+## 7. Modelo de datos y reutilización de 001
+
+Mantener las siete tablas nuevas y las cuatro migraciones propuestas.
+
+Corregir el CHECK de approval_decisions para exigir explícitamente final_team no nulo cuando la decisión sea approved.
+
+Validar el equipo final contra el catálogo vigente también cuando se apruebe una propuesta original.
+
+Preservar la semántica de source_fingerprint de 001 y documentar que no incluye el historial. Contemplar un mecanismo sencillo para identificar la versión del historial consultado cuando sea necesario.
+
+Ampliar de forma compatible ResolutionView y ResolutionVersionView con los campos que necesite 002, preservando los consumidores existentes.
+
+Garantizar que pueda consultarse la versión histórica concreta de una resolución citada, aunque posteriormente haya cambiado su versión vigente.
+
+Verificar los contratos de los servicios reutilizados, incluidos los parámetros job_id de sync_tickets/sync_pending y los límites top_k al excluir el propio ticket.
+
+No reconstruir el retrieval, la indexación ni el modelo de resoluciones.
+
+## 8. Seguridad y observabilidad
+
+No almacenar literalmente nombres arbitrarios de herramientas solicitados por el LLM, argumentos inválidos ni mensajes libres de error. Utilizar nombres autorizados y códigos fijos.
+
+Mantener FR-029 y las limitaciones P-06 de protección de datos.
+
+Distinguir operaciones sin LLM de operaciones sin proveedores de IA: registrar una resolución puede invocar al proveedor de embeddings para refrescar el índice.
+
+No afirmar que la detección de patrones de comandos garantiza una cobertura universal. Mantener las restricciones de generación de código y comandos, los guardrails y las pruebas correspondientes.
+
+## 9. Restricciones
+
+- No ampliar el alcance funcional.
+- No introducir infraestructura nueva.
+- No volver a diseñar la arquitectura general.
+- No modificar la constitución.
+- No modificar todavía el código de aplicación.
+- No marcar tareas de 001 como completadas.
+- No modificar las especificaciones de 001.
+- No modificar mis cambios independientes en prompts/.
+- No generar tasks.md todavía.
+- No hacer commit.
+
+Actualizar únicamente los artefactos de Plan, contratos y, si fuese imprescindible para eliminar una contradicción, los apartados afectados de spec.md y su checklist, conservando los IDs.
+
+Registrar las 15 decisiones como aprobadas con los matices indicados.
+
+Al finalizar, informar de:
+
+1. Decisiones aprobadas.
+2. Ficheros y apartados modificados.
+3. Contradicciones corregidas.
+4. Resultado actualizado del Constitution Check.
+5. Posibles bloqueos que permanezcan.
+6. Confirmación de si estamos preparados para /speckit-tasks.
+
+Detenerse sin ejecutar Tasks.

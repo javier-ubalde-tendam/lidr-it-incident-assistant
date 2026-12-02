@@ -1,0 +1,360 @@
+/speckit-plan
+
+# Plan técnico — Feature 002: IT Incident Assistant MVP
+
+## 1. Objetivo
+
+Generar el plan técnico de `002-incident-assistant-mvp` a partir de la especificación funcional aprobada.
+
+El objetivo prioritario es disponer cuanto antes de un MVP funcional y demostrable de extremo a extremo, cumpliendo los requisitos académicos del máster LIDR AI Engineering y reutilizando la implementación de la feature 001.
+
+No ampliar el alcance funcional ni introducir sobrediseño.
+
+## 2. Fuentes de verdad
+
+Consultar:
+
+- `.specify/memory/constitution.md`
+- `docs/product-vision.md`
+- `docs/architecture.md`
+- `docs/academic-requirements.md`
+- `specs/002-incident-assistant-mvp/spec.md`
+- `specs/001-ticket-import-indexing/plan.md`
+- `specs/001-ticket-import-indexing/data-model.md`
+
+Inspeccionar selectivamente el código existente para determinar cómo reutilizar los servicios, repositorios, modelos, configuración, migraciones y mecanismos de privacidad de la feature 001.
+
+No realizar una auditoría exhaustiva de la feature 001. Los bloques A–F están implementados y los bloques G y H no bloquean esta feature.
+
+## 3. Stack y arquitectura
+
+Mantener las tecnologías aprobadas:
+
+- Python 3.14 y uv.
+- FastAPI.
+- Streamlit.
+- PostgreSQL 18 y pgvector.
+- SQLAlchemy y Alembic.
+- Pydantic.
+- OpenAI `text-embedding-3-small`, 1536 dimensiones.
+- Docker Compose.
+
+Mantener un monolito modular con separación clara entre API, orquestador, agentes, tools, servicios y repositorios.
+
+Las operaciones deterministas de consulta, autenticación, decisiones humanas y registro de resoluciones deben invocar los servicios directamente desde FastAPI.
+
+Las operaciones con IA deben seguir el flujo API → orquestador → agentes → tools → servicios.
+
+Streamlit debe consumir exclusivamente FastAPI.
+
+No introducir Redis, colas, brokers, microservicios, nuevas bases de datos ni servicios de infraestructura adicionales.
+
+## 4. Proveedor LLM y agentes
+
+La opción preferida para el MVP es OpenAI, aprovechando el SDK ya presente en el proyecto y las credenciales existentes.
+
+Diseñar una abstracción `LLMProvider` sustituible por configuración, coherente con la abstracción de embeddings existente.
+
+Proponer un modelo de lenguaje adecuado para:
+
+- Function calling real.
+- Salidas estructuradas.
+- Comprensión de incidencias técnicas.
+- Coste y latencia razonables.
+- Evaluaciones reproducibles.
+
+No fijar un modelo sin justificar su elección ni asumir identificadores o capacidades no verificadas.
+
+Valorar brevemente SDK directo de OpenAI con Pydantic frente a Pydantic AI. Se prefiere la primera opción por simplicidad y valor formativo, salvo que exista una ventaja técnica clara que justifique añadir una dependencia.
+
+Implementar conceptualmente dos agentes especializados:
+
+- Triage.
+- Investigador.
+
+Ambos deben utilizar function calling real, con selección de herramientas por el modelo y ejecución controlada por la aplicación.
+
+No simular function calling mediante funciones invocadas directamente por el orquestador.
+
+Diseñar una capa de ejecución sencilla y compartida entre agentes cuando aporte valor, sin construir un framework genérico.
+
+Definir:
+
+- Instrucciones de cada agente.
+- Esquemas de entrada y salida.
+- Herramientas autorizadas.
+- Validación de argumentos y resultados.
+- Límites de iteraciones, llamadas y tiempo.
+- Gestión de errores y respuestas inválidas.
+- Tratamiento de información insuficiente.
+- Guardrails.
+
+Las herramientas deben aportar información funcionalmente útil; no forzar llamadas artificiales únicamente para satisfacer un contador.
+
+## 5. Orquestación y CAG
+
+Diseñar un workflow determinista en Python con las etapas Triage e Investigador.
+
+Una única acción del usuario ejecuta el análisis.
+
+Definir estados, transiciones, resultados parciales y errores. Concretar el comportamiento cuando falle Triage o Investigador.
+
+Preservar un triage válido si falla la investigación.
+
+Preferir una ejecución síncrona y acotada para el MVP, sin colas. Justificar cómo se informa del estado, cómo se aplican los timeouts y cómo se recuperan análisis que hayan quedado en curso tras un fallo del proceso.
+
+Diseñar un `ContextService` explícito para CAG por ejecución.
+
+Debe controlar:
+
+- Instrucciones y restricciones.
+- Datos protegidos del ticket.
+- Historial relevante.
+- Catálogos válidos.
+- Resultados de etapas anteriores.
+- Evidencias recuperadas.
+- Presupuesto y truncado del contexto.
+- Delimitación del contenido no confiable.
+
+No utilizar memoria conversacional.
+
+Evitar búsquedas semánticas y llamadas a embeddings duplicadas entre los agentes. Reutilizar antecedentes dentro del contexto de ejecución cuando los parámetros de búsqueda sean equivalentes.
+
+Permitir nuevas búsquedas si están funcionalmente justificadas.
+
+No introducir una infraestructura de caché externa.
+
+## 6. Herramientas y RAG
+
+Reutilizar `RetrievalService`, `ResolutionService` y los componentes existentes.
+
+Definir contratos tipados para las herramientas autorizadas:
+
+- Consulta de ticket.
+- Consulta de historial.
+- Consulta del catálogo derivado.
+- Búsqueda de antecedentes similares.
+- Recuperación relacional de resoluciones por ID.
+
+Determinar qué herramientas puede utilizar cada agente, respetando FR-014.
+
+El Triage debe poder utilizar asignaciones históricas para fundamentar su propuesta, pero no acceder a la herramienta de recuperación de resoluciones.
+
+El Investigador debe recuperar resoluciones por ID mediante SQL, nunca mediante búsqueda vectorial sobre las soluciones.
+
+Mantener todas las restricciones de indexación de la feature 001.
+
+Diseñar una estrategia sencilla de suficiencia de evidencia que distinga:
+
+1. Antecedentes relevantes con resoluciones.
+2. Ausencia de resultados.
+3. Antecedentes recuperados pero insuficientemente relevantes.
+4. Antecedentes relevantes sin resoluciones.
+5. Fallo del servicio de búsqueda.
+
+Reutilizar el mecanismo de filtrado existente y valorar la relevancia de la evidencia. No establecer umbrales numéricos arbitrarios ni rediseñar el retrieval.
+
+Las citas deben identificar el ticket y, cuando corresponda, la versión concreta de la resolución utilizada.
+
+Validar de forma determinista los identificadores y su pertenencia a las evidencias del análisis.
+
+Distinguir esta validación de la evaluación de fundamentación y utilidad de las recomendaciones.
+
+## 7. Persistencia y modelo de datos
+
+Partir del modelo físico de datos de la feature 001.
+
+Identificar exclusivamente las ampliaciones necesarias para:
+
+- Usuarios locales de demostración.
+- Análisis y sus estados.
+- Resultados validados de los agentes.
+- Trazas de ejecución y fuentes.
+- Decisiones humanas de asignación.
+
+Reutilizar las tablas existentes de resoluciones y versiones para registrar las soluciones confirmadas por técnicos.
+
+Justificar las nuevas tablas, relaciones, restricciones, índices y uso de JSONB cuando corresponda.
+
+Evitar duplicación innecesaria de datos y normalización excesiva.
+
+Contemplar:
+
+- Un único análisis en curso por ticket.
+- Una única decisión humana por análisis.
+- Autoría autenticada.
+- Identificación de la versión del ticket analizada.
+- Versiones concretas de resoluciones citadas.
+- Protección frente a dobles envíos.
+- Preservación de decisiones y resoluciones tras reimportaciones.
+- Recuperación controlada de indexaciones pendientes.
+
+No mantener transacciones de base de datos abiertas durante llamadas prolongadas al LLM.
+
+La resolución humana debe quedar persistida aunque posteriormente falle el refresco del índice.
+
+## 8. Catálogos y autenticación
+
+Derivar los catálogos de categorías, prioridades y equipos de los valores existentes en los tickets, conforme a FR-018.
+
+No crear una tabla `support_groups` ni introducir gestión manual de catálogos.
+
+Definir una política sencilla para valores vacíos, diferencias de escritura y catálogos incompletos.
+
+La autenticación será local, gestionada por FastAPI, sin SSO ni roles diferenciados.
+
+Proponer un mecanismo sencillo y seguro para:
+
+- Provisionar usuarios.
+- Almacenar credenciales protegidas.
+- Autenticar y validar sesiones.
+- Rechazar usuarios desactivados.
+- Obtener la identidad del autor desde el backend.
+
+No incorporar un sistema corporativo de identidad.
+
+## 9. API y Streamlit
+
+Definir los contratos REST necesarios para las seis historias de usuario.
+
+Incluir autenticación, consulta de tickets, ejecución y consulta de análisis, decisiones HITL, registro y corrección de resoluciones y consulta de trazas.
+
+Definir esquemas de petición, respuesta, errores y estados HTTP.
+
+Diseñar una interfaz Streamlit sencilla, en español, basada en:
+
+- Identificación.
+- Listado y filtros de tickets.
+- Detalle del ticket.
+- Acción Analizar incidencia.
+- Resultados de Triage.
+- Resultados del Investigador y fuentes.
+- Aprobación, modificación o rechazo.
+- Registro y consulta de resoluciones.
+
+No implementar chat ni preguntas libres.
+
+Evitar que los reruns de Streamlit provoquen llamadas duplicadas al LLM o escrituras repetidas.
+
+## 10. Seguridad y observabilidad
+
+Reutilizar los mecanismos de protección de datos de la feature 001 conforme a FR-027 y P-06.
+
+Aplicarlos a todo el contenido que se envíe a proveedores externos, incluidos argumentos y resultados de herramientas.
+
+No introducir un nuevo mecanismo complejo de anonimización.
+
+Documentar las limitaciones y la necesidad de tratar previamente los datos reales autorizados.
+
+Diseñar guardrails contra prompt injection, herramientas no autorizadas, argumentos inválidos, citas inventadas y generación de código o comandos nuevos.
+
+Preferir logs estructurados locales y trazas persistidas en PostgreSQL.
+
+Registrar estados, latencias, tokens, modelo, herramientas, resultados operativos y coste estimado cuando esté disponible.
+
+No registrar prompts, textos libres de tickets, resoluciones ni respuestas completas del proveedor en logs o trazas operativas.
+
+No introducir servicios externos de observabilidad sin autorización expresa, conforme a FR-049 y la constitución.
+
+## 11. Pruebas y evaluaciones
+
+Respetar estrictamente los principios I, IV y VI de la constitución.
+
+- Mocks y proveedores simulados únicamente en tests unitarios.
+- Pruebas de integración de servicios deterministas con PostgreSQL real.
+- Pruebas de integración de agentes y RAG con proveedores reales.
+- Ejecuciones con consumo de API separadas de las pruebas habituales offline.
+- Evaluaciones académicas con proveedores reales.
+
+Mantener un caso de regresión funcional con salida esperada fijada.
+
+Para la regresión de calidad de IA, contemplar una línea base real y al menos una ejecución posterior comparable.
+
+Definir dataset etiquetado, metodología, configuración, métricas y evidencias.
+
+Contemplar métricas de clasificación, asignación, recuperación, suficiencia de evidencia, citas, fundamentación y function calling.
+
+Incluir Recall@K y MRR como métricas de recuperación cuando corresponda, coordinando estas evaluaciones con T135 de la feature 001 para no duplicar trabajo.
+
+No inventar umbrales de aprobación.
+
+Distinguir evidencia técnica con datos sintéticos del cumplimiento de RA-08, que exige datos reales autorizados.
+
+Mantener T135 y T141 pendientes hasta que exista evidencia suficiente.
+
+Planificar la adaptación de la guarda T134 al nuevo alcance de la API y los proveedores, preservando las restricciones de seguridad originales.
+
+## 12. Ajustes menores de coherencia documental
+
+La revisión externa ha identificado algunos matices que pueden resolverse durante Plan sin reabrir Specify.
+
+Si es necesario, ajustar exclusivamente los apartados afectados de `spec.md` y la checklist para:
+
+- Eliminar la ambigüedad sobre mocks en integración y reconciliar la prueba independiente de US2 con la constitución.
+- Distinguir cinco situaciones de suficiencia de evidencia en FR-024 y SC-005.
+- Alinear SC-012 con la ejecución posterior de regresión de calidad exigida en FR-046.
+- Distinguir evidencia técnica con datos sintéticos del requisito RA-08.
+
+Conservar todos los identificadores existentes.
+
+No modificar la constitución, las especificaciones de la feature 001 ni otras decisiones funcionales aprobadas.
+
+## 13. Estrategia de implementación
+
+Organizar el plan en cuatro incrementos funcionales:
+
+1. FastAPI, autenticación, consulta de tickets y primera interfaz funcional.
+2. Agentes, function calling, RAG, CAG, orquestación y visualización del análisis.
+3. Human-in-the-Loop integrado en Streamlit.
+4. Registro de resoluciones, retroalimentación, evaluaciones y validación extremo a extremo.
+
+Cada incremento debe dejar funcionalidades ejecutables y verificables.
+
+Priorizar cortes verticales que integren las capas necesarias en lugar de construir grandes bloques de infraestructura sin resultado visible.
+
+Preparar el diseño de forma que la posterior generación de tareas sea significativamente menos granular que en la feature 001.
+
+Agrupar trabajos relacionados que puedan implementarse y verificarse conjuntamente.
+
+No sacrificar cobertura funcional ni pruebas obligatorias para reducir el número de tareas.
+
+## 14. Entregables de Plan
+
+Generar los artefactos correspondientes a esta fase conforme a las plantillas de Spec Kit:
+
+- `plan.md`
+- `research.md`
+- `data-model.md`
+- Contratos de API.
+- `quickstart.md`
+- Otros artefactos obligatorios de la instalación existente, solo si corresponde.
+
+Mantener trazabilidad con los requisitos funcionales, criterios de aceptación y requisitos académicos existentes.
+
+Justificar las decisiones técnicas relevantes, especialmente framework de agentes, proveedor LLM, persistencia, CAG, autenticación, observabilidad y ejecución del workflow.
+
+Evitar documentación redundante.
+
+## 15. Restricciones
+
+- No ejecutar `/speckit-tasks`.
+- No ejecutar `/speckit-implement`.
+- No generar código de aplicación.
+- No instalar nuevas dependencias todavía.
+- No modificar la constitución.
+- No modificar las especificaciones de la feature 001.
+- No alterar mis cambios independientes en `prompts/`.
+- No hacer commit.
+
+Al finalizar, informar de forma concisa:
+
+1. Artefactos generados.
+2. Decisiones técnicas principales y justificación.
+3. Componentes reutilizados de la feature 001.
+4. Nuevas tablas propuestas.
+5. Framework de agentes y proveedor LLM elegidos.
+6. Estrategia de pruebas y evaluaciones.
+7. Resultado del Constitution Check.
+8. Riesgos o decisiones que requieren mi aprobación.
+
+Detenerse después de completar Plan.
