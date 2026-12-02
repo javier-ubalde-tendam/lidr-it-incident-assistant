@@ -83,7 +83,7 @@ modificación HITL.
 Consulta: `q` (≤ 200; coincide con `external_id` o `short_description`, sin distinguir mayúsculas,
 comodines escapados), `status` (normalizado de 001), `priority`, `category`, `team` (valores del
 catálogo; se comparan con `btrim(columna)`, misma normalización que el catálogo, research R-12),
-`has_analysis` (bool), `page` (≥ 1), `page_size` (1–100, defecto 25). Orden:
+`has_analysis` (bool; `true` ⇒ tickets con ≥ 1 análisis —ninguno mientras no existan análisis, en el incremento 1—; `false` ⇒ el resto, combinado con los demás filtros; nunca se ignora), `page` (≥ 1), `page_size` (1–100, defecto 25). Orden:
 `opened_at DESC NULLS LAST, id DESC`.
 
 ```json

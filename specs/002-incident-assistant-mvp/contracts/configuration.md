@@ -6,7 +6,7 @@ Se mantienen sin cambios todas las variables de
 [001 configuration.md](../../001-ticket-import-indexing/contracts/configuration.md), incluidas las de
 embeddings (proveedor, modelo, timeout y reintentos de la importación). Se añaden las
 siguientes (cargadas por `Settings` con `pydantic-settings`; `.env` no versionado; `.env.example`
-se amplía **sin secretos**). Los valores de límites son **operativos iniciales** (research R-23),
+se amplía **sin secretos**) y cada una se propaga además al `environment` de `docker-compose.yml` de los servicios que la usan (`${VAR:-}`; `OPENAI_API_KEY` no se declara en `test` ni `ui-test`: opt-in con `-e`). Los valores de límites son **operativos iniciales** (research R-23),
 no umbrales de calidad, y se registran en `analyses.config_snapshot`.
 
 ## Backend (`api`, `test`)
@@ -59,4 +59,4 @@ cacheada / salida), para que el coste estimado sea explícito y revisable.
 
 | Variable | Uso |
 |---|---|
-| `OPENAI_BASE_URL` | Solo en pruebas de integración de fallos: apuntarla a un puerto local cerrado provoca un fallo **real** de conexión del proveedor (R-19). Nunca se define en `.env` de ejecución normal. |
+| `OPENAI_BASE_URL` | Solo en pruebas de integración de fallos del **LLM**: apuntarla a un puerto local cerrado provoca un fallo **real** de conexión del proveedor (R-19). Las suites offline la fijan a un puerto cerrado y eliminan `OPENAI_API_KEY` para impedir llamadas reales accidentales (T016). Para aislar solo los embeddings de agentes (`search_failed`, evaluación `search_down`) se inyecta un cliente `OpenAI` real con `base_url` cerrado en ese proveedor (T017), no esta variable, que también cortaría el LLM. Nunca se define en `.env` de ejecución normal. |

@@ -532,7 +532,7 @@ modelo. Los eventos de log distinguen `llm_call` (LLM) de `embedding_call` (embe
 
 - Ningún test de integración de 002 usa proveedores simulados. Los fallos de proveedor en
   integración se provocan por **configuración real** (p. ej. `OPENAI_BASE_URL` hacia un puerto local
-  cerrado ⇒ error de conexión real; `EMBEDDING_PROVIDER=none` ⇒ búsqueda no disponible).
+  cerrado ⇒ error de conexión real; `EMBEDDING_PROVIDER=none` ⇒ búsqueda no disponible; para aislar solo los embeddings de agentes se inyecta un cliente `OpenAI` real con `base_url` cerrado en ese proveedor, sin afectar al LLM).
 - **Excepción histórica documentada (D-10)**: los tests de integración existentes de 001 que usan el
   proveedor de embeddings determinista se mantienen **sin refactorizar**; no se usan como evidencia
   de IA real (la evidencia de RAG real de 001 sigue siendo T116/T141).

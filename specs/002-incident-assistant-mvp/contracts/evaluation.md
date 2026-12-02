@@ -42,7 +42,7 @@ usan su propia BD.
 |---|---|
 | `main` | `corpus.json` + `queries.json` |
 | `empty_index` | Solo tickets **no elegibles** (para que exista catálogo) + consultas: ningún antecedente recuperable ⇒ `no_results` |
-| `search_down` | `main` con el proveedor de embeddings de agentes inalcanzable por configuración ⇒ `search_failed` |
+| `search_down` | `main` con el proveedor de embeddings de agentes aislado e inalcanzable (cliente `OpenAI` real inyectado solo en ese proveedor, con `base_url` a un puerto cerrado; el LLM sigue operativo; no se usa `OPENAI_BASE_URL` de proceso) ⇒ `search_failed` |
 | `kb_cycle` | `main` en BD propia: registrar resolución en X y analizar Y |
 
 **Verificación previa (*preflight*)**, que aborta la ejecución si falla: ningún `EVAL-Q-*` tiene
@@ -65,7 +65,7 @@ docker compose --profile test run --rm test python -m evals.assistant.compare --
 importa con la CLI de 001, crea un usuario de evaluación, ejecuta `AnalysisOrchestrator.analyze` por
 caso y calcula métricas a partir de los análisis y trazas **persistidos** (mismas tablas que
 producción). `evals.retrieval.run` (compartido con T135 de 001, que sigue pendiente hasta registrar
-su evidencia) evalúa `RetrievalService` directamente sobre `main`.
+su evidencia) evalúa `RetrievalService` directamente sobre `main`. Su informe incluye los metadatos que exige T135 (modelo y dimensiones de embeddings, `chunker_version`, hash del dataset y commit) y se ejecuta una sola vez en la línea base. Equivalencia de rutas con T135: `evals/retrieval/{corpus.json,queries.jsonl,run_retrieval_eval.py}` ⇔ `datasets/synthetic-v1/{corpus.json,queries.json,cases.jsonl}` + `evals.retrieval.run` (un único arnés).
 
 ### Denominadores, fallos y abstenciones
 
@@ -93,7 +93,7 @@ seleccionada en `specs/002-…/evidence/`.
  "system": {"app_version": "0.2.0", "git_commit": "…", "migration_head": "0005_…"},
  "config": {"agents": {"triage": {"model_requested": "gpt-6-luna", "models_returned": ["…"], "reasoning_effort": "low", "limits": {}},
                        "investigator": {"model_requested": "gpt-6-luna", "models_returned": ["…"], "reasoning_effort": "low", "limits": {}}},
-            "embedding_model": "openai:text-embedding-3-small@1536",
+            "embedding_model": "openai:text-embedding-3-small@1536", "embedding_dimensions": 1536, "chunker_version": "…",
             "top_k": 5, "prompt_versions": {"triage": "…", "investigator": "…"},
             "judge": {"model": "gpt-6.1-terra", "reasoning_effort": "…", "prompt_version": "…"}},
  "methodology": {"version": "2", "document": "contracts/evaluation.md"},
@@ -131,7 +131,7 @@ Sin textos libres de tickets en el registro (solo IDs, etiquetas, valores de cat
   coste para la selección definitiva.
 
 Anota cualquier diferencia de dataset, metodología o modelo devuelto que limite la comparabilidad.
-**No** emite «aprobado/suspenso».
+**No** emite «aprobado/suspenso». Solo una ejecución `regression` —misma configuración y dataset que la línea base, tras un cambio real justificado por sus resultados— satisface SC-012c; una comparación `configuration` nunca. Sin un cambio justificado no se introducen cambios artificiales y SC-012c permanece pendiente.
 
 ## 5. Evidencia
 

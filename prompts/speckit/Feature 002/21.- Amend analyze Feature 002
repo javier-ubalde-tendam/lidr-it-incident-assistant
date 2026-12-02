@@ -1,0 +1,115 @@
+Apruebo el informe de Analyze de la feature 002.
+
+Aplica en una única revisión documental las correcciones mínimas correspondientes a los 22 hallazgos identificados en el informe. No limites la corrección a los hallazgos críticos o altos.
+
+No regeneres Specify, Plan ni Tasks desde cero.
+
+## 1. Decisiones aprobadas
+
+### IN1 — Tablas inexistentes en el incremento 1
+
+Apruebo la corrección propuesta.
+
+En US1, T011, T014 y quickstart A, verificar la ausencia de llamadas a proveedores de IA mediante logs y comprobaciones de las tablas existentes, sin consultar agent_runs antes de la migración 0003.
+
+La comprobación de ausencia de filas nuevas en analyses, agent_runs y tool_calls se realizará a partir del incremento 2, en T028 y los checkpoints correspondientes.
+
+Separar los eventos producidos durante la importación de los producidos durante las operaciones de consulta.
+
+### IN2 — Nueva regla de resoluciones confirmadas
+
+Autorizo explícitamente adaptar, durante T039, el test test_most_recently_confirmed_resolution_comes_first de test_resolution_service.py de 001.
+
+La justificación es el cambio de comportamiento aprobado en FR-035: una única resolución confirmada vigente por ticket, con historial de versiones.
+
+Sustituir la expectativa incompatible por pruebas que acrediten:
+
+- Rechazo de una segunda resolución confirmada independiente.
+- Corrección mediante una nueva versión.
+- Conservación y consulta de versiones históricas.
+- Preservación del comportamiento de las resoluciones importadas.
+
+No debilitar otras aserciones de la suite de 001.
+
+La migración 0005 debe detectar datos preexistentes incompatibles y detenerse con un error explícito, sin eliminar, fusionar ni modificar automáticamente resoluciones existentes.
+
+Registrar esta autorización y justificación en T039. No modificar todavía el test ni el código.
+
+### IN3 — Regresión de calidad
+
+Apruebo desacoplar T055 de la ejecución de la suite final T059.
+
+La regresión se realizará con la misma configuración y dataset de la línea base, después de un cambio real justificado por los resultados de las evaluaciones.
+
+No introducir cambios artificiales.
+
+Si no existe un cambio justificado, permitir continuar con el cierre funcional del MVP, pero mantener T055 y SC-012c pendientes. No declarar la feature completamente cerrada ni el requisito académico correspondiente cumplido.
+
+T056 es una comparación de configuraciones, no una regresión del sistema.
+
+## 2. Resto de hallazgos
+
+Apruebo las correcciones propuestas para CO1–CO6, IE1–IE2, CU1, EV1–EV2 y DE1–DE8, con estos matices:
+
+- Separar las pruebas deterministas offline de las pruebas que requieren embeddings reales.
+- Incorporar a T045 la comprobación efectiva de indexación de US5-AS4 y el caso de éxito de sync_index --pending cuando corresponda.
+- Para search_failed, aislar el fallo del proveedor de embeddings sin impedir el funcionamiento del LLM. No utilizar un proveedor simulado en nuevas pruebas de integración.
+- Propagar efectivamente las variables de configuración a Docker Compose. Mantener el acceso a la API de OpenAI en tests como opt-in.
+- Evitar que las pruebas offline puedan consumir accidentalmente API real.
+- Ejecutar pruebas reales focalizadas solo cuando sean necesarias y una suite real completa por checkpoint. No repetir la evaluación de retrieval sin justificación.
+- Conservar los informes JUnit y traceability separados por ejecución. Comparar resultados funcionales y no la igualdad literal de informes.
+- Los tests skipped o not_run no acreditan requisitos. Las evaluaciones y aceptaciones manuales deben tener referencias a evidencias reales.
+- Corregir todas las dependencias, ejemplos de paralelismo y agrupaciones afectados.
+- Incorporar pruebas explícitas de protección de secretos y PII en el contexto inicial enviado al LLM.
+- Documentar la equivalencia de la evaluación de retrieval de 002 con T135 de 001, incluyendo los metadatos exigidos.
+- En el incremento 1, si se expone el filtro has_analysis, debe respetar su semántica: true devuelve cero tickets, false devuelve los tickets que cumplan el resto de filtros. No ignorar silenciosamente el filtro. A partir del incremento 2 se aplica sobre análisis reales.
+- Mantener las guardas de capas, permitiendo reutilizar repositorios de 001 a través de servicios sin permitir que los agentes accedan al proceso de importación.
+
+## 3. Dataset operativo y demostración
+
+Añadir las siguientes actividades manuales a los checkpoints existentes, sin crear un nuevo subsistema ni sustituir los datasets controlados de pruebas y evaluación:
+
+- T014: importar un conjunto representativo de aproximadamente 300–500 tickets para comprobar navegación, filtros, paginación, catálogos y detalle de incidencias.
+- T032: ampliar el corpus operativo hasta aproximadamente 1.000–3.000 tickets, con objetivo orientativo de 2.000, y realizar pruebas exploratorias de agentes, RAG, relevancia y recomendaciones.
+- T060: preparar una copia estable del dataset operativo y seleccionar los casos que se utilizarán en la demostración y el vídeo.
+
+Los volúmenes son orientativos, no criterios de aceptación obligatorios.
+
+Utilizar la CLI de importación existente de 001.
+
+Los datos corporativos deben estar autorizados y tratados previamente antes de enviarse a proveedores externos. Mantener las limitaciones de privacidad P-06.
+
+Si todavía no hay datos reales autorizados, utilizar datos sintéticos representativos sin bloquear la implementación ni declarar RA-08 cumplido.
+
+Mantener independientes el dataset operativo, los datos de pruebas automatizadas y el dataset etiquetado de evaluación.
+
+## 4. Restricciones
+
+- Mantener las 61 tareas y los 12 grupos siempre que sea posible.
+- Conservar los IDs existentes.
+- Modificar únicamente tasks.md, quickstart.md y los apartados imprescindibles de los artefactos técnicos afectados por las correcciones.
+- No modificar la constitución.
+- No modificar la especificación funcional ni las decisiones arquitectónicas aprobadas.
+- No modificar el código de aplicación ni los tests.
+- No modificar los documentos ni tasks.md de 001.
+- No marcar ninguna tarea como completada.
+- No alterar prompts/.
+- No instalar dependencias.
+- No ejecutar pruebas ni Implement.
+- No hacer commit.
+
+## 5. Validación final
+
+Comprobar de forma focalizada:
+
+- Que se han tratado los 22 hallazgos.
+- Que no quedan bloqueos documentales para I1-A, T001–T006.
+- Que las dependencias y los grupos son coherentes.
+- Que se mantienen las convenciones de Spec Kit y la trazabilidad.
+- Que no se han debilitado requisitos ni criterios de éxito.
+
+No volver a ejecutar un Analyze completo.
+
+Al finalizar, informar brevemente de los ficheros modificados, resolución de cada hallazgo, riesgos pendientes y confirmación de si podemos comenzar Implement con I1-A.
+
+Detenerse después de esta corrección.

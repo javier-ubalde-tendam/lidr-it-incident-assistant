@@ -1,0 +1,187 @@
+/speckit-analyze
+
+# Feature 002 — Análisis de coherencia previo a Implement
+
+## 1. Contexto
+
+La especificación y el plan técnico de `002-incident-assistant-mvp` están aprobados.
+
+La lista de 61 tareas ha sido revisada externamente y su organización general se aprueba.
+
+El objetivo de Analyze es detectar contradicciones, requisitos sin cobertura, dependencias incorrectas y problemas que puedan bloquear la implementación.
+
+No rediseñar la solución ni reabrir decisiones aprobadas sin una contradicción objetiva.
+
+## 2. Fuentes de verdad
+
+Consultar:
+
+- `.specify/memory/constitution.md`
+- `specs/002-incident-assistant-mvp/spec.md`
+- `specs/002-incident-assistant-mvp/plan.md`
+- `specs/002-incident-assistant-mvp/research.md`
+- `specs/002-incident-assistant-mvp/data-model.md`
+- `specs/002-incident-assistant-mvp/contracts/`
+- `specs/002-incident-assistant-mvp/quickstart.md`
+- `specs/002-incident-assistant-mvp/tasks.md`
+- `docs/academic-requirements.md`
+- `specs/001-ticket-import-indexing/tasks.md`
+
+Inspeccionar selectivamente el código de 001 cuando sea necesario para comprobar una dependencia, contrato o incompatibilidad concreta.
+
+No realizar una auditoría exhaustiva de la feature 001.
+
+## 3. Aprobaciones expresas
+
+Se aprueban:
+
+- Las 61 tareas y su agrupación en 12 grupos de implementación.
+- El prefijo `002:` para los identificadores propios de requisitos y escenarios en los marcadores `req`. Mantener los identificadores académicos globales sin prefijo.
+- El servicio `ui-test` de Docker Compose, exclusivamente para pruebas.
+- La adaptación de la preparación de datos de `test_provenance_guard.py` y `test_migrations.py` de 001 para sembrar usuarios válidos, sin modificar sus aserciones.
+- La estructura `evals.retrieval.run` de 002 como implementación compartida con T135 de 001, documentando la equivalencia de rutas y evitando duplicar arneses.
+- La incorporación del evento `embedding_call`, exclusivamente con metadatos operativos permitidos.
+- La ampliación compatible de las vistas de resoluciones en el incremento 2, rellenando los campos nuevos cuando exista la migración correspondiente.
+- GPT-6 Luna con razonamiento low como configuración inicial de ambos agentes.
+
+## 4. Comprobaciones específicas solicitadas
+
+Además de las comprobaciones habituales de Analyze, revisar estos problemas identificados externamente:
+
+### A. Incremento 1 y tablas aún inexistentes
+
+US1 y T011 exigen comprobar cero filas en `agent_runs`, pero esta tabla no existe hasta T015.
+
+Proponer cómo verificar que no se utiliza IA durante el incremento 1 sin adelantar migraciones ni consultar tablas inexistentes.
+
+Comprobar si existen otros casos similares relacionados con migraciones y contratos de incrementos posteriores.
+
+### B. Pruebas offline de indexación
+
+Revisar T040, T044 y T045.
+
+Distinguir las comprobaciones deterministas de elegibilidad, persistencia, fallo de proveedor y ausencia de recálculo de las que requieren generar embeddings realmente.
+
+La indexación efectiva y el ciclo KB con IA real deben acreditarse con pruebas de proveedor real cuando corresponda.
+
+No introducir proveedores simulados en nuevas pruebas de integración ni modificar la constitución.
+
+### C. Configuración y Docker Compose
+
+Verificar que las tareas contemplan la propagación efectiva al contenedor de todas las variables necesarias para:
+
+- Autenticación.
+- LLM y modelos independientes por agente.
+- Reasoning effort.
+- Timeouts y límites.
+- Embeddings de agentes.
+- Evaluaciones y juez LLM.
+
+No basta con definir las variables en `.env.example`.
+
+Mantener el consumo de API de los tests como opt-in.
+
+### D. Coste y ejecución de pruebas reales
+
+Revisar T030, T031, T032, T045 y T059 para evitar ejecuciones redundantes.
+
+Distinguir implementación de pruebas, ejecución focalizada durante el desarrollo y ejecución completa de checkpoint.
+
+No reducir la cobertura ni eliminar evidencias obligatorias.
+
+### E. Regresión de calidad
+
+Revisar la dependencia temporal entre T053, T054 y T055.
+
+La regresión necesita una ejecución posterior comparable y un cambio justificado del sistema.
+
+No introducir cambios artificiales para cumplir el requisito.
+
+Identificar cómo proceder si todavía no existe un cambio justificado después de la línea base.
+
+La comparación de Luna con Terra de T056 no debe considerarse automáticamente regresión del sistema.
+
+### F. Conservación de evidencias
+
+Los informes JUnit y traceability.json existentes en 001 utilizan rutas fijas y pueden sobrescribirse entre ejecuciones.
+
+Comprobar que los checkpoints conservan por separado las evidencias offline, de proveedores reales y frontend.
+
+La reproducibilidad determinista se refiere a resultados funcionales, no a igualdad literal de informes con timestamps y duraciones.
+
+La cobertura mediante marcadores req debe comprobarse junto con el resultado real de las pruebas, no por la mera presencia del marcador. Para criterios de aceptación manuales, admitir referencias explícitas a la evidencia manual correspondiente, sin inventar tests automatizados que no los acrediten.
+
+### G. Dependencias y paralelismo
+
+Revisar especialmente:
+
+- T049 y T050: T050 depende de T049, no pueden ejecutarse en paralelo antes de cumplir esa dependencia.
+- T046 y T048: comprobar la dependencia frente al ejemplo de paralelismo.
+- T050 debe disponer de T040 para ejecutar kb_cycle.
+- T057 debe permitir reutilizar los repositorios existentes sin permitir que los agentes accedan al proceso de importación.
+- Comprobar que las agrupaciones y el camino crítico son coherentes con las dependencias reales.
+
+## 5. Cobertura funcional y académica
+
+Comprobar la cobertura efectiva de FR-001–FR-049, SC-001–SC-014, escenarios de aceptación y requisitos académicos aplicables.
+
+No considerar que un requisito está cubierto simplemente porque su identificador aparece citado en una tarea.
+
+Verificar que existe una implementación y una estrategia de validación adecuadas.
+
+Mantener RA-08 pendiente.
+
+Preservar la coordinación con T134, T135 y T141 de 001.
+
+No marcar tareas de 001 como completadas.
+
+## 6. Criterios de análisis
+
+Priorizar los hallazgos que puedan impedir o dificultar la implementación.
+
+Clasificar los hallazgos por severidad:
+
+- CRITICAL: contradicción con la constitución, seguridad o bloqueo de implementación.
+- HIGH: requisito importante sin cobertura o dependencia incompatible.
+- MEDIUM: incoherencia que debe corregirse para evitar problemas posteriores.
+- LOW: mejora documental menor.
+
+Distinguir claramente problemas confirmados de riesgos o hipótesis.
+
+Evitar proponer funcionalidades nuevas, infraestructura adicional o tareas redundantes.
+
+Mantener las 61 tareas y sus agrupaciones siempre que sea posible.
+
+## 7. Restricciones
+
+Esta ejecución debe ser exclusivamente de análisis y de solo lectura.
+
+- No modificar tasks.md, spec.md, plan.md ni contratos.
+- No modificar la constitución.
+- No modificar las especificaciones ni el código de 001.
+- No generar código de aplicación.
+- No instalar dependencias.
+- No ejecutar pruebas.
+- No ejecutar Implement.
+- No hacer commit.
+- No modificar prompts/.
+
+Las aprobaciones del apartado 3 son decisiones ya tomadas y no requieren una nueva ronda de aclaraciones.
+
+## 8. Resultado esperado
+
+Entregar el informe de Analyze con:
+
+1. Resumen ejecutivo.
+2. Hallazgos identificados, severidad y referencias concretas.
+3. Propuesta de corrección mínima para cada hallazgo.
+4. Cobertura de requisitos funcionales y académicos.
+5. Contradicciones con la constitución, si existen.
+6. Dependencias incorrectas o tareas que deban reordenarse.
+7. Resultado de las comprobaciones A–G.
+8. Bloqueos reales para iniciar el incremento 1.
+9. Confirmación de si podemos comenzar Implement después de aplicar las correcciones necesarias.
+
+No aplicar automáticamente las correcciones.
+
+Detenerse después de completar Analyze.
