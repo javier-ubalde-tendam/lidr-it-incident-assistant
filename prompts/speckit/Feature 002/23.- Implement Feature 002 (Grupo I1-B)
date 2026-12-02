@@ -1,0 +1,105 @@
+/speckit-implement
+
+# Feature 002 — Grupo I1-B
+
+Implementar exclusivamente el grupo I1-B de la feature 002-incident-assistant-mvp, correspondiente a las tareas T007–T011.
+
+El grupo I1-A (T001–T006) está completado y validado. La compatibilidad de Streamlit con Python 3.14 está confirmada y la migración 0002 ha sido verificada.
+
+## 1. Alcance
+
+- T007: autenticación local, hashing scrypt, repositorio de usuarios, sesiones opacas y AuthService.
+- T008: CLI administrativa manage_users.
+- T009: CatalogService y TicketQueryService.
+- T010: endpoints de autenticación, catálogo y tickets; registro del middleware y manejadores de errores; composición de servicios y guarda de rutas.
+- T011: pruebas de aceptación de US1.
+
+Consultar los artefactos aprobados de la feature 002 que afectan a estas tareas, especialmente tasks.md, data-model.md y los contratos api-rest, configuration y cli-admin.
+
+Reutilizar los servicios, repositorios y modelos existentes de 001.
+
+## 2. Decisiones adicionales aprobadas
+
+- Mantener el campo method en la lista blanca de logs.
+- Mantener los códigos not_found para rutas inexistentes y method_not_allowed para métodos HTTP no permitidos, utilizando el formato único de error.
+- Registrar en app.py el middleware y los manejadores de errores implementados en I1-A, según T010.
+- No ampliar el mensaje de error de la migración 0002.
+- Los valores vacíos de configuración de la UI deberán tratarse como valores por defecto en T012, fuera de este grupo.
+
+## 3. Comprobaciones específicas
+
+- Respetar los parámetros scrypt aprobados, incluyendo maxmem.
+- Medir memoria y latencia del login según T007.
+- No almacenar contraseñas ni tokens de sesión en texto plano.
+- No registrar credenciales, hashes, cabeceras Authorization ni tokens de sesión.
+- Utilizar la identidad autenticada por el backend.
+- Validar la revocación y caducidad de sesiones y el rechazo de usuarios desactivados.
+- Aplicar la normalización aprobada de catálogos y filtros.
+- Respetar la semántica del filtro has_analysis durante el incremento 1, según las correcciones de Analyze.
+- No consultar las tablas analyses, agent_runs ni tool_calls, que todavía no existen.
+- Verificar la ausencia de IA durante las operaciones de consulta, separando los eventos de importación.
+- Aplicar la lista blanca exacta de métodos y rutas correspondiente al incremento 1.
+- Preservar el test de registro de RetrievalService y ResolutionService como servicios separados.
+- No modificar las aserciones existentes de 001, salvo la adaptación de la guarda de rutas expresamente autorizada en D-11.
+
+## 4. Estrategia de pruebas
+
+Aplicar TDD conforme a la constitución.
+
+Ejecutar pruebas focalizadas durante la implementación y las pruebas de aceptación de US1 al finalizar.
+
+Ejecutar pytest, Ruff y mypy dentro de Docker Compose.
+
+No repetir innecesariamente la suite completa de regresión, que volverá a ejecutarse en el checkpoint T014.
+
+Conservar informes separados bajo reports/inc1-b/ y las evidencias correspondientes en specs/002-incident-assistant-mvp/evidence/inc1-b/.
+
+Comprobar el código de salida real de cada ejecución y contrastarlo con JUnit. Si existe una discrepancia, resolverla antes de declarar las pruebas superadas.
+
+Limitar Ruff y cualquier corrección automática a los ficheros afectados por este grupo.
+
+## 5. Seguridad de credenciales
+
+En I1-A se expuso accidentalmente OPENAI_API_KEY al ejecutar docker compose config.
+
+No repetir este incidente:
+
+- No ejecutar docker compose config sin opciones que eviten imprimir valores de configuración.
+- Utilizar docker compose config --quiet o --services cuando corresponda.
+- No imprimir .env ni variables de entorno con secretos.
+- No imprimir cabeceras de autenticación, contraseñas, hashes ni tokens de sesión.
+- Utilizar únicamente credenciales ficticias y datos sintéticos en tests.
+- No guardar secretos en informes, evidencias ni logs.
+- No realizar ninguna llamada a OpenAI ni a otros proveedores externos de IA.
+
+## 6. Restricciones
+
+- No implementar T012 ni tareas posteriores.
+- No implementar las vistas funcionales de Streamlit todavía.
+- No introducir agentes, LLMProvider ni nuevas funcionalidades RAG.
+- No adelantar migraciones posteriores.
+- No añadir nuevas dependencias sin autorización.
+- No modificar la constitución ni el diseño aprobado.
+- No modificar las especificaciones ni tasks.md de 001.
+- No alterar mis cambios en prompts/.
+- No hacer commit.
+
+Marcar exclusivamente las tareas realmente implementadas y verificadas.
+
+## 7. Resultado esperado
+
+Informar de forma concisa de:
+
+1. Estado de T007–T011.
+2. Ficheros creados y modificados.
+3. Funcionamiento de la autenticación y sesiones.
+4. Medición de memoria y latencia de scrypt.
+5. Comandos disponibles de manage_users.
+6. Endpoints REST implementados.
+7. Resultado de las pruebas focalizadas y de aceptación de US1.
+8. Resultado de Ruff y mypy.
+9. Evidencias conservadas.
+10. Cambios realizados sobre código o tests existentes de 001 y justificación.
+11. Riesgos, bloqueos y confirmación de si podemos iniciar I1-C.
+
+Detenerse después de completar I1-B.

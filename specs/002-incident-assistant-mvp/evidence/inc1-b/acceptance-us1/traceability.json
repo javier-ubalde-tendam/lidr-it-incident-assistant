@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-12-02T15:59:11+00:00",
+  "requirements": {
+    "002:FR-001": [
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as1_valid_credentials_give_access_and_invalid_ones_a_generic_denial",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as2_unauthenticated_expired_or_revoked_sessions_are_rejected_everywhere",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as3_the_list_is_filtered_and_paginated_with_the_stored_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as4_the_detail_shows_original_data_history_and_resolutions_with_provenance",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as5_queries_modify_nothing_and_never_invoke_ai_providers",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as6_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_edge_a_user_deactivated_with_an_open_session_is_rejected_on_the_next_operation",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-005": [
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as1_valid_credentials_give_access_and_invalid_ones_a_generic_denial",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as2_unauthenticated_expired_or_revoked_sessions_are_rejected_everywhere",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as3_the_list_is_filtered_and_paginated_with_the_stored_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as4_the_detail_shows_original_data_history_and_resolutions_with_provenance",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as5_queries_modify_nothing_and_never_invoke_ai_providers",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as6_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_edge_a_user_deactivated_with_an_open_session_is_rejected_on_the_next_operation",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-006": [
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as1_valid_credentials_give_access_and_invalid_ones_a_generic_denial",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as2_unauthenticated_expired_or_revoked_sessions_are_rejected_everywhere",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as3_the_list_is_filtered_and_paginated_with_the_stored_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as4_the_detail_shows_original_data_history_and_resolutions_with_provenance",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as5_queries_modify_nothing_and_never_invoke_ai_providers",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as6_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_edge_a_user_deactivated_with_an_open_session_is_rejected_on_the_next_operation",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-007": [
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as1_valid_credentials_give_access_and_invalid_ones_a_generic_denial",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as2_unauthenticated_expired_or_revoked_sessions_are_rejected_everywhere",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as3_the_list_is_filtered_and_paginated_with_the_stored_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as4_the_detail_shows_original_data_history_and_resolutions_with_provenance",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as5_queries_modify_nothing_and_never_invoke_ai_providers",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as6_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_edge_a_user_deactivated_with_an_open_session_is_rejected_on_the_next_operation",
+        "outcome": "passed"
+      }
+    ],
+    "MVP-15": [
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as1_valid_credentials_give_access_and_invalid_ones_a_generic_denial",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as2_unauthenticated_expired_or_revoked_sessions_are_rejected_everywhere",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as3_the_list_is_filtered_and_paginated_with_the_stored_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as4_the_detail_shows_original_data_history_and_resolutions_with_provenance",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as5_queries_modify_nothing_and_never_invoke_ai_providers",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_us1_as6_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/acceptance/test_us1_auth_query.py::test_edge_a_user_deactivated_with_an_open_session_is_rejected_on_the_next_operation",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

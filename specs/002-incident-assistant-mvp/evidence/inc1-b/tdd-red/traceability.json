@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-02T15:46:32+00:00",
+  "requirements": {
+    "FR-038": [
+      {
+        "test": "tests/unit/test_api_surface.py::test_api_only_exposes_the_whitelisted_routes",
+        "outcome": "not_run"
+      },
+      {
+        "test": "tests/unit/test_api_surface.py::test_dependencies_register_separate_retrieval_and_resolution_services",
+        "outcome": "not_run"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

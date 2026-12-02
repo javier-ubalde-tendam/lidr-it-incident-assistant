@@ -31,7 +31,7 @@ services:
     build:
       context: ./backend
       target: runtime
-    command: ["uvicorn", "incident_assistant.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    command: ["uvicorn", "incident_assistant.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
     environment:
       DATABASE_URL: ${DATABASE_URL:?Define DATABASE_URL en .env}
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-openai}

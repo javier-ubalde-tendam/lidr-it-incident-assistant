@@ -1,0 +1,2628 @@
+{
+  "generated_at": "2026-12-02T16:00:31+00:00",
+  "requirements": {
+    "002:FR-001": [
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_hash_is_self_describing_with_a_16_byte_salt_and_a_32_byte_key",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_each_hash_uses_a_new_random_salt",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_right_password_verifies_and_a_wrong_one_does_not",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_non_ascii_passwords_are_supported",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_verification_uses_the_parameters_of_the_hash_itself",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_approved_parameters_work_with_the_computed_maxmem",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[empty]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[plain_text]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[other_scheme]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[salt_not_base64]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[missing_key]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[n_not_numeric]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[n_not_power_of_two]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[n_too_small]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[n_too_large]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[r_zero]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[p_too_large]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[empty_salt]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[empty_key]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_hashes_are_never_created_with_parameters_that_could_not_be_verified",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_comparison_is_done_in_constant_time",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_dummy_hash_has_the_requested_cost_and_never_verifies",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[ana.tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[abc]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[a-b_c.9]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ab]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[Ana.Tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ana tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ana@dominio]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[a\\xf1.tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_passwords_need_at_least_12_characters_and_at_most_256",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_the_display_name_cannot_be_blank_or_longer_than_128_characters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_valid_login_returns_an_opaque_token_the_identity_and_a_fixed_expiry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_only_the_sha256_of_the_token_and_the_hash_of_the_password_are_persisted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_each_login_creates_an_independent_session_with_a_different_token",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_wrong_password_and_unknown_user_fail_with_the_same_generic_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_an_unknown_user_still_pays_the_cost_of_a_dummy_hash_verification",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_deactivated_user_cannot_log_in",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_failed_logins_create_no_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[token-inexistente]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[token2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_an_expired_session_is_rejected_from_the_exact_expiry_instant",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_logout_revokes_only_the_current_session_and_is_idempotent",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_user_deactivated_with_an_open_session_is_rejected_on_the_next_operation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_revoking_all_sessions_only_affects_that_user_and_counts_new_revocations",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_logs_never_contain_credentials_tokens_or_hashes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_session_tables_are_consistent_with_the_data_model",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_create_stores_an_active_user_with_the_configured_scrypt_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_a_duplicate_or_invalid_user_is_a_validation_error_that_stores_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_set_password_replaces_the_hash_and_revokes_every_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivate_revokes_sessions_and_blocks_login_until_activated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivating_twice_keeps_the_original_deactivation_instant",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[set-password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[deactivate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[activate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_list_shows_every_user_and_never_the_hash",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_logs_never_contain_passwords_or_hashes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_an_unavailable_database_returns_exit_code_3",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_login_returns_an_opaque_bearer_token_expiry_and_the_visible_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_wrong_password_and_unknown_user_return_the_same_generic_401",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_a_deactivated_user_cannot_log_in_and_gets_the_same_generic_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body6]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_login_body_does_not_accept_authorship_or_extra_fields",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_me_returns_the_authenticated_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_revokes_the_current_session_only",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_every_rejection_cause_gets_the_same_single_not_authenticated_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_without_a_valid_session_is_not_authenticated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_http_log_records_the_authenticated_user_but_no_secret",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_no_llm_or_embedding_provider_events_happen_during_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_openapi_document_describes_the_authentication_routes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_an_unavailable_database_is_503_without_driver_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/catalog]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets/1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_health_does_not_require_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_catalog_lists_trimmed_values_with_counts_and_a_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_list_returns_the_contract_shape_ordered_and_paginated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_default_page_size_is_25",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_filters_are_applied_with_the_catalog_normalization",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_has_analysis_is_honoured_and_never_silently_ignored",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params0-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params1-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params2-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params3-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params4-query.q]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params5-query.status]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params6-query.category]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_detail_returns_original_data_history_resolutions_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_an_unknown_ticket_is_404_with_an_explicit_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_a_non_numeric_ticket_id_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_unknown_routes_and_disallowed_methods_use_the_single_error_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_openapi_document_matches_the_routes_of_the_increment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_query_logs_have_route_templates_but_no_free_text_or_ai_provider_events",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-002": [
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_valid_login_returns_an_opaque_token_the_identity_and_a_fixed_expiry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_only_the_sha256_of_the_token_and_the_hash_of_the_password_are_persisted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_each_login_creates_an_independent_session_with_a_different_token",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_wrong_password_and_unknown_user_fail_with_the_same_generic_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_an_unknown_user_still_pays_the_cost_of_a_dummy_hash_verification",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_deactivated_user_cannot_log_in",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_failed_logins_create_no_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[token-inexistente]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[token2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_an_expired_session_is_rejected_from_the_exact_expiry_instant",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_logout_revokes_only_the_current_session_and_is_idempotent",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_user_deactivated_with_an_open_session_is_rejected_on_the_next_operation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_revoking_all_sessions_only_affects_that_user_and_counts_new_revocations",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_logs_never_contain_credentials_tokens_or_hashes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_session_tables_are_consistent_with_the_data_model",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_login_returns_an_opaque_bearer_token_expiry_and_the_visible_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_wrong_password_and_unknown_user_return_the_same_generic_401",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_a_deactivated_user_cannot_log_in_and_gets_the_same_generic_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body6]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_login_body_does_not_accept_authorship_or_extra_fields",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_me_returns_the_authenticated_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_revokes_the_current_session_only",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_every_rejection_cause_gets_the_same_single_not_authenticated_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_without_a_valid_session_is_not_authenticated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_http_log_records_the_authenticated_user_but_no_secret",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_no_llm_or_embedding_provider_events_happen_during_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_openapi_document_describes_the_authentication_routes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_an_unavailable_database_is_503_without_driver_details",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-003": [
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[ana.tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[abc]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[a-b_c.9]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ab]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[Ana.Tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ana tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ana@dominio]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[a\\xf1.tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_passwords_need_at_least_12_characters_and_at_most_256",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_the_display_name_cannot_be_blank_or_longer_than_128_characters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_create_reads_the_password_from_stdin_and_reports_the_new_id",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_create_asks_for_the_password_twice_without_echo",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_a_mismatched_confirmation_is_a_validation_error_and_changes_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_an_empty_stdin_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_set_password_deactivate_and_activate_report_their_effect",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_list_prints_a_table_without_secrets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_list_can_print_json",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--pass]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--contrasena]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_validation_errors_return_1_with_their_message_and_never_the_password",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_an_unavailable_database_returns_3_without_driver_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_create_stores_an_active_user_with_the_configured_scrypt_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_a_duplicate_or_invalid_user_is_a_validation_error_that_stores_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_set_password_replaces_the_hash_and_revokes_every_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivate_revokes_sessions_and_blocks_login_until_activated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivating_twice_keeps_the_original_deactivation_instant",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[set-password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[deactivate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[activate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_list_shows_every_user_and_never_the_hash",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_logs_never_contain_passwords_or_hashes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_an_unavailable_database_returns_exit_code_3",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-005": [
+      {
+        "test": "tests/integration/test_catalog_service.py::test_values_are_trimmed_counted_and_variants_are_not_merged",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_empty_blank_and_null_values_are_excluded",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_each_dimension_is_derived_from_its_own_column_over_every_status",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_an_empty_store_gives_an_empty_catalog_with_a_stable_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_the_fingerprint_depends_on_the_set_of_values_and_not_on_their_counts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_the_fingerprint_is_a_sha256_of_the_canonical_values",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_a_later_import_is_reflected_without_manual_steps",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_list_is_ordered_by_opening_date_nulls_last_then_id_descending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_page_exposes_the_fields_of_the_contract",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_pagination_splits_the_result_and_reports_the_total",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[0-25-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-0-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-101-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-25-q3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_text_search_matches_external_id_or_title_ignoring_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[%]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[_]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[\\\\]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_every_filter_applies_and_filters_combine_with_and",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_catalog_filters_use_the_same_btrim_normalization_without_merging_variants",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_has_analysis_true_matches_nothing_and_false_matches_the_rest",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_listing_and_detail_never_query_tables_of_later_increments",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_detail_returns_original_data_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_history_keeps_the_50_most_recent_entries_newest_first",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_a_history_of_exactly_the_limit_is_not_truncated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_resolutions_come_from_the_resolution_service_with_provenance_and_author",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_queries_do_not_modify_any_ticket_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/catalog]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets/1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_health_does_not_require_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_catalog_lists_trimmed_values_with_counts_and_a_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_list_returns_the_contract_shape_ordered_and_paginated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_default_page_size_is_25",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_filters_are_applied_with_the_catalog_normalization",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_has_analysis_is_honoured_and_never_silently_ignored",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params0-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params1-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params2-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params3-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params4-query.q]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params5-query.status]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params6-query.category]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_detail_returns_original_data_history_resolutions_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_an_unknown_ticket_is_404_with_an_explicit_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_a_non_numeric_ticket_id_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_unknown_routes_and_disallowed_methods_use_the_single_error_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_openapi_document_matches_the_routes_of_the_increment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_query_logs_have_route_templates_but_no_free_text_or_ai_provider_events",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-006": [
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_list_is_ordered_by_opening_date_nulls_last_then_id_descending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_page_exposes_the_fields_of_the_contract",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_pagination_splits_the_result_and_reports_the_total",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[0-25-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-0-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-101-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-25-q3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_text_search_matches_external_id_or_title_ignoring_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[%]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[_]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[\\\\]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_every_filter_applies_and_filters_combine_with_and",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_catalog_filters_use_the_same_btrim_normalization_without_merging_variants",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_has_analysis_true_matches_nothing_and_false_matches_the_rest",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_listing_and_detail_never_query_tables_of_later_increments",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_detail_returns_original_data_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_history_keeps_the_50_most_recent_entries_newest_first",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_a_history_of_exactly_the_limit_is_not_truncated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_resolutions_come_from_the_resolution_service_with_provenance_and_author",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_queries_do_not_modify_any_ticket_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/catalog]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets/1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_health_does_not_require_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_catalog_lists_trimmed_values_with_counts_and_a_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_list_returns_the_contract_shape_ordered_and_paginated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_default_page_size_is_25",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_filters_are_applied_with_the_catalog_normalization",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_has_analysis_is_honoured_and_never_silently_ignored",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params0-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params1-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params2-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params3-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params4-query.q]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params5-query.status]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params6-query.category]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_detail_returns_original_data_history_resolutions_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_an_unknown_ticket_is_404_with_an_explicit_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_a_non_numeric_ticket_id_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_unknown_routes_and_disallowed_methods_use_the_single_error_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_openapi_document_matches_the_routes_of_the_increment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_query_logs_have_route_templates_but_no_free_text_or_ai_provider_events",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-007": [
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_list_is_ordered_by_opening_date_nulls_last_then_id_descending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_page_exposes_the_fields_of_the_contract",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_pagination_splits_the_result_and_reports_the_total",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[0-25-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-0-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-101-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-25-q3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_text_search_matches_external_id_or_title_ignoring_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[%]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[_]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[\\\\]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_every_filter_applies_and_filters_combine_with_and",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_catalog_filters_use_the_same_btrim_normalization_without_merging_variants",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_has_analysis_true_matches_nothing_and_false_matches_the_rest",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_listing_and_detail_never_query_tables_of_later_increments",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_detail_returns_original_data_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_history_keeps_the_50_most_recent_entries_newest_first",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_a_history_of_exactly_the_limit_is_not_truncated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_resolutions_come_from_the_resolution_service_with_provenance_and_author",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_queries_do_not_modify_any_ticket_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/catalog]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets/1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_health_does_not_require_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_catalog_lists_trimmed_values_with_counts_and_a_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_list_returns_the_contract_shape_ordered_and_paginated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_default_page_size_is_25",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_filters_are_applied_with_the_catalog_normalization",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_has_analysis_is_honoured_and_never_silently_ignored",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params0-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params1-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params2-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params3-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params4-query.q]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params5-query.status]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params6-query.category]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_detail_returns_original_data_history_resolutions_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_an_unknown_ticket_is_404_with_an_explicit_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_a_non_numeric_ticket_id_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_unknown_routes_and_disallowed_methods_use_the_single_error_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_openapi_document_matches_the_routes_of_the_increment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_query_logs_have_route_templates_but_no_free_text_or_ai_provider_events",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-018": [
+      {
+        "test": "tests/integration/test_catalog_service.py::test_values_are_trimmed_counted_and_variants_are_not_merged",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_empty_blank_and_null_values_are_excluded",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_each_dimension_is_derived_from_its_own_column_over_every_status",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_an_empty_store_gives_an_empty_catalog_with_a_stable_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_the_fingerprint_depends_on_the_set_of_values_and_not_on_their_counts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_the_fingerprint_is_a_sha256_of_the_canonical_values",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_a_later_import_is_reflected_without_manual_steps",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/catalog]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets/1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_health_does_not_require_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_catalog_lists_trimmed_values_with_counts_and_a_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_list_returns_the_contract_shape_ordered_and_paginated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_default_page_size_is_25",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_filters_are_applied_with_the_catalog_normalization",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_has_analysis_is_honoured_and_never_silently_ignored",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params0-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params1-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params2-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params3-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params4-query.q]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params5-query.status]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params6-query.category]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_detail_returns_original_data_history_resolutions_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_an_unknown_ticket_is_404_with_an_explicit_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_a_non_numeric_ticket_id_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_unknown_routes_and_disallowed_methods_use_the_single_error_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_openapi_document_matches_the_routes_of_the_increment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_query_logs_have_route_templates_but_no_free_text_or_ai_provider_events",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-041": [
+      {
+        "test": "tests/integration/test_scope_guards.py::test_the_api_exposes_exactly_the_whitelisted_method_and_route_pairs",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_the_openapi_document_describes_exactly_the_whitelisted_pairs",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_no_route_offers_search_chat_import_or_free_text_queries",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_business_routes_live_under_the_versioned_prefix_except_health",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_login_returns_an_opaque_bearer_token_expiry_and_the_visible_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_wrong_password_and_unknown_user_return_the_same_generic_401",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_a_deactivated_user_cannot_log_in_and_gets_the_same_generic_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body6]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_login_body_does_not_accept_authorship_or_extra_fields",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_me_returns_the_authenticated_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_revokes_the_current_session_only",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_every_rejection_cause_gets_the_same_single_not_authenticated_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_without_a_valid_session_is_not_authenticated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_http_log_records_the_authenticated_user_but_no_secret",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_no_llm_or_embedding_provider_events_happen_during_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_openapi_document_describes_the_authentication_routes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_an_unavailable_database_is_503_without_driver_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/catalog]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets/1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_health_does_not_require_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_catalog_lists_trimmed_values_with_counts_and_a_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_list_returns_the_contract_shape_ordered_and_paginated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_default_page_size_is_25",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_filters_are_applied_with_the_catalog_normalization",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_has_analysis_is_honoured_and_never_silently_ignored",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params0-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params1-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params2-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params3-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params4-query.q]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params5-query.status]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params6-query.category]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_detail_returns_original_data_history_resolutions_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_an_unknown_ticket_is_404_with_an_explicit_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_a_non_numeric_ticket_id_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_unknown_routes_and_disallowed_methods_use_the_single_error_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_openapi_document_matches_the_routes_of_the_increment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_query_logs_have_route_templates_but_no_free_text_or_ai_provider_events",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-048": [
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_create_reads_the_password_from_stdin_and_reports_the_new_id",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_create_asks_for_the_password_twice_without_echo",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_a_mismatched_confirmation_is_a_validation_error_and_changes_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_an_empty_stdin_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_set_password_deactivate_and_activate_report_their_effect",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_list_prints_a_table_without_secrets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_list_can_print_json",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--pass]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--contrasena]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_validation_errors_return_1_with_their_message_and_never_the_password",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_an_unavailable_database_returns_3_without_driver_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_create_stores_an_active_user_with_the_configured_scrypt_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_a_duplicate_or_invalid_user_is_a_validation_error_that_stores_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_set_password_replaces_the_hash_and_revokes_every_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivate_revokes_sessions_and_blocks_login_until_activated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivating_twice_keeps_the_original_deactivation_instant",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[set-password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[deactivate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[activate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_list_shows_every_user_and_never_the_hash",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_logs_never_contain_passwords_or_hashes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_an_unavailable_database_returns_exit_code_3",
+        "outcome": "passed"
+      }
+    ],
+    "FR-038": [
+      {
+        "test": "tests/unit/test_api_surface.py::test_api_only_exposes_the_whitelisted_routes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/test_api_surface.py::test_dependencies_register_separate_retrieval_and_resolution_services",
+        "outcome": "passed"
+      }
+    ],
+    "FV-01": [
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_list_is_ordered_by_opening_date_nulls_last_then_id_descending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_page_exposes_the_fields_of_the_contract",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_pagination_splits_the_result_and_reports_the_total",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[0-25-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-0-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-101-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-25-q3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_text_search_matches_external_id_or_title_ignoring_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[%]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[_]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[\\\\]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_every_filter_applies_and_filters_combine_with_and",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_catalog_filters_use_the_same_btrim_normalization_without_merging_variants",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_has_analysis_true_matches_nothing_and_false_matches_the_rest",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_listing_and_detail_never_query_tables_of_later_increments",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_detail_returns_original_data_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_history_keeps_the_50_most_recent_entries_newest_first",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_a_history_of_exactly_the_limit_is_not_truncated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_resolutions_come_from_the_resolution_service_with_provenance_and_author",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_queries_do_not_modify_any_ticket_data",
+        "outcome": "passed"
+      }
+    ],
+    "FV-03": [
+      {
+        "test": "tests/integration/test_catalog_service.py::test_values_are_trimmed_counted_and_variants_are_not_merged",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_empty_blank_and_null_values_are_excluded",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_each_dimension_is_derived_from_its_own_column_over_every_status",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_an_empty_store_gives_an_empty_catalog_with_a_stable_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_the_fingerprint_depends_on_the_set_of_values_and_not_on_their_counts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_the_fingerprint_is_a_sha256_of_the_canonical_values",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_catalog_service.py::test_a_later_import_is_reflected_without_manual_steps",
+        "outcome": "passed"
+      }
+    ],
+    "MVP-09": [
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_list_is_ordered_by_opening_date_nulls_last_then_id_descending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_page_exposes_the_fields_of_the_contract",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_pagination_splits_the_result_and_reports_the_total",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[0-25-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-0-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-101-None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_out_of_range_parameters_are_rejected[1-25-q3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_text_search_matches_external_id_or_title_ignoring_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[%]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[_]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_wildcards_in_the_text_are_matched_literally[\\\\]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_every_filter_applies_and_filters_combine_with_and",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_catalog_filters_use_the_same_btrim_normalization_without_merging_variants",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_has_analysis_true_matches_nothing_and_false_matches_the_rest",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_listing_and_detail_never_query_tables_of_later_increments",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_detail_returns_original_data_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_the_history_keeps_the_50_most_recent_entries_newest_first",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_a_history_of_exactly_the_limit_is_not_truncated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_resolutions_come_from_the_resolution_service_with_provenance_and_author",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_an_unknown_ticket_is_reported_explicitly",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_ticket_query_service.py::test_queries_do_not_modify_any_ticket_data",
+        "outcome": "passed"
+      }
+    ],
+    "MVP-15": [
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_hash_is_self_describing_with_a_16_byte_salt_and_a_32_byte_key",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_each_hash_uses_a_new_random_salt",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_right_password_verifies_and_a_wrong_one_does_not",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_non_ascii_passwords_are_supported",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_verification_uses_the_parameters_of_the_hash_itself",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_approved_parameters_work_with_the_computed_maxmem",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[empty]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[plain_text]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[other_scheme]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[salt_not_base64]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[missing_key]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[n_not_numeric]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[n_not_power_of_two]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[n_too_small]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[n_too_large]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[r_zero]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[p_too_large]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[empty_salt]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_malformed_or_unsafe_stored_hashes_never_verify_and_never_raise[empty_key]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_hashes_are_never_created_with_parameters_that_could_not_be_verified",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_comparison_is_done_in_constant_time",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_hashing.py::test_the_dummy_hash_has_the_requested_cost_and_never_verifies",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[ana.tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[abc]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[a-b_c.9]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_valid_usernames_are_accepted[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ab]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[Ana.Tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ana tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[ana@dominio]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_invalid_usernames_are_rejected_without_echoing_them[a\\xf1.tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_passwords_need_at_least_12_characters_and_at_most_256",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/auth/test_policy.py::test_the_display_name_cannot_be_blank_or_longer_than_128_characters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_create_reads_the_password_from_stdin_and_reports_the_new_id",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_create_asks_for_the_password_twice_without_echo",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_a_mismatched_confirmation_is_a_validation_error_and_changes_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_an_empty_stdin_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_set_password_deactivate_and_activate_report_their_effect",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_list_prints_a_table_without_secrets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_list_can_print_json",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--pass]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--contrasena]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_validation_errors_return_1_with_their_message_and_never_the_password",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_an_unavailable_database_returns_3_without_driver_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_valid_login_returns_an_opaque_token_the_identity_and_a_fixed_expiry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_only_the_sha256_of_the_token_and_the_hash_of_the_password_are_persisted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_each_login_creates_an_independent_session_with_a_different_token",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_wrong_password_and_unknown_user_fail_with_the_same_generic_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_an_unknown_user_still_pays_the_cost_of_a_dummy_hash_verification",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_deactivated_user_cannot_log_in",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_failed_logins_create_no_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[token-inexistente]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_unknown_tokens_are_not_authenticated[token2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_an_expired_session_is_rejected_from_the_exact_expiry_instant",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_logout_revokes_only_the_current_session_and_is_idempotent",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_a_user_deactivated_with_an_open_session_is_rejected_on_the_next_operation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_revoking_all_sessions_only_affects_that_user_and_counts_new_revocations",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_logs_never_contain_credentials_tokens_or_hashes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_auth_service.py::test_session_tables_are_consistent_with_the_data_model",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_create_stores_an_active_user_with_the_configured_scrypt_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_a_duplicate_or_invalid_user_is_a_validation_error_that_stores_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_set_password_replaces_the_hash_and_revokes_every_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivate_revokes_sessions_and_blocks_login_until_activated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivating_twice_keeps_the_original_deactivation_instant",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[set-password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[deactivate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[activate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_list_shows_every_user_and_never_the_hash",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_logs_never_contain_passwords_or_hashes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_an_unavailable_database_returns_exit_code_3",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_login_returns_an_opaque_bearer_token_expiry_and_the_visible_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_wrong_password_and_unknown_user_return_the_same_generic_401",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_a_deactivated_user_cannot_log_in_and_gets_the_same_generic_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body6]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_login_body_does_not_accept_authorship_or_extra_fields",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_me_returns_the_authenticated_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_revokes_the_current_session_only",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_every_rejection_cause_gets_the_same_single_not_authenticated_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_without_a_valid_session_is_not_authenticated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_http_log_records_the_authenticated_user_but_no_secret",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_no_llm_or_embedding_provider_events_happen_during_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_openapi_document_describes_the_authentication_routes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_an_unavailable_database_is_503_without_driver_details",
+        "outcome": "passed"
+      }
+    ],
+    "R-21": [
+      {
+        "test": "tests/integration/test_scope_guards.py::test_the_api_exposes_exactly_the_whitelisted_method_and_route_pairs",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_the_openapi_document_describes_exactly_the_whitelisted_pairs",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_no_route_offers_search_chat_import_or_free_text_queries",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_business_routes_live_under_the_versioned_prefix_except_health",
+        "outcome": "passed"
+      }
+    ],
+    "RA-01": [
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_create_reads_the_password_from_stdin_and_reports_the_new_id",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_create_asks_for_the_password_twice_without_echo",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_a_mismatched_confirmation_is_a_validation_error_and_changes_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_an_empty_stdin_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_set_password_deactivate_and_activate_report_their_effect",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_list_prints_a_table_without_secrets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_list_can_print_json",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_incorrect_usage_returns_2_without_touching_the_service[argv5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--pass]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_the_password_is_never_accepted_as_an_argument_nor_echoed[--contrasena]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_validation_errors_return_1_with_their_message_and_never_the_password",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/cli/test_manage_users_args.py::test_an_unavailable_database_returns_3_without_driver_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_create_stores_an_active_user_with_the_configured_scrypt_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_a_duplicate_or_invalid_user_is_a_validation_error_that_stores_nothing",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_set_password_replaces_the_hash_and_revokes_every_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivate_revokes_sessions_and_blocks_login_until_activated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_deactivating_twice_keeps_the_original_deactivation_instant",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[set-password]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[deactivate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_operating_on_an_unknown_user_is_a_validation_error[activate]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_list_shows_every_user_and_never_the_hash",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_logs_never_contain_passwords_or_hashes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_manage_users.py::test_an_unavailable_database_returns_exit_code_3",
+        "outcome": "passed"
+      }
+    ],
+    "RA-02": [
+      {
+        "test": "tests/integration/test_scope_guards.py::test_the_api_exposes_exactly_the_whitelisted_method_and_route_pairs",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_the_openapi_document_describes_exactly_the_whitelisted_pairs",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_no_route_offers_search_chat_import_or_free_text_queries",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/test_scope_guards.py::test_business_routes_live_under_the_versioned_prefix_except_health",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_login_returns_an_opaque_bearer_token_expiry_and_the_visible_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_wrong_password_and_unknown_user_return_the_same_generic_401",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_a_deactivated_user_cannot_log_in_and_gets_the_same_generic_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_invalid_login_bodies_are_422_without_echoing_received_values[body6]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_login_body_does_not_accept_authorship_or_extra_fields",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_me_returns_the_authenticated_identity",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_revokes_the_current_session_only",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_every_rejection_cause_gets_the_same_single_not_authenticated_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_logout_without_a_valid_session_is_not_authenticated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_http_log_records_the_authenticated_user_but_no_secret",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_no_llm_or_embedding_provider_events_happen_during_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_the_openapi_document_describes_the_authentication_routes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_auth_api.py::test_an_unavailable_database_is_503_without_driver_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/catalog]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_business_routes_require_a_valid_session[/tickets/1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_health_does_not_require_authentication",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_catalog_lists_trimmed_values_with_counts_and_a_fingerprint",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_list_returns_the_contract_shape_ordered_and_paginated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_default_page_size_is_25",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_filters_are_applied_with_the_catalog_normalization",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_has_analysis_is_honoured_and_never_silently_ignored",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params0-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params1-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params2-query.page_size]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params3-query.page]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params4-query.q]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params5-query.status]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_invalid_query_parameters_are_422_without_echoing_values[params6-query.category]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_detail_returns_original_data_history_resolutions_and_null_derived_sections",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_an_unknown_ticket_is_404_with_an_explicit_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_a_non_numeric_ticket_id_is_a_validation_error",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_unknown_routes_and_disallowed_methods_use_the_single_error_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_the_openapi_document_matches_the_routes_of_the_increment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/api/test_tickets_api.py::test_query_logs_have_route_templates_but_no_free_text_or_ai_provider_events",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

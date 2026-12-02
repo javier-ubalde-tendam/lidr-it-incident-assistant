@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="11" failures="0" skipped="0" tests="11" time="1.404" timestamp="2026-12-02T15:46:31.284960+00:00" hostname="3862b6f38b48"><testcase classname="" name="tests.unit.auth.test_hashing" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/auth/test_hashing.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/auth/test_hashing.py:8: in &lt;module&gt;
+    from incident_assistant.auth import hashing
+E   ImportError: cannot import name 'hashing' from 'incident_assistant.auth' (unknown location)</error></testcase><testcase classname="" name="tests.unit.auth.test_policy" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/auth/test_policy.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/auth/test_policy.py:5: in &lt;module&gt;
+    from incident_assistant.auth.policy import (
+E   ModuleNotFoundError: No module named 'incident_assistant.auth.policy'</error></testcase><testcase classname="" name="tests.unit.cli.test_manage_users_args" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/cli/test_manage_users_args.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/cli/test_manage_users_args.py:16: in &lt;module&gt;
+    from incident_assistant.auth.admin import UserSummary
+E   ModuleNotFoundError: No module named 'incident_assistant.auth.admin'</error></testcase><testcase classname="" name="tests.integration.test_auth_service" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/test_auth_service.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_auth_service.py:11: in &lt;module&gt;
+    from incident_assistant.auth import service as auth_module
+E   ImportError: cannot import name 'service' from 'incident_assistant.auth' (unknown location)</error></testcase><testcase classname="" name="tests.integration.test_manage_users" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/test_manage_users.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_manage_users.py:14: in &lt;module&gt;
+    from incident_assistant.auth.service import InvalidCredentials, NotAuthenticated
+E   ModuleNotFoundError: No module named 'incident_assistant.auth.service'</error></testcase><testcase classname="" name="tests.integration.test_catalog_service" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/test_catalog_service.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_catalog_service.py:10: in &lt;module&gt;
+    from incident_assistant.tickets.catalog import Catalog, CatalogEntry, CatalogService
+E   ModuleNotFoundError: No module named 'incident_assistant.tickets.catalog'</error></testcase><testcase classname="" name="tests.integration.test_ticket_query_service" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/test_ticket_query_service.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_ticket_query_service.py:16: in &lt;module&gt;
+    from incident_assistant.tickets.query_service import (
+E   ModuleNotFoundError: No module named 'incident_assistant.tickets.query_service'</error></testcase><testcase classname="" name="tests.integration.test_scope_guards" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/test_scope_guards.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_scope_guards.py:12: in &lt;module&gt;
+    from incident_assistant.api.app import create_app
+E   ImportError: cannot import name 'create_app' from 'incident_assistant.api.app' (/app/src/incident_assistant/api/app.py)</error></testcase><testcase classname="" name="tests.integration.api.test_auth_api" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/api/test_auth_api.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/api/test_auth_api.py:16: in &lt;module&gt;
+    from tests.support.auth import (
+tests/support/auth.py:16: in &lt;module&gt;
+    from incident_assistant.api.app import create_app
+E   ImportError: cannot import name 'create_app' from 'incident_assistant.api.app' (/app/src/incident_assistant/api/app.py)</error></testcase><testcase classname="" name="tests.integration.api.test_tickets_api" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/api/test_tickets_api.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/api/test_tickets_api.py:17: in &lt;module&gt;
+    from tests.support.auth import (
+tests/support/auth.py:16: in &lt;module&gt;
+    from incident_assistant.api.app import create_app
+E   ImportError: cannot import name 'create_app' from 'incident_assistant.api.app' (/app/src/incident_assistant/api/app.py)</error></testcase><testcase classname="" name="tests.acceptance.test_us1_auth_query" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/acceptance/test_us1_auth_query.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/acceptance/test_us1_auth_query.py:21: in &lt;module&gt;
+    from tests.support.auth import (
+tests/support/auth.py:16: in &lt;module&gt;
+    from incident_assistant.api.app import create_app
+E   ImportError: cannot import name 'create_app' from 'incident_assistant.api.app' (/app/src/incident_assistant/api/app.py)</error></testcase></testsuite></testsuites>

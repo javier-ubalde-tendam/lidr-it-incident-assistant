@@ -1,3 +1,5 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from typing import Literal
 
@@ -7,11 +9,16 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
+from incident_assistant.api.deps import DependencyProvider
+from incident_assistant.api.errors import register_error_handlers
+from incident_assistant.api.middleware import RequestLoggingMiddleware
+from incident_assistant.api.routers import auth, catalog, tickets
+from incident_assistant.bootstrap import AppDependencies
 from incident_assistant.config import Settings
 from incident_assistant.db.migrations import head_revision
 from incident_assistant.db.session import create_db_engine
 
-app = FastAPI(title="Incident Assistant")
+APP_TITLE = "Incident Assistant"
 
 
 class HealthStatus(BaseModel):
@@ -55,7 +62,6 @@ def get_engine() -> Engine:
     return create_db_engine(Settings().database_url.get_secret_value())  # type: ignore[call-arg]
 
 
-@app.get("/health")
 def health(response: Response) -> HealthStatus:
     try:
         report = health_status(get_engine())
@@ -70,3 +76,26 @@ def health(response: Response) -> HealthStatus:
     if report.status != "ok":
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return report
+
+
+def create_app(dependencies: AppDependencies | None = None) -> FastAPI:
+    """Aplicación FastAPI; los tests inyectan `dependencies`, la ejecución normal las compone
+    al primer uso a partir de las variables de entorno."""
+    provider = DependencyProvider(dependencies)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        yield
+        provider.close()
+
+    application = FastAPI(title=APP_TITLE, lifespan=lifespan)
+    application.state.dependency_provider = provider
+    register_error_handlers(application)
+    application.add_middleware(RequestLoggingMiddleware)
+    application.add_api_route("/health", health, methods=["GET"])
+    for router in (auth.router, catalog.router, tickets.router):
+        application.include_router(router)
+    return application
+
+
+app = create_app()

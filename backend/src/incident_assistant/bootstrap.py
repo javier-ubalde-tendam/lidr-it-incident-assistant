@@ -1,18 +1,22 @@
-"""Composición de dependencias para las CLIs y los tests (contracts/service-interfaces.md §8).
+"""Composición de dependencias para las CLIs, la API y los tests (service-interfaces.md §8).
 
 Las CLIs aceptan `main(argv, deps: AppDependencies | None = None)` para que los tests inyecten la
-base de datos de prueba y el proveedor determinista sin *monkeypatching*. El proveedor de
-embeddings se construye de forma perezosa: nunca en dry-run, con `--no-index` ni en importaciones
-sin nada que indexar.
+base de datos de prueba y el proveedor determinista sin *monkeypatching*; la API recibe las mismas
+dependencias en `create_app(deps)`. El proveedor de embeddings se construye de forma perezosa:
+nunca en dry-run, con `--no-index` ni en importaciones sin nada que indexar.
 """
 
 from dataclasses import dataclass
+from datetime import timedelta
 from importlib import metadata
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from incident_assistant.auth.admin import UserAdminService
+from incident_assistant.auth.hashing import ScryptParams
+from incident_assistant.auth.service import AuthService
 from incident_assistant.config import Settings
 from incident_assistant.db.session import create_db_engine, create_session_factory
 from incident_assistant.domain.eligibility import EligibilityPolicy
@@ -36,6 +40,8 @@ from incident_assistant.protection.protector import DataProtector
 from incident_assistant.resolutions.service import ResolutionService
 from incident_assistant.retrieval.service import RetrievalService
 from incident_assistant.ticket_lookup import TicketLookup
+from incident_assistant.tickets.catalog import CatalogService
+from incident_assistant.tickets.query_service import TicketQueryService
 
 FALLBACK_APP_VERSION = "0.0.0"
 
@@ -51,6 +57,10 @@ class AppDependencies:
     ticket_lookup: TicketLookup
     retrieval_service: RetrievalService
     resolution_service: ResolutionService
+    auth_service: AuthService
+    user_admin: UserAdminService
+    catalog_service: CatalogService
+    ticket_query_service: TicketQueryService
 
     def close(self) -> None:
         self.engine.dispose()
@@ -155,6 +165,18 @@ def build_retrieval_service(
     )
 
 
+def scrypt_params(settings: Settings) -> ScryptParams:
+    return ScryptParams(settings.auth_scrypt_n, settings.auth_scrypt_r, settings.auth_scrypt_p)
+
+
+def build_auth_service(settings: Settings, session_factory: sessionmaker[Session]) -> AuthService:
+    return AuthService(
+        session_factory,
+        session_ttl=timedelta(minutes=settings.auth_session_ttl_minutes),
+        scrypt_params=scrypt_params(settings),
+    )
+
+
 def build_dependencies(
     settings: Settings, *, embedding_provider: EmbeddingProvider | None = None
 ) -> AppDependencies:
@@ -175,6 +197,7 @@ def build_dependencies(
         repository=index_repository,
     )
     ticket_lookup = TicketLookup(session_factory)
+    resolution_service = ResolutionService(session_factory, ticket_lookup)
     return AppDependencies(
         settings=settings,
         engine=engine,
@@ -188,5 +211,9 @@ def build_dependencies(
         retrieval_service=build_retrieval_service(
             settings, session_factory, protector=protector, provider=provider
         ),
-        resolution_service=ResolutionService(session_factory, ticket_lookup),
+        resolution_service=resolution_service,
+        auth_service=build_auth_service(settings, session_factory),
+        user_admin=UserAdminService(session_factory, scrypt_params=scrypt_params(settings)),
+        catalog_service=CatalogService(session_factory),
+        ticket_query_service=TicketQueryService(session_factory, resolution_service),
     )
