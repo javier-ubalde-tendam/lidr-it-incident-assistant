@@ -1,0 +1,215 @@
+/speckit-tasks
+
+# Feature 002 — Generación de tareas de implementación
+
+## 1. Contexto
+
+La especificación funcional y el plan técnico de la feature `002-incident-assistant-mvp` han sido revisados externamente y aprobados.
+
+Las 15 decisiones técnicas D-01 a D-15 están aprobadas, incluidos los ajustes de la última revisión de Plan.
+
+Generar las tareas de implementación utilizando los artefactos existentes como fuentes de verdad.
+
+No reabrir decisiones aprobadas ni rediseñar la solución.
+
+## 2. Documentos de referencia
+
+Consultar:
+
+- `.specify/memory/constitution.md`
+- `specs/002-incident-assistant-mvp/spec.md`
+- `specs/002-incident-assistant-mvp/plan.md`
+- `specs/002-incident-assistant-mvp/research.md`
+- `specs/002-incident-assistant-mvp/data-model.md`
+- `specs/002-incident-assistant-mvp/contracts/`
+- `specs/002-incident-assistant-mvp/quickstart.md`
+- `specs/001-ticket-import-indexing/tasks.md`
+- `docs/academic-requirements.md`
+
+Inspeccionar el código existente únicamente cuando sea necesario para identificar los ficheros o servicios que deben reutilizarse o ampliarse.
+
+## 3. Granularidad de las tareas
+
+La feature 001 generó 143 tareas. Para esta feature queremos reducir significativamente la granularidad y el coste de gestión e implementación mediante asistentes de IA.
+
+Objetivo orientativo: entre 40 y 60 tareas en total, sin convertirlo en un límite obligatorio.
+
+Agrupar trabajos estrechamente relacionados en tareas coherentes, incluyendo su implementación y pruebas correspondientes cuando resulte adecuado.
+
+Evitar:
+
+- Una tarea independiente por cada fichero.
+- Una tarea independiente por cada test unitario.
+- Una tarea independiente por cada método o esquema Pydantic.
+- Tareas redundantes de documentación.
+- Refactorizaciones innecesarias de la feature 001.
+
+Cada tarea debe tener un alcance suficientemente concreto para que pueda implementarse, probarse y marcarse como completada de forma verificable.
+
+No reducir cobertura funcional, seguridad ni pruebas para cumplir el objetivo numérico.
+
+Mantener las convenciones obligatorias de Spec Kit.
+
+## 4. Organización por incrementos
+
+Organizar las tareas en los cuatro incrementos funcionales aprobados.
+
+### Incremento 1 — Consulta autenticada
+
+- Comprobación inicial de compatibilidad de Streamlit y dependencias con Python 3.14.
+- Migración correspondiente.
+- Autenticación local y gestión de sesiones.
+- Adaptación de los helpers afectados de 001.
+- Consulta de tickets y catálogo derivado.
+- Endpoints de autenticación y consulta.
+- Primera interfaz funcional Streamlit.
+- Docker Compose.
+- Guarda de rutas API correspondiente.
+- Pruebas y regresión de 001.
+
+Checkpoint: aplicación funcional que permite autenticarse, filtrar tickets y consultar su detalle sin utilizar proveedores de IA.
+
+### Incremento 2 — Análisis inteligente
+
+- Migración correspondiente.
+- LLMProvider y Responses API.
+- GPT-6 Luna con razonamiento low como configuración inicial de ambos agentes.
+- Modelo y razonamiento configurables independientemente por agente.
+- AgentRunner y ToolExecutor.
+- Herramientas autorizadas y EvidenceRegistry.
+- ContextService y CAG.
+- Agente Triage.
+- Agente Investigador y RAG.
+- Validación de citas, relevancia y suficiencia de evidencia.
+- Guardrails, privacidad y prevención de label leakage.
+- Orquestación, límites y recuperación de análisis interrumpidos.
+- Persistencia, trazas y observabilidad.
+- Endpoints y visualización de los análisis en Streamlit.
+- Pruebas unitarias, integración y pruebas con proveedores reales.
+
+Checkpoint: analizar una incidencia desde Streamlit y visualizar los resultados de ambos agentes, las recomendaciones y sus fuentes.
+
+Adelantar a este incremento las ampliaciones de lectura de ResolutionService, ResolutionView, ResolutionVersionView y consulta de versiones históricas que sean necesarias para mostrar y validar las fuentes citadas. El registro y corrección de resoluciones humanas permanece en el incremento 4.
+
+### Incremento 3 — Human-in-the-Loop
+
+- Migración correspondiente.
+- ApprovalService.
+- Persistencia e integridad de las decisiones.
+- Endpoints y formularios de aprobación, modificación y rechazo.
+- Validaciones, autoría y protección frente a duplicados.
+- Preservación de decisiones tras reimportaciones.
+- Pruebas correspondientes.
+
+Checkpoint: recorrido completo desde la selección de una incidencia hasta la decisión humana de asignación.
+
+### Incremento 4 — Retroalimentación, evaluaciones y cierre
+
+- Migración correspondiente.
+- Registro y corrección de resoluciones confirmadas.
+- Versionado y autoría.
+- Actualización de elegibilidad e indexación selectiva.
+- Recuperación de indexaciones pendientes.
+- Endpoints y formularios de resolución.
+- Validación del ciclo completo de retroalimentación.
+- Dataset sintético versionado y revisión humana.
+- Evaluaciones reproducibles con proveedores reales.
+- Línea base y regresión de calidad.
+- Comparativa GPT-6 Luna frente a GPT-6.1 Terra, manteniendo el mismo dataset y metodología.
+- Revisión humana del juez LLM.
+- Documentación, evidencias y recorrido de aceptación completo.
+
+Checkpoint: MVP funcional de extremo a extremo con evidencias técnicas y académicas correspondientes.
+
+## 5. Reutilización y pendientes de la feature 001
+
+La feature 001 tiene completadas las tareas T001–T123, bloques A–F. Los bloques G y H permanecen aplazados.
+
+No volver a generar tareas para capacidades ya implementadas.
+
+Reutilizar los servicios, repositorios, modelos, configuración, mecanismos de protección y abstracciones existentes según el plan aprobado.
+
+Coordinar especialmente:
+
+- T134: adaptación de las guardas de alcance de la API y proveedores.
+- T135: evaluación formal del retrieval, compartiendo el arnés de evaluación cuando corresponda.
+- T141: evidencias con proveedores reales.
+
+Mantener trazabilidad explícita con estas tareas, sin duplicar trabajo.
+
+No marcar tareas de 001 como completadas ni modificar su tasks.md durante esta fase.
+
+RA-08, datos reales autorizados, continúa pendiente. No considerarlo bloqueante para desarrollar el MVP con datos sintéticos, pero tampoco declarar su cumplimiento.
+
+## 6. Pruebas y evidencias
+
+Respetar las decisiones aprobadas y la constitución:
+
+- Mocks únicamente en nuevas pruebas unitarias.
+- Mantener la excepción histórica documentada de los tests existentes de 001.
+- Integración de componentes deterministas con PostgreSQL real.
+- Pruebas reales de agentes, function calling y RAG.
+- Separar las pruebas con consumo de API de las ejecuciones offline habituales.
+- Regresión funcional determinista.
+- Evaluaciones de calidad con proveedores reales.
+- Evidencias reproducibles en los checkpoints.
+
+Evitar ejecutar toda la evaluación académica después de cada cambio pequeño.
+
+Planificar pruebas focalizadas durante el desarrollo y regresiones completas en los checkpoints de cada incremento.
+
+Mantener la trazabilidad mediante los identificadores de requisitos existentes y el mecanismo de marcadores req.
+
+## 7. Dependencias y estrategia de ejecución
+
+Identificar las dependencias reales entre tareas e incrementos.
+
+Cada incremento debe finalizar en un estado ejecutable y verificable.
+
+Dentro de cada incremento, identificar grupos de tareas relacionadas que puedan implementarse en una misma ejecución posterior de Implement.
+
+Añadir checkpoints claros para comprobar:
+
+- Funcionalidades disponibles.
+- Pruebas que deben ejecutarse.
+- Evidencias que deben conservarse.
+- Criterios de aceptación.
+- Regresión de capacidades anteriores.
+
+Las tareas que requieran intervención humana deben quedar identificadas explícitamente.
+
+No marcar ninguna tarea nueva como completada durante su generación.
+
+## 8. Restricciones
+
+- No ejecutar Implement.
+- No ejecutar Analyze todavía.
+- No generar código de aplicación.
+- No instalar dependencias.
+- No modificar la constitución.
+- No modificar las especificaciones ni las tareas de 001.
+- No alterar mis cambios independientes en prompts/.
+- No modificar los artefactos aprobados de Specify o Plan.
+- No ampliar el alcance.
+- No hacer commit.
+
+Si se identifica alguna contradicción relevante, informarla sin resolverla mediante un cambio unilateral del diseño.
+
+## 9. Resultado esperado
+
+Generar `specs/002-incident-assistant-mvp/tasks.md` conforme a las plantillas y convenciones de Spec Kit.
+
+Al finalizar, informar de forma concisa:
+
+1. Número total de tareas.
+2. Distribución de tareas por incremento y fase.
+3. Grupos recomendados para futuras ejecuciones de Implement.
+4. Dependencias principales.
+5. Checkpoints y pruebas de aceptación.
+6. Cobertura de requisitos funcionales y académicos.
+7. Dependencias pendientes de la feature 001.
+8. Tareas que requieren intervención humana.
+9. Posibles contradicciones, riesgos o bloqueos.
+10. Confirmación de si estamos preparados para `/speckit-analyze`.
+
+Detenerse después de completar Tasks.
