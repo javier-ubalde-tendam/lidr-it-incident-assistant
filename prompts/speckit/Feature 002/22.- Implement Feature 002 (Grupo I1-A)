@@ -1,0 +1,65 @@
+/speckit-implement
+
+# Feature 002 — Grupo I1-A
+
+Implementar exclusivamente el grupo I1-A de la feature 002-incident-assistant-mvp, correspondiente a las tareas T001–T006.
+
+La especificación, el plan, las tareas y el resultado de Analyze han sido revisados y aprobados. Se han aplicado las correcciones documentales derivadas de Analyze.
+
+## Alcance
+
+- T001: compatibilidad de Streamlit con Python 3.14 y dependencias.
+- T002: esqueleto del frontend.
+- T003: Docker Compose y configuración inicial.
+- T004: migración 0002 y modelos de usuarios y sesiones.
+- T005: adaptación autorizada de los datos de preparación de tests de 001.
+- T006: infraestructura transversal de configuración, logging y errores.
+
+Consultar los artefactos aprobados necesarios para estas tareas y reutilizar el código existente de la feature 001.
+
+## Estrategia
+
+Implementar las seis tareas en una única ejecución, respetando sus dependencias y aplicando TDD conforme a la constitución.
+
+T001 es una compuerta obligatoria: si falla la compatibilidad con Python 3.14, detenerse e informar del problema. No cambiar unilateralmente la versión de Python.
+
+Ejecutar pruebas focalizadas durante el desarrollo y la regresión offline de 001 exigida por el grupo.
+
+Ejecutar las pruebas, Ruff y mypy dentro de Docker Compose, utilizando los servicios correspondientes.
+
+No realizar ejecuciones completas redundantes.
+
+Mantener separados los informes de pruebas para evitar sobrescribir evidencias.
+
+## Restricciones
+
+- No implementar T007 ni tareas posteriores.
+- No implementar todavía autenticación funcional, agentes, LLMProvider ni RAG adicional.
+- No realizar llamadas a proveedores externos de IA.
+- No consumir API de OpenAI.
+- No modificar la constitución ni el diseño aprobado.
+- No modificar pruebas existentes salvo las adaptaciones expresamente autorizadas.
+- No modificar specs/001-ticket-import-indexing/ ni marcar tareas de 001 como completadas.
+- No alterar mis cambios en prompts/.
+- No introducir infraestructura adicional.
+- No exponer secretos en logs o salidas.
+- No hacer commit.
+
+Marcar en tasks.md exclusivamente las tareas realmente implementadas, verificadas y completadas.
+
+## Resultado esperado
+
+Al finalizar, informar de:
+
+1. Estado de T001–T006.
+2. Ficheros creados y modificados.
+3. Resultado de compatibilidad de Streamlit y Python 3.14.
+4. Versiones de dependencias resueltas.
+5. Resultado de la migración 0002 y sus pruebas.
+6. Cambios realizados en las pruebas existentes de 001 y justificación.
+7. Pruebas ejecutadas, comandos y resultados reales.
+8. Resultado de Ruff y mypy.
+9. Evidencias conservadas.
+10. Riesgos, bloqueos y confirmación de si podemos iniciar I1-B.
+
+Detenerse al completar I1-A, sin continuar automáticamente con el siguiente grupo.

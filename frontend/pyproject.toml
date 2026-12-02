@@ -1,0 +1,42 @@
+[project]
+name = "incident-ui"
+version = "0.2.0"
+description = "Interfaz Streamlit del asistente de incidencias IT (feature 002)"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "streamlit",
+    "httpx",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9,<10",
+    "ruff",
+    "mypy",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+mypy_path = "src"
+packages = ["incident_ui"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "unit: lógica pura, sin red ni base de datos",
+    "req(*ids): requisitos de la spec cubiertos por el test (trazabilidad; IDs con prefijo 002:)",
+]

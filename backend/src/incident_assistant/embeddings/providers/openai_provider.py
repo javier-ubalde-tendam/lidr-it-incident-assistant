@@ -5,6 +5,8 @@ errores del SDK (cuyo mensaje puede incluir fragmentos de la petición) se tradu
 contrato con un mensaje fijo y sin encadenar la causa.
 """
 
+import logging
+import time
 from collections.abc import Sequence
 from typing import Any
 
@@ -13,9 +15,13 @@ from openai import OpenAI
 
 from incident_assistant.embeddings.providers.base import (
     EmbeddingBatch,
+    EmbeddingProviderError,
     EmbeddingProviderRejected,
     EmbeddingProviderUnavailable,
 )
+from incident_assistant.logging_setup import EMBEDDING_CALL_EVENT
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "text-embedding-3-small"
 DEFAULT_DIMENSIONS = 1536
@@ -70,6 +76,39 @@ class OpenAIEmbeddingProvider:
         return self._request([text])[0][0]
 
     def _request(self, texts: Sequence[str]) -> tuple[list[list[float]], int]:
+        started = time.monotonic()
+        try:
+            vectors, tokens = self._call(texts)
+        except EmbeddingProviderError as error:
+            self._log_call(len(texts), started, outcome="error", error_code=error.code)
+            raise
+        self._log_call(len(texts), started, outcome="ok", input_tokens=tokens)
+        return vectors, tokens
+
+    def _log_call(
+        self,
+        count: int,
+        started: float,
+        *,
+        outcome: str,
+        input_tokens: int | None = None,
+        error_code: str | None = None,
+    ) -> None:
+        """Evento `embedding_call`: modelo, recuentos y resultado, nunca los textos."""
+        logger.info(
+            EMBEDDING_CALL_EVENT,
+            extra={
+                "model": self._model,
+                "requests": 1,
+                "count": count,
+                "input_tokens": input_tokens,
+                "duration_ms": round((time.monotonic() - started) * 1000),
+                "outcome": outcome,
+                "error_code": error_code,
+            },
+        )
+
+    def _call(self, texts: Sequence[str]) -> tuple[list[list[float]], int]:
         try:
             response = self.client.embeddings.create(
                 model=self._model,

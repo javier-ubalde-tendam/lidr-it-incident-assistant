@@ -10,7 +10,7 @@ from incident_assistant.text_safety import escape_control_characters
 REDACTED = "[REDACTED]"
 MAX_FIELD_LENGTH = 200
 
-# Solo identificadores, códigos y recuentos: ningún campo de texto libre (FR-020).
+# Solo identificadores, códigos y recuentos: ningún campo de texto libre (FR-020, FR-029).
 ALLOWED_FIELDS = frozenset(
     {
         "job_id",
@@ -30,8 +30,26 @@ ALLOWED_FIELDS = frozenset(
         "input_tokens",
         "embedding_model",
         "location",
+        "method",
+        "route",
+        "http_status",
+        "user_id",
+        "analysis_id",
+        "agent",
+        "stage",
+        "tool",
+        "model",
+        "outcome",
+        "error_code",
+        "output_tokens",
+        "reasoning_tokens",
+        "cached_input_tokens",
     }
 )
+
+# Eventos distintos para poder verificar por separado «sin LLM» y «sin proveedores de IA» (R-18).
+LLM_CALL_EVENT = "llm_call"
+EMBEDDING_CALL_EVENT = "embedding_call"
 
 
 class Sensitive:

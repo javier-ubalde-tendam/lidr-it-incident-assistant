@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-02T14:56:31+00:00",
+  "requirements": {
+    "002:FR-038": [
+      {
+        "test": "tests/test_skeleton.py::test_the_app_skeleton_renders_without_errors",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_skeleton.py::test_the_frontend_never_imports_the_backend",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

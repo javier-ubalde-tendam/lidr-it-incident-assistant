@@ -23,8 +23,10 @@ from incident_assistant.db.models.resolutions import (
     TicketResolutionVersion,
 )
 from incident_assistant.db.models.tickets import Ticket
+from incident_assistant.db.models.users import User
 
 DEFAULT_SOURCE_SYSTEM = "servicenow-demo"
+SEED_PASSWORD_HASH = "scrypt$131072$8$1$c2FsdC1wcnVlYmFz$aGFzaC1maWN0aWNpby1kZS1wcnVlYmFz"
 
 # Estado de origen → estado normalizado esperado (research R-08).
 SOURCE_STATUSES: dict[str, str] = {
@@ -290,6 +292,39 @@ def seed_ticket(
     return ticket
 
 
+def seed_user(
+    session: Session, username: str = "tecnico.demo", *, display_name: str = "Técnico de pruebas"
+) -> User:
+    """Usuario activo con un *hash* ficticio (la autenticación real llega en T007)."""
+    user = User(username=username, display_name=display_name, password_hash=SEED_PASSWORD_HASH)
+    session.add(user)
+    session.flush()
+    return user
+
+
+def ensure_user(session: Session, user_id: int) -> User:
+    """Crea o reutiliza el usuario con ese id, para fijar `confirmed_by_user_id` conocido."""
+    existing = session.get(User, user_id)
+    if existing is not None:
+        return existing
+    session.execute(
+        text(
+            "INSERT INTO users (id, username, display_name, password_hash) "
+            "OVERRIDING SYSTEM VALUE VALUES (:id, :username, :display_name, :password_hash)"
+        ),
+        {
+            "id": user_id,
+            "username": f"tecnico.{user_id}",
+            "display_name": f"Técnico {user_id}",
+            "password_hash": SEED_PASSWORD_HASH,
+        },
+    )
+    session.execute(
+        text("SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT max(id) FROM users))")
+    )
+    return session.get_one(User, user_id)
+
+
 def seed_imported_resolution(
     session: Session,
     ticket: Ticket,
@@ -320,6 +355,7 @@ def seed_confirmed_resolution(
     confirmed_by_user_id: int = 1,
 ) -> TicketResolution:
     """Resolución `technician_confirmed`: en esta feature solo existe como dato de prueba."""
+    ensure_user(session, confirmed_by_user_id)
     resolution = TicketResolution(
         ticket_id=ticket.id,
         provenance=PROVENANCE_TECHNICIAN_CONFIRMED,

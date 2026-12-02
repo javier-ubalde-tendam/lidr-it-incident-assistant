@@ -1,6 +1,6 @@
 [project]
 name = "incident-assistant"
-version = "0.1.0"
+version = "0.2.0"
 description = "Importación, almacenamiento e indexación de incidencias IT (feature 001)"
 requires-python = ">=3.14,<3.15"
 dependencies = [
@@ -19,6 +19,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=9,<10",
+    "httpx",
     "ruff",
     "mypy",
 ]

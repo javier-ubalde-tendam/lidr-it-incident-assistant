@@ -11,9 +11,10 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from incident_assistant.bootstrap import AppDependencies
-from tests.support.builders import build_resolution, build_ticket
+from tests.support.builders import build_resolution, build_ticket, ensure_user
 from tests.support.importing import import_csv, import_json, rows, scalar
 from tests.support.scenarios import AI_SUGGESTION, CLAIMS, tickets_with_claims
 
@@ -151,6 +152,9 @@ def test_the_database_rejects_an_imported_resolution_presented_as_validated(
 def test_only_a_confirmed_resolution_with_user_and_instant_is_accepted(
     deps: AppDependencies, stored_ticket_id: int
 ) -> None:
+    with Session(deps.engine) as session:
+        ensure_user(session, 7)
+        session.commit()
     _insert_resolution(
         deps.engine,
         stored_ticket_id,

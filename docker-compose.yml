@@ -36,12 +36,42 @@ services:
       DATABASE_URL: ${DATABASE_URL:?Define DATABASE_URL en .env}
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-openai}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AUTH_SESSION_TTL_MINUTES: ${AUTH_SESSION_TTL_MINUTES:-}
+      AUTH_SCRYPT_N: ${AUTH_SCRYPT_N:-}
+      AUTH_SCRYPT_R: ${AUTH_SCRYPT_R:-}
+      AUTH_SCRYPT_P: ${AUTH_SCRYPT_P:-}
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
     depends_on:
       migrate:
         condition: service_completed_successfully
     volumes:
       - ./data:/data:ro
       - ./reports:/reports
+
+  ui:
+    build:
+      context: ./frontend
+      target: runtime
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-}
+      UI_ANALYZE_TIMEOUT_SECONDS: ${UI_ANALYZE_TIMEOUT_SECONDS:-}
+      UI_REQUEST_TIMEOUT_SECONDS: ${UI_REQUEST_TIMEOUT_SECONDS:-}
+    ports:
+      - "127.0.0.1:${UI_HOST_PORT:-8501}:8501"
+    depends_on:
+      api:
+        condition: service_healthy
 
   test:
     profiles: ["test"]
@@ -50,6 +80,10 @@ services:
       target: test
     environment:
       DATABASE_URL: ${DATABASE_URL:?Define DATABASE_URL en .env}
+      AUTH_SESSION_TTL_MINUTES: ${AUTH_SESSION_TTL_MINUTES:-}
+      AUTH_SCRYPT_N: ${AUTH_SCRYPT_N:-}
+      AUTH_SCRYPT_R: ${AUTH_SCRYPT_R:-}
+      AUTH_SCRYPT_P: ${AUTH_SCRYPT_P:-}
       PYTEST_ADDOPTS: --junitxml=/reports/junit.xml
     depends_on:
       db:
@@ -57,6 +91,19 @@ services:
     volumes:
       - ./data:/data:ro
       - ./specs:/specs:ro
+      - ./reports:/reports
+
+  ui-test:
+    profiles: ["test"]
+    build:
+      context: ./frontend
+      target: test
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-}
+      UI_ANALYZE_TIMEOUT_SECONDS: ${UI_ANALYZE_TIMEOUT_SECONDS:-}
+      UI_REQUEST_TIMEOUT_SECONDS: ${UI_REQUEST_TIMEOUT_SECONDS:-}
+      PYTEST_ADDOPTS: --junitxml=/reports/junit-frontend.xml
+    volumes:
       - ./reports:/reports
 
 volumes:

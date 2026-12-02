@@ -79,8 +79,10 @@ class TicketResolution(Base):
     source_system: Mapped[str | None] = mapped_column(String(64))
     external_id: Mapped[str | None] = mapped_column(String(128))
     source_ordinal: Mapped[int | None] = mapped_column(Integer)
-    # La FK a `users` la añadirá la feature MVP-13.
-    confirmed_by_user_id: Mapped[int | None] = mapped_column(BigInteger)
+    # La FK a `users` la añade la migración 0002 (feature 002).
+    confirmed_by_user_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("users.id", ondelete="RESTRICT")
+    )
     confirmed_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     created_by_job_id: Mapped[uuid.UUID | None] = mapped_column(

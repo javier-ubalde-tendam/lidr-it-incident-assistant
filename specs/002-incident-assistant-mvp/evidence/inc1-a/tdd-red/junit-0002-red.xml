@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.159" timestamp="2026-12-02T14:58:30.681764+00:00" hostname="928e92798f95"><testcase classname="" name="tests.integration.test_migration_0002" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/test_migration_0002.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_migration_0002.py:19: in &lt;module&gt;
+    from incident_assistant.db.models import TicketResolution, User, UserSession
+E   ImportError: cannot import name 'User' from 'incident_assistant.db.models' (/app/src/incident_assistant/db/models/__init__.py)</error></testcase></testsuite></testsuites>

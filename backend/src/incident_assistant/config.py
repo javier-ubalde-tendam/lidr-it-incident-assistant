@@ -9,6 +9,7 @@ from sqlalchemy.exc import ArgumentError
 from incident_assistant.db.base import EMBEDDING_VECTOR_DIMENSIONS
 
 ADMIN_DATABASE_NAME = "postgres"
+AUTH_SCRYPT_MIN_N = 2**17
 
 
 class ConfigurationError(Exception):
@@ -58,6 +59,21 @@ class Settings(BaseSettings):
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     log_format: Literal["json", "text"] = "json"
+
+    auth_session_ttl_minutes: int = Field(default=480, gt=0)
+    auth_scrypt_n: int = AUTH_SCRYPT_MIN_N
+    auth_scrypt_r: int = Field(default=8, gt=0)
+    auth_scrypt_p: int = Field(default=1, gt=0)
+    api_host_port: int = Field(default=8000, gt=0, le=65535)
+
+    @field_validator("auth_scrypt_n")
+    @classmethod
+    def _valid_scrypt_cost(cls, value: int) -> int:
+        if value < AUTH_SCRYPT_MIN_N or value & (value - 1):
+            raise ValueError(
+                f"AUTH_SCRYPT_N debe ser una potencia de 2 igual o superior a {AUTH_SCRYPT_MIN_N}"
+            )
+        return value
 
     @field_validator("database_url", "test_database_admin_url_override")
     @classmethod

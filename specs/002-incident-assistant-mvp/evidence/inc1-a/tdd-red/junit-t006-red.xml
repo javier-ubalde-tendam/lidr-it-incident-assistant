@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="3" failures="0" skipped="0" tests="3" time="2.271" timestamp="2026-12-02T15:02:04.163836+00:00" hostname="94b5a5003445"><testcase classname="" name="tests.unit.test_logging_fields" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/test_logging_fields.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_logging_fields.py:14: in &lt;module&gt;
+    from incident_assistant.logging_setup import (
+E   ImportError: cannot import name 'EMBEDDING_CALL_EVENT' from 'incident_assistant.logging_setup' (/app/src/incident_assistant/logging_setup.py)</error></testcase><testcase classname="" name="tests.unit.api.test_errors" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/api/test_errors.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/api/test_errors.py:11: in &lt;module&gt;
+    from incident_assistant.api.errors import ApiError, register_error_handlers
+E   ModuleNotFoundError: No module named 'incident_assistant.api.errors'</error></testcase><testcase classname="" name="tests.unit.api.test_middleware" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/api/test_middleware.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/api/test_middleware.py:10: in &lt;module&gt;
+    from incident_assistant.api.errors import ApiError, register_error_handlers
+E   ModuleNotFoundError: No module named 'incident_assistant.api.errors'</error></testcase></testsuite></testsuites>
