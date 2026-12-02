@@ -1,0 +1,11 @@
+id,issue_num,issue_type,issue_priority,issue_created,issue_resolution_date,issue_resolution,issue_status
+100.0,1,Ticket,Medium,2022-01-05 08:06:25+00:00,2022-01-06 06:47:07+00:00,Done,closed
+101.0,2,Service,unknown,2022-02-01 10:00:00+00:00,,Won't Do,done
+102.0,3,Ticket,Low,2022-02-02 10:00:00+00:00,2022-02-03 10:00:00+00:00,Done,closed
+103.0,4,Ticket,High,2022-03-01 09:00:00+00:00,2022-03-02 09:00:00+00:00,Duplicate,closed
+104.0,5,Ticket,High,2022-03-05 09:00:00+00:00,2022-03-06 09:00:00+00:00,Done,closed
+105.0,6,Ticket,High,2022-03-07 09:00:00+00:00,2022-03-08 09:00:00+00:00,Done,closed
+106.0,7,Ticket,High,2022-04-01 10:00:00+00:00,2022-04-02 10:00:00+00:00,Done,closed
+107.0,8,Ticket,High,2022-04-03 10:00:00+00:00,2022-04-04 10:00:00+00:00,Done,mystery
+108.0,9,Bug,Highest,2022-05-01 08:00:00+00:00,2022-05-04 08:00:00+00:00,Cannot Reproduce,closed
+109.0,10,Ticket,Low,2022-05-10 08:00:00+00:00,2022-05-11 08:00:00+00:00,Done,closed

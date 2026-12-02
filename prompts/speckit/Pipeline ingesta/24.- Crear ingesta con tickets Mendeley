@@ -1,0 +1,268 @@
+# Pipeline reutilizable de preparación e ingesta de datasets
+
+## 1. Contexto y objetivo
+
+El proyecto tiene completados los bloques A–F de la feature 001 y los grupos I1-A e I1-B de la feature 002.
+
+Antes de implementar I1-C, queremos disponer de un sistema reutilizable de scripts que permita transformar diferentes datasets de tickets al modelo canónico existente de la feature 001.
+
+Implementar el primer adaptador para Mendeley Help Desk Tickets.
+
+En el futuro, incorporar nuevos orígenes debe requerir únicamente implementar su adaptador, reutilizando la preparación común y el pipeline de importación existente.
+
+Esta actividad es auxiliar y queda fuera de las tareas de Spec Kit.
+
+## 2. Fuentes de verdad
+
+Consultar:
+
+- `.specify/memory/constitution.md`
+- `specs/001-ticket-import-indexing/contracts/batch-file-format.md`
+- `specs/001-ticket-import-indexing/contracts/ticket-batch.schema.json`
+- `specs/001-ticket-import-indexing/contracts/cli-import-tickets.md`
+- `specs/001-ticket-import-indexing/data-model.md`
+- `backend/scripts/import_tickets.py`
+- El código de importación existente que sea necesario consultar.
+- `data/raw/mendeley/FEATURES.md`
+- `data/raw/mendeley/EXAMPLE.md`
+- Los CSV originales de Mendeley.
+
+No crear un nuevo modelo canónico ni duplicar los contratos, modelos de validación o lógica de persistencia existentes.
+
+## 3. Arquitectura
+
+Crear una herramienta independiente en `scripts/data_pipeline/`, fuera del código de negocio del backend.
+
+Utilizar Python 3.14 y preferentemente solo su biblioteca estándar.
+
+Estructura orientativa:
+
+- `prepare_dataset.py`: CLI común.
+- `adapters/base.py`: interfaz sencilla de adaptador.
+- `adapters/mendeley.py`: implementación del primer adaptador.
+- `common/batch_writer.py`: generación de lotes canónicos.
+- `common/report.py`: informes y manifiestos.
+- `import_batches.ps1`: wrapper común de la CLI existente.
+- `tests/`: pruebas unitarias con fixtures pequeños y sintéticos.
+- `README.md`: funcionamiento, procedencia de datos y guía para añadir nuevos adaptadores.
+
+Utilizar un registro sencillo de adaptadores. No implementar descubrimiento dinámico de plugins, frameworks ETL, servicios adicionales ni una arquitectura genérica innecesariamente compleja.
+
+Los adaptadores no accederán a la base de datos ni a proveedores de IA.
+
+## 4. CLI común
+
+Implementar una interfaz equivalente a:
+
+`python scripts/data_pipeline/prepare_dataset.py --adapter mendeley --input data/raw/mendeley --output data/canonical/mendeley/pilot-v1 --limit 30`
+
+Soportar:
+
+- Selección de adaptador.
+- Directorio de entrada.
+- Directorio de salida.
+- Límite opcional de tickets.
+- Tamaño de lote configurable, respetando los límites de 001.
+- Semilla o criterio determinista de selección cuando corresponda.
+- Modo de análisis del origen sin generar lotes.
+
+Los ficheros de entrada son de solo lectura.
+
+El mismo origen y configuración deben producir los mismos tickets, identificadores y contenido canónico.
+
+Generar UTF-8 y respetar `schema_version=1.0`.
+
+No sobrescribir silenciosamente resultados existentes.
+
+## 5. Adaptador Mendeley
+
+Utilizar inicialmente:
+
+- `issues.csv`
+- `sample_utterances.csv`
+- `issues_change_history.csv`
+
+El análisis externo de los ficheros originales obtuvo:
+
+- 66.691 tickets en issues.csv.
+- 257.508 cambios históricos.
+- 30.104 utterances correspondientes a 360 tickets.
+- 355 tickets cuyo comentario inicial público pertenece al reporter.
+- Los 360 tickets con conversaciones están cerrados.
+
+Verificar estos recuentos localmente.
+
+No importar los miles de tickets que carecen de descripción textual útil ni generar descripciones artificiales para ellos.
+
+### Reconstrucción de comentarios
+
+Agrupar utterances por ticket e identificador del comentario y reconstruirlas ordenando `comment_seq` y `utr_seq`.
+
+Validar consistencia de autor, fecha y privacidad dentro de cada comentario.
+
+Excluir fragmentos vacíos.
+
+Excluir inicialmente comentarios privados.
+
+### Mapeo canónico
+
+- source_system: `mendeley-helpdesk`, estable para todas las cargas.
+- external_id: `issues.id`, normalizando las representaciones numéricas terminadas en `.0` sin pérdida de precisión.
+- description: comentario inicial público del reporter, reconstruido.
+- short_description: extracto de hasta 160 caracteres de esa descripción.
+- summary: null. No generar resúmenes mediante IA.
+- category: issue_type, documentando que representa la naturaleza del ticket y no una categoría funcional equivalente a ServiceNow.
+- priority: issue_priority; unknown se convierte en null.
+- assignment_group: null. No utilizar issue_assignee ni issue_proj como equipo de asignación.
+- status: mapeo explícito al contrato existente.
+- opened_at: issue_created.
+- resolved_at: issue_resolution_date.
+- closed_at: cambio registrado a closed cuando pueda determinarse justificadamente. En caso contrario, null.
+- history: comentarios posteriores reconstruidos y cambios de estado/asignación identificados como eventos del sistema.
+- resolutions: inicialmente vacías.
+
+No construir la descripción concatenando toda la conversación.
+
+Conservar identificadores de origen estables en tickets y entradas de historial, con prefijos diferenciados para comentarios y cambios del sistema.
+
+No atribuir una autoría inexistente a los cambios del sistema.
+
+Documentar exclusiones y campos derivados.
+
+### Resoluciones
+
+issue_resolution contiene resultados como Done, Duplicate, Won't Do o Cannot Reproduce, no soluciones técnicas.
+
+No utilizar esos valores como solution.
+
+No considerar automáticamente el último comentario como resolución.
+
+Preparar un mecanismo opcional sencillo para incorporar posteriormente resoluciones revisadas manualmente, vinculadas al ticket y al comentario o comentarios originales mediante identificadores estables.
+
+No generar diagnósticos ni soluciones nuevas. No marcar resoluciones de origen como confirmadas por un técnico de nuestra aplicación.
+
+## 6. Preparación común e informes
+
+El componente común debe generar:
+
+- Lotes JSON compatibles con ticket-batch.schema.json.
+- Manifiesto de lotes.
+- Informe de transformación.
+
+Respetar los límites máximos de tickets y tamaño de fichero definidos en 001, así como las longitudes de sus campos.
+
+El informe debe indicar:
+
+- Dataset y versión declarada.
+- Adaptador y versión de transformación.
+- Identificación y SHA-256 de los ficheros de origen.
+- Tickets leídos, seleccionados, excluidos y transformados.
+- Motivos de exclusión.
+- Comentarios reconstruidos.
+- Comentarios privados excluidos.
+- Cambios históricos incorporados.
+- Tickets con resoluciones.
+- Campos ausentes o derivados.
+- Lotes generados, tamaños y SHA-256.
+
+No almacenar textos completos de incidencias ni secretos en los informes.
+
+No duplicar la validación de negocio de 001. La validación definitiva se realiza mediante import_tickets --dry-run.
+
+## 7. Importación común
+
+Implementar un script PowerShell sencillo `import_batches.ps1` que reciba el manifiesto generado y utilice exclusivamente la CLI existente `backend/scripts/import_tickets.py`, ejecutada mediante Docker Compose.
+
+Características:
+
+- Dry-run por defecto.
+- Aplicación real solo con una opción explícita.
+- Indexación desactivada durante esta actividad.
+- Proveedor de embeddings desactivado.
+- Informe independiente por lote.
+- Verificación de hashes de los lotes.
+- Control de códigos de salida.
+- Detención ante fallos o rechazos no autorizados.
+- Sin escrituras directas a PostgreSQL.
+- Sin eliminación de bases de datos ni volúmenes.
+
+Documentar que una importación parcial de varios lotes puede haber persistido los lotes anteriores y que la repetición es idempotente.
+
+## 8. Privacidad y procedencia
+
+Mendeley contiene información enmascarada y marcadores como ph_code, ph_sql, ph_technical y ph_name.
+
+Preservarlos sin intentar reconstruir los valores originales.
+
+Revisar el tratamiento de datos residuales y las condiciones de uso del dataset antes de utilizar proveedores externos.
+
+Mantener los mecanismos existentes de protección de 001 y documentar sus limitaciones.
+
+No afirmar que RA-08 está cumplido únicamente por haber descargado o importado el dataset.
+
+No incluir CSV originales, tickets transformados ni informes operativos con datos reales en Git.
+
+Verificar las reglas de gitignore.
+
+Versionar únicamente código, documentación y fixtures sintéticos adecuados.
+
+## 9. Pruebas
+
+Implementar pruebas unitarias focalizadas para:
+
+- Reconstrucción ordenada de utterances.
+- Exclusión de comentarios privados.
+- Selección de tickets con descripción válida.
+- Normalización de identificadores y fechas.
+- Campos ausentes.
+- Mapeo de estados.
+- Conservación de la procedencia.
+- Identificadores estables.
+- Exclusión de resoluciones ficticias.
+- Generación de lotes y respeto de límites.
+- Reproducibilidad de la transformación.
+- Manifiestos e informes sin texto sensible.
+
+No modificar los tests existentes de 001 ni de 002.
+
+## 10. Primera ejecución
+
+Una vez implementados los scripts:
+
+1. Ejecutar las pruebas unitarias nuevas.
+2. Analizar el dataset completo.
+3. Generar un lote piloto de 30 tickets representativos de forma reproducible.
+4. Ejecutar import_tickets --dry-run con el proveedor de embeddings desactivado.
+5. Presentar los resultados para revisión.
+
+Detenerse después del dry-run.
+
+No ejecutar todavía la importación real sin mi aprobación.
+
+## 11. Restricciones
+
+- No ejecutar speckit-implement.
+- No modificar la constitución, specs ni tasks de 001 o 002.
+- No implementar I1-C.
+- No modificar el pipeline de importación existente.
+- No cambiar los modelos ORM ni crear migraciones.
+- No introducir frameworks ETL ni nuevas dependencias de ejecución del producto.
+- No consumir API de OpenAI.
+- No imprimir .env ni docker compose config con valores resueltos.
+- No modificar prompts/.
+- No hacer commit.
+
+## 12. Resultado esperado
+
+Informar de:
+
+- Arquitectura y ficheros creados.
+- Estadísticas verificadas del dataset original.
+- Reglas de transformación.
+- Limitaciones del dataset.
+- Tickets seleccionados y excluidos.
+- Resultado de las pruebas.
+- Resultado del dry-run.
+- Ruta del JSON canónico y de los informes.
+- Comando exacto para aplicar posteriormente la importación sin embeddings.
+- Ejemplo de cómo implementar un segundo adaptador en el futuro.

@@ -1,0 +1,21 @@
+issueid,id,comment_seq,utr_seq,author,created,is_private,actionbody,author_role
+100.0,9001.0,0,1,rep1,2022-01-05 08:06:25+00:00,0.0,second line mentions ph_code and ph_sql,reporter
+100.0,9001.0,0,0,rep1,2022-01-05 08:06:25+00:00,0.0,Hello team,reporter
+100.0,9001.0,0,2,rep1,2022-01-05 08:06:25+00:00,0.0,   ,reporter
+100.0,9002.0,1,0,agt1,2022-01-05 08:06:36+00:00,1.0,private note that must not be imported,others
+100.0,9003.0,2,0,agt2,2022-01-05 09:00:00+00:00,0.0,Please send the logs,assignee
+100.0,9003.0,2,1,agt2,2022-01-05 09:00:00+00:00,0.0,Thanks.,assignee
+100.0,9004.0,3,0,rep1,2022-01-05 10:00:00+00:00,0.0,Logs attached ph_file,reporter
+101.0,9010.0,0,0,rep2,2022-02-01 10:00:00+00:00,0.0,Cannot open ph_name dashboard,reporter
+103.0,9030.0,0,0,rep3,2022-03-01 09:00:00+00:00,1.0,private first comment,reporter
+103.0,9031.0,1,0,rep3,2022-03-01 09:05:00+00:00,0.0,Real first public comment,reporter
+104.0,9040.0,0,0,agt3,2022-03-05 09:00:00+00:00,0.0,We opened this ticket on your behalf,assignee
+105.0,9050.0,0,0,rep5,2022-03-07 09:00:00+00:00,0.0,   ,reporter
+105.0,9050.0,0,1,rep5,2022-03-07 09:00:00+00:00,0.0,,reporter
+106.0,9060.0,0,0,rep6,2022-04-01 10:00:00+00:00,0.0,part one,reporter
+106.0,9060.0,0,1,rep6,2022-04-01 10:00:01+00:00,0.0,part two,reporter
+107.0,9070.0,0,0,rep7,2022-04-03 10:00:00+00:00,0.0,Something broke,reporter
+108.0,9080.0,0,0,rep8,2022-05-01 08:00:00+00:00,0.0,"Café ñ: la aplicación falla al guardar el informe mensual porque el formulario de ph_technical devuelve un error inesperado cada vez que se pulsa el botón de guardar, y no hay forma de continuar",reporter
+108.0,9081.0,1,0,agt8,2022-05-01 09:00:00+00:00,0.0,Investigating,assignee
+109.0,9090.0,0,0,agt9,2022-05-10 08:00:00+00:00,1.0,only private comments here,reporter
+999.0,9990.0,0,0,rep9,2022-06-01 08:00:00+00:00,0.0,orphan conversation without an issue row,reporter
