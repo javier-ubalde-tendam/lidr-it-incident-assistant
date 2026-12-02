@@ -142,7 +142,7 @@ El **orquestador no es necesariamente otro agente de IA**: ejecuta el workflow p
 |---|---|---|
 | `get_ticket(ticket_id)` | Ambos | Ticket actual o histórico mediante servicio relacional. |
 | `get_ticket_history(ticket_id)` | Ambos | Notas e historial relevantes con controles de permisos. |
-| `get_support_groups()` | Triage | Equipos y responsabilidades desde PostgreSQL. |
+| `get_catalog()` | Triage | Categorías, prioridades y equipos válidos **derivados automáticamente** de los valores distintos presentes en `tickets` (sin descripciones de responsabilidades ni gestión manual en el MVP). |
 | `search_similar_tickets(query, top_k, filters)` | Ambos | Retrieval de `description` y `summary` mediante pgvector; devuelve IDs y evidencias de coincidencia. |
 | `get_ticket_resolution(ticket_id)` | Investigador | **Consulta SQL por ID**: resolución confirmada por técnico y/o resolución histórica importada, cada una con procedencia (`technician_confirmed` / `imported`), estado de validación, diagnóstico y responsable si están disponibles; no incluye borradores de IA. |
 
@@ -152,7 +152,7 @@ El **orquestador no es necesariamente otro agente de IA**: ejecuta el workflow p
 
 | Servicio | Responsabilidad |
 |---|---|
-| `TicketService` | Consultas relacionales de tickets, notas, resoluciones y equipos. |
+| `TicketService` | Consultas relacionales de tickets, notas, resoluciones y del catálogo derivado de categorías, prioridades y equipos. |
 | `ResolutionService` | Registro validado y auditable de resoluciones efectivamente aplicadas por técnicos humanos; consulta de resoluciones con su procedencia; notificación de elegibilidad como conocimiento histórico. |
 | `IngestionService` | Importación desde CLI, validación, normalización, **upsert idempotente**, seguimiento de trabajos y **coordinación de la indexación selectiva**, también cuando un ticket pasa a ser elegible tras registrar su resolución. |
 | `EmbeddingService` | Segmentación lógica, generación y actualización de embeddings. |
@@ -175,7 +175,6 @@ Todos los datos residen en un PostgreSQL lógico, con tablas relacionales y una 
 | `tickets` | ID interno, ID/number de origen, short description, description, summary, categoría, estado, prioridad, equipo, fechas | No como fila entera |
 | `ticket_journals` | Comentarios y notas históricas | **No** |
 | `ticket_resolutions` | `ticket_id`, texto de solución, diagnóstico/pasos opcionales, procedencia (`technician_confirmed` / `imported`), estado de validación, autor (`resolved_by`) y fecha de confirmación cuando es humana, y auditoría/versionado de correcciones | **No** |
-| `support_groups` | Equipos y responsabilidades | **No** |
 | `documents` | Referencia a ticket, procedencia, versión y clase de unidad indexable | No |
 | `chunks` | Texto de tipo `description` o `summary`, embedding, `ticket_id`, metadatos/ACL | **Sí, solamente estos dos tipos** |
 | `analyses` | Propuestas (incluido el resumen generado por Triage), fuentes, estado y resultado de agentes | No |
@@ -183,6 +182,8 @@ Todos los datos residen en un PostgreSQL lógico, con tablas relacionales y una 
 | `agent_runs` / `tool_calls` | Trazabilidad e indicadores de ejecución | No |
 | `ingestion_jobs` | Origen de la carga, estado, fechas, contadores (creados/actualizados/omitidos/indexados) y errores por registro | No |
 | `users` | Usuarios de demostración locales; credenciales protegidas y nunca en el repositorio | No |
+
+**Catálogo del MVP:** categorías, prioridades y equipos válidos se derivan de los valores distintos de `tickets`; no existe una tabla `support_groups` independiente ni descripciones de responsabilidades. Un catálogo formal queda como evolución futura (§8).
 
 **Diseño físico pendiente de `plan.md`**: claves, restricciones, índices, modelo de permisos, migraciones y dimensionalidad de embeddings se concretarán allí. Si existe un resumen derivado por IA, conservar metadatos de procedencia y estado de validación, y no indexarlo sin política explícita. Mantener separación entre fuente original y derivaciones.
 
@@ -232,7 +233,7 @@ Los endpoints concretos se diseñarán en el plan técnico. Como referencia func
 
 **ServiceNow es el sistema maestro de tickets.** La sincronización futura incorporará altas y cambios hacia PostgreSQL a través de un adaptador, conservando el identificador de origen, versiones, políticas de permisos y reglas de borrado/restricción. PostgreSQL será una **proyección local para análisis y registro de decisiones/conocimiento propio del asistente**, no un sustituto de la autoridad de ServiceNow. Las resoluciones registradas localmente durante el MVP no se escriben en ServiceNow; en el piloto deberá decidirse si la captura ocurre en ServiceNow, cómo se sincroniza y cómo se resuelven discrepancias sin sobrescribir datos oficiales.
 
-La caída de ServiceNow no impide consultar datos ya sincronizados, pero estos pueden estar desactualizados. Antes de escribir en ServiceNow deberán verificarse permisos y estado actual; toda acción de escritura requerirá aprobación explícita. Otros posibles siguientes pasos: más fuentes de conocimiento, vectorizar diagnósticos/soluciones si las evals prueban valor, RCA, correlación y post-mortems.
+La caída de ServiceNow no impide consultar datos ya sincronizados, pero estos pueden estar desactualizados. Antes de escribir en ServiceNow deberán verificarse permisos y estado actual; toda acción de escritura requerirá aprobación explícita. Otros posibles siguientes pasos: más fuentes de conocimiento, vectorizar diagnósticos/soluciones si las evals prueban valor, un catálogo formal de equipos y responsabilidades (sustituyendo al catálogo derivado de los tickets del MVP), RCA, correlación y post-mortems.
 
 ## 9. Reglas para trabajar con Spec Kit
 
