@@ -10,7 +10,8 @@ Formato del fichero (JSON):
         "ticket_external_id": "1004298",           # obligatorio, ticket de la selección
         "source_comment_ids": ["comment:211718014"],   # obligatorio, comentarios del ticket
         "solution": "...",                         # obligatorio
-        "diagnosis": null, "notes": null, "resolved_at": null
+        "diagnosis": null, "notes": null, "resolved_at": null,
+        "source_validation_status": "manual_review_unconfirmed"   # opcional; o synthetic_unreviewed
     }]}
 """
 
@@ -26,6 +27,9 @@ from adapters.base import TicketCandidate
 from common.normalize import normalize_timestamp
 
 REVIEW_STATUS = "manual_review_unconfirmed"
+SYNTHETIC_STATUS = "synthetic_unreviewed"
+# Nunca `technician_confirmed`: solo la futura MVP-13 puede confirmar resoluciones (FR-014).
+ALLOWED_VALIDATION_STATUSES = frozenset({REVIEW_STATUS, SYNTHETIC_STATUS})
 RESOLUTION_PREFIX = "reviewed:"
 
 
@@ -90,6 +94,11 @@ def apply_reviewed_resolutions(
         resolved_at = normalize_timestamp(resolved_raw)
         if resolved_raw and resolved_at is None:
             raise ReviewedResolutionsError(f"resolución #{position}: 'resolved_at' inválido")
+        validation_status = _text(entry, "source_validation_status", position) or REVIEW_STATUS
+        if validation_status not in ALLOWED_VALIDATION_STATUSES:
+            raise ReviewedResolutionsError(
+                f"resolución #{position}: 'source_validation_status' no permitido"
+            )
         notes = _text(entry, "notes", position)
         provenance = "Source comments: " + ", ".join(sorted(sources))
         candidate.ticket["resolutions"].append(
@@ -100,7 +109,7 @@ def apply_reviewed_resolutions(
                 "notes": f"{notes}\n{provenance}" if notes else provenance,
                 "resolved_at": resolved_at,
                 "resolved_by": None,
-                "source_validation_status": REVIEW_STATUS,
+                "source_validation_status": validation_status,
             }
         )
         touched.add(candidate.external_id)

@@ -21,6 +21,7 @@ CSV originales ──► adapters/<origen>.py ──► selección ──► lot
 | `adapters/mendeley.py` | Adaptador de Mendeley Help Desk Tickets. |
 | `common/` | Normalización, límites de 001, selección, lotes, informes, resoluciones revisadas y orquestación. |
 | `import_batches.ps1` | Wrapper PowerShell de la CLI de importación (Docker Compose). |
+| `synthesize_resolutions.py` | Genera resoluciones **sintéticas** (`synthetic_unreviewed`) con OpenAI; ver [docs/ingestion-pipeline.md](../../docs/ingestion-pipeline.md#41-generación-de-resoluciones-sintéticas-synthesize_resolutionspy). |
 | `tests/` | Pruebas unitarias con fixtures sintéticos. |
 
 ## Uso
@@ -212,13 +213,24 @@ class ServiceDeskAdapter:
             if not row["description"].strip():
                 exclusions["empty_description"] += 1
                 continue
-            ticket = {"external_id": row["id"], "short_description": excerpt(row["description"], 160),
-                      "description": row["description"].strip(), "summary": None,
-                      "status": row["status"], "category": row["type"] or None, "priority": None,
-                      "assignment_group": None, "opened_at": normalize_timestamp(row["opened"]),
-                      "resolved_at": None, "closed_at": None, "history": [], "resolutions": []}
+            ticket = {
+                "external_id": row["id"],
+                "short_description": excerpt(row["description"], 160),
+                "description": row["description"].strip(),
+                "summary": None,
+                "status": row["status"],
+                "category": row["type"] or None,
+                "priority": None,
+                "assignment_group": None,
+                "opened_at": normalize_timestamp(row["opened"]),
+                "resolved_at": None,
+                "closed_at": None,
+                "history": [],
+                "resolutions": [],
+            }
             candidates.append(TicketCandidate(row["id"], ticket, (row["type"],)))
         return Extraction(read, candidates, exclusions, {"rows": read})
+
 
 # adapters/__init__.py
 ADAPTERS = {"mendeley": MendeleyAdapter, "servicedesk": ServiceDeskAdapter}
