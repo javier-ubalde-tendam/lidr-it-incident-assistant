@@ -20,6 +20,8 @@ from incident_assistant.db.migrations import alembic_config
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
 TEST_LAYERS = ("unit", "integration", "acceptance", "regression", "provider")
+# Puerto local sin servicio: cualquier llamada accidental al proveedor falla en local y sin coste.
+CLOSED_PORT_BASE_URL = "http://127.0.0.1:9/v1"
 
 DatabaseFactory = Callable[[], str]
 
@@ -30,6 +32,15 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
         relative = Path(str(item.path)).resolve().relative_to(BACKEND_DIR / "tests")
         if relative.parts and relative.parts[0] in TEST_LAYERS:
             item.add_marker(getattr(pytest.mark, relative.parts[0]))
+
+
+@pytest.fixture(autouse=True)
+def offline_api_guard(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fuera de la capa `provider` impide el consumo accidental de la API real (T016)."""
+    if request.node.get_closest_marker("provider") is not None:
+        return
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_BASE_URL", CLOSED_PORT_BASE_URL)
 
 
 # --- Trazabilidad requisito → tests → resultado (Constitution VII) -----------------------

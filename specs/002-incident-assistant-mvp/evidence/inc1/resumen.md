@@ -1,8 +1,8 @@
 # Evidencias del grupo I1-C (T012–T014) — checkpoint del incremento 1
 
-**Fecha**: 2026-12-03 · **Estado**: T012 y T013 completadas; **T014 pendiente de la validación manual
-del responsable** (escenarios A y G del quickstart). La parte automatizada del checkpoint está
-ejecutada y verde, pero no sustituye a la aceptación humana (véase `manual-acceptance.md`).
+**Fecha**: 2026-12-03 · **Estado**: T012–T014 completadas; **T014 aceptada manualmente por el
+responsable el 2026-12-03** (escenarios A y G del quickstart, véase `manual-acceptance.md`). La parte
+automatizada del checkpoint está ejecutada y verde, pero no sustituye a la aceptación humana.
 
 Los informes de cada ejecución se conservan por separado (`REPORTS_DIR`) y también en
 `reports/inc1-c/` (ignorado por Git).

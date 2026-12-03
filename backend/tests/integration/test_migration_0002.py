@@ -11,11 +11,12 @@ from typing import Any
 
 import pytest
 from alembic import command
+from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from incident_assistant.db.migrations import alembic_config, head_revision
+from incident_assistant.db.migrations import alembic_config
 from incident_assistant.db.models import TicketResolution, User, UserSession
 from tests.conftest import DatabaseFactory
 from tests.support.builders import seed_imported_resolution, seed_ticket
@@ -57,8 +58,11 @@ def foreign_keys(engine: Engine, table: str) -> dict[str, dict[str, Any]]:
 
 
 @pytest.mark.req("002:FR-001", "002:FR-002", "MVP-15")
-def test_0002_is_the_head_and_follows_0001() -> None:
-    assert head_revision() == "0002"
+def test_0002_follows_0001() -> None:
+    script = ScriptDirectory.from_config(alembic_config("postgresql+psycopg://unused"))
+    revision = script.get_revision("0002")
+
+    assert revision is not None and revision.down_revision == "0001"
 
 
 @pytest.mark.req("002:FR-001", "002:FR-002", "MVP-15")

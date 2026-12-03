@@ -68,6 +68,23 @@ class ResolutionService:
         with self._session_factory() as session:
             return [_version_view(row) for row in session.execute(statement).scalars()]
 
+    def get_resolution_version(
+        self, resolution_id: int, version_no: int
+    ) -> ResolutionVersionView | None:
+        """Versión exacta (vigente o histórica) de una resolución; `None` si no existe.
+
+        Es la que se muestra para una cita aunque la vigente haya cambiado (FR-021, FR-023). La
+        procedencia y el estado de validación de la resolución se leen de `ResolutionView`
+        (`get_ticket_resolutions`); `source_validation_status` acompaña a cada versión.
+        """
+        statement = select(TicketResolutionVersion).where(
+            TicketResolutionVersion.resolution_id == resolution_id,
+            TicketResolutionVersion.version_no == version_no,
+        )
+        with self._session_factory() as session:
+            version = session.execute(statement).scalar_one_or_none()
+            return None if version is None else _version_view(version)
+
 
 def _view(resolution: TicketResolution, version: TicketResolutionVersion) -> ResolutionView:
     return ResolutionView(
@@ -87,6 +104,7 @@ def _view(resolution: TicketResolution, version: TicketResolutionVersion) -> Res
         ingestion_job_id=version.created_by_job_id,
         confirmed_by_user_id=resolution.confirmed_by_user_id,
         confirmed_at=resolution.confirmed_at,
+        version_id=version.id,
     )
 
 
@@ -105,4 +123,5 @@ def _version_view(version: TicketResolutionVersion) -> ResolutionVersionView:
         created_by_job_id=version.created_by_job_id,
         superseded_at=version.superseded_at,
         superseded_by_job_id=version.superseded_by_job_id,
+        version_id=version.id,
     )

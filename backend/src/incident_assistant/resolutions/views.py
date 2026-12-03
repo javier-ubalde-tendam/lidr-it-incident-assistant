@@ -31,6 +31,13 @@ class ResolutionView:
     ingestion_job_id: uuid.UUID | None  # lote de origen de la versión vigente
     confirmed_by_user_id: int | None
     confirmed_at: datetime | None
+    # Campos finales con defecto: la migración 0005 (incremento 4) los rellenará; hasta entonces
+    # solo `version_id` tiene valor (identifica la versión citada por el Investigador).
+    version_id: int | None = None
+    steps_text: str | None = None
+    references_text: str | None = None
+    created_by_user_id: int | None = None
+    change_reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -48,6 +55,11 @@ class ResolutionVersionView:
     created_by_job_id: uuid.UUID | None
     superseded_at: datetime | None
     superseded_by_job_id: uuid.UUID | None
+    version_id: int | None = None
+    steps_text: str | None = None
+    references_text: str | None = None
+    created_by_user_id: int | None = None
+    change_reason: str | None = None
 
 
 @dataclass(frozen=True)

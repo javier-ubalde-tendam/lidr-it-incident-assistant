@@ -1,0 +1,252 @@
+/speckit-implement
+
+# Feature 002 — Grupo I2-A
+
+Implementar exclusivamente el grupo I2-A de la feature `002-incident-assistant-mvp`, correspondiente a las tareas T015, T016, T017 y T023.
+
+## 1. Estado actual
+
+- Feature 001: bloques A–F completados; G y H aplazados.
+- Feature 002: incremento 1 implementado y validado funcionalmente por el usuario mediante Streamlit.
+- T001–T014 deben estar completadas antes de comenzar. Comprobar su estado y las evidencias existentes.
+- Autenticación, catálogo, listado, filtros, paginación y detalle de incidencias operativos.
+- Pipeline multiorigen de preparación e ingesta implementado fuera de Spec Kit.
+
+La base de datos de desarrollo contiene 355 tickets de Mendeley indexados y 303 resoluciones sintéticas importadas, no confirmadas por técnicos.
+
+Preservar estos datos.
+
+## 2. Fuentes de verdad
+
+Consultar únicamente los artefactos y código relevantes para el grupo:
+
+- `.specify/memory/constitution.md`.
+- `specs/002-incident-assistant-mvp/tasks.md`.
+- `specs/002-incident-assistant-mvp/plan.md`.
+- `specs/002-incident-assistant-mvp/data-model.md`.
+- `specs/002-incident-assistant-mvp/research.md`.
+- `specs/002-incident-assistant-mvp/contracts/agents-and-tools.md`.
+- `specs/002-incident-assistant-mvp/contracts/configuration.md`.
+- Los apartados relevantes de spec.md y api-rest.md.
+- Código existente de configuración, bootstrap, persistencia, embeddings, retrieval y resoluciones.
+
+Respetar las correcciones aprobadas tras Analyze.
+
+No reabrir el diseño.
+
+## 3. T015 — Persistencia de análisis
+
+Implementar la migración 0003 y los modelos ORM correspondientes a:
+
+- analyses.
+- agent_runs.
+- tool_calls.
+- analysis_sources.
+
+Respetar exactamente las restricciones, relaciones, estados, campos JSONB, claves externas e índices definidos en data-model.md.
+
+Incluir las restricciones que soportarán posteriormente:
+
+- Una única ejecución en curso por ticket.
+- Identificación de la ejecución mediante execution_token.
+- Trazabilidad de etapas y herramientas.
+- Registro de las fuentes utilizadas.
+- Identificación de versiones concretas de resoluciones.
+- Persistencia de configuraciones y resultados estructurados.
+
+Registrar correctamente todos los modelos nuevos en los mecanismos existentes de SQLAlchemy y Alembic.
+
+Implementar únicamente los modelos y repositorios previstos en T015. No implementar todavía el orquestador ni la lógica de ejecución de análisis.
+
+Verificar upgrade, downgrade, integridad referencial y correspondencia entre ORM y esquema físico.
+
+No modificar los datos existentes de Mendeley.
+
+## 4. T016 — LLMProvider y configuración
+
+Implementar la abstracción LLMProvider y OpenAIResponsesProvider conforme a las decisiones aprobadas.
+
+Utilizar directamente el SDK oficial de OpenAI y Pydantic.
+
+No introducir LangChain, LangGraph, LiteLLM ni otros frameworks de agentes o agregadores.
+
+Respetar el contrato aprobado para:
+
+- Structured outputs.
+- Function calling.
+- Gestión del contexto de continuación.
+- Normalización de respuestas y errores.
+- Metadatos de uso y consumo de tokens.
+- Modelo solicitado y modelo devuelto.
+- Cálculo de costes cuando exista configuración de precios.
+
+Utilizar Responses API con store=false y los mecanismos de continuación previstos en el diseño.
+
+No afirmar que store=false equivale a Zero Data Retention.
+
+Configuración inicial:
+
+- TRIAGE_LLM_MODEL=gpt-6-luna
+- TRIAGE_REASONING_EFFORT=low
+- INVESTIGATOR_LLM_MODEL=gpt-6-luna
+- INVESTIGATOR_REASONING_EFFORT=low
+
+Mantener configuración independiente por agente.
+
+No utilizar fallback ni routing automático entre modelos.
+
+Implementar el resto de parámetros, límites y valores por defecto según configuration.md.
+
+Propagar efectivamente las variables necesarias a docker-compose.yml, tanto en api como en test cuando corresponda.
+
+No limitarse a declararlas en config.py y .env.example.
+
+Tratar las variables vacías conforme al contrato.
+
+Mantener OPENAI_API_KEY fuera de la configuración automática del servicio test. Las pruebas reales de proveedor seguirán siendo opt-in.
+
+Evitar llamadas reales durante la inicialización de dependencias.
+
+## 5. T017 — Deadline y límites temporales
+
+Implementar T017 después de disponer de la configuración necesaria de T016.
+
+Respetar los límites temporales aprobados:
+
+- Ejecución global: 120 segundos.
+- Triage: 45 segundos.
+- Investigador: 75 segundos.
+- Llamada individual al LLM: hasta 30 segundos, condicionada al presupuesto restante.
+- Embeddings de agentes: timeout específico según configuration.md.
+- Consultas SQL de herramientas: timeout específico según configuration.md.
+
+Los valores anteriores corresponden a los valores por defecto aprobados, no a constantes rígidas.
+
+Propagar el presupuesto temporal restante a las operaciones externas y consultas SQL correspondientes.
+
+Respetar la política de reintentos, evitando que el SDK y nuestra implementación acumulen reintentos no previstos.
+
+Utilizar un proveedor de embeddings específico para agentes, con los límites aprobados, sin alterar la configuración ni el comportamiento de importación e indexación de 001.
+
+Permitir que en futuras pruebas se reproduzca un fallo real del proveedor de embeddings sin interrumpir necesariamente el LLM.
+
+No utilizar OPENAI_BASE_URL global para provocar ese fallo cuando también se necesita el LLM.
+
+No implementar todavía AgentRunner ni las herramientas de los agentes.
+
+## 6. T023 — Consulta de versiones exactas de resoluciones
+
+Implementar exclusivamente la ampliación de lectura prevista en T023.
+
+Reutilizar ResolutionService y las vistas existentes.
+
+Permitir recuperar una versión exacta de una resolución histórica para garantizar posteriormente la trazabilidad de las citas del Investigador.
+
+Mantener compatibilidad con los consumidores y pruebas de 001.
+
+No consultar columnas que todavía no existen y que serán introducidas por la migración 0005.
+
+Los campos futuros deben mantener los valores por defecto previstos en el diseño hasta que estén disponibles.
+
+No implementar todavía el registro o corrección de resoluciones humanas, que corresponde al incremento 4.
+
+No modificar el contenido ni la procedencia de las resoluciones existentes.
+
+## 7. Dataset Mendeley
+
+No volver a importar ni reindexar los 355 tickets existentes.
+
+Recordar que:
+
+- Los tickets están cerrados.
+- assignment_group está vacío.
+- Las 303 resoluciones generadas mediante IA son sintéticas y no están validadas por técnicos.
+- No constituyen evidencia de soluciones históricas realmente aplicadas.
+
+Mantener visible y documentada cualquier limitación identificada previamente sobre la procedencia de estas resoluciones.
+
+Si durante T023 se detecta que la procedencia sintética no puede recuperarse inequívocamente mediante los mecanismos existentes, informar del problema y proponer una solución mínima, sin alterar unilateralmente el modelo de datos.
+
+No utilizar Mendeley como requisito para superar las pruebas automatizadas.
+
+## 8. Estrategia de pruebas
+
+Aplicar TDD conforme a la constitución.
+
+Implementar y ejecutar las pruebas focalizadas previstas para las cuatro tareas.
+
+- Pruebas de migraciones e integridad en bases de datos temporales reales.
+- Pruebas unitarias del LLMProvider con respuestas y errores controlados.
+- Validación de configuración y propagación efectiva de variables a Compose.
+- Pruebas deterministas de límites temporales, reintentos y deadlines.
+- Pruebas de recuperación de versiones exactas de resoluciones.
+- Regresión focalizada de los servicios existentes de embeddings, retrieval y resoluciones.
+
+Los mocks nuevos solo están permitidos en pruebas unitarias, conforme a la constitución y D-10.
+
+No utilizar mocks como evidencia de funcionamiento real de la IA.
+
+No realizar llamadas reales a OpenAI durante este grupo. Reservar las pruebas reales para los grupos y checkpoints previstos.
+
+Ejecutar pytest, Ruff y mypy mediante Docker Compose.
+
+No repetir innecesariamente la regresión completa, salvo que lo exijan expresamente las tareas aprobadas.
+
+Conservar informes separados mediante REPORTS_DIR y PYTEST_ADDOPTS.
+
+Comprobar el código de salida real de cada ejecución y contrastarlo con JUnit.
+
+Guardar las evidencias bajo:
+
+- reports/inc2-a/
+- specs/002-incident-assistant-mvp/evidence/inc2-a/
+
+## 9. Seguridad
+
+- No imprimir .env ni variables con secretos.
+- No ejecutar docker compose config con valores resueltos.
+- Utilizar docker compose config --quiet o --services.
+- No registrar prompts completos, respuestas sensibles, credenciales ni datos de tickets.
+- No realizar llamadas a proveedores externos.
+- No ejecutar docker compose down -v sobre el entorno de desarrollo.
+- No eliminar ni modificar los tickets importados de Mendeley.
+- No generar nuevos embeddings ni resoluciones.
+- No incluir datos reales o credenciales en las evidencias versionadas.
+
+## 10. Restricciones
+
+- Implementar exclusivamente T015, T016, T017 y T023.
+- No implementar T018–T022 ni T024 y posteriores.
+- No implementar todavía Triage, Investigador, AgentRunner, EvidenceRegistry, ContextService ni orquestación.
+- No crear endpoints de análisis ni modificar la interfaz Streamlit para incorporar IA.
+- No adelantar las migraciones 0004 o 0005.
+- No modificar la constitución ni el diseño aprobado.
+- No modificar el pipeline de ingesta.
+- No modificar los documentos ni tasks.md de 001.
+- No alterar prompts/.
+- No añadir dependencias de ejecución no aprobadas.
+- No modificar pruebas existentes salvo adaptaciones expresamente autorizadas.
+- No hacer commit.
+
+Marcar exclusivamente las tareas realmente implementadas y verificadas.
+
+## 11. Resultado esperado
+
+Informar de forma concisa de:
+
+1. Estado de T015, T016, T017 y T023.
+2. Ficheros creados y modificados.
+3. Resultado de la migración 0003.
+4. Abstracción LLMProvider implementada.
+5. Configuración efectiva de modelos y parámetros.
+6. Funcionamiento de deadlines, timeouts y reintentos.
+7. Compatibilidad con embeddings y resoluciones de 001.
+8. Recuperación de versiones exactas de resoluciones.
+9. Resultado de las pruebas y códigos de salida.
+10. Resultado de Ruff y mypy.
+11. Evidencias conservadas.
+12. Confirmación de ausencia de llamadas reales a OpenAI.
+13. Riesgos, desviaciones y bloqueos pendientes.
+14. Confirmación de si podemos comenzar I2-B.
+
+Detenerse después de completar I2-A.

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="11" time="1.428" timestamp="2026-12-03T10:46:37.342496+00:00" hostname="d0be1f7d8c91"><testcase classname="tests.integration.test_resolution_version_lookup" name="test_the_current_version_is_returned_by_its_number" time="0.290"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a185f770&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a185f8c0&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a185fe00&gt;
+
+    def test_the_current_version_is_returned_by_its_number(
+        deps: AppDependencies, seeded: Seeded
+    ) -&gt; None:
+&gt;       version = deps.resolution_service.get_resolution_version(seeded.resolution_id, 2)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:76: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_a_superseded_version_is_returned_with_its_own_content" time="0.036"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a18c6850&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a18c6990&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a18c6e90&gt;
+
+    def test_a_superseded_version_is_returned_with_its_own_content(
+        deps: AppDependencies, seeded: Seeded
+    ) -&gt; None:
+&gt;       version = deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:92: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_an_unknown_resolution_or_version_returns_nothing" time="0.023"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a178cf50&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a178d090&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a178d450&gt;
+
+    def test_an_unknown_resolution_or_version_returns_nothing(
+        deps: AppDependencies, seeded: Seeded
+    ) -&gt; None:
+        service = deps.resolution_service
+    
+&gt;       assert service.get_resolution_version(seeded.resolution_id, 3) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:108: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_the_version_is_scoped_to_its_resolution" time="0.032"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a17cd5b0&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a17cd6e0&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a17cda70&gt;
+db_engine = Engine(postgresql+psycopg://incidents:***@db:5432/ia_test_5966722ba7a549a7a9e9c63b03650ad4)
+
+    def test_the_version_is_scoped_to_its_resolution(
+        deps: AppDependencies, seeded: Seeded, db_engine: Engine
+    ) -&gt; None:
+        with Session(db_engine) as session:
+            other_ticket = seed_ticket(session, "INC0000011")
+            other = seed_imported_resolution(session, other_ticket, external_id="RES-11")
+            session.commit()
+            other_id = other.id
+    
+&gt;       assert deps.resolution_service.get_resolution_version(other_id, 1) is not None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:122: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_exact_version_and_current_lookup_expose_the_same_version_id" time="0.037"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a17cfce0&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a17cfe10&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a17ac180&gt;
+
+    def test_exact_version_and_current_lookup_expose_the_same_version_id(
+        deps: AppDependencies, seeded: Seeded
+    ) -&gt; None:
+        lookup = deps.resolution_service.get_ticket_resolutions(seeded.ticket_id)
+        [current] = lookup.resolutions
+&gt;       exact = deps.resolution_service.get_resolution_version(current.resolution_id, current.version_no)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:131: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_the_history_exposes_the_version_id_of_every_version" time="0.032"><failure message="AttributeError: 'ResolutionVersionView' object has no attribute 'version_id'. Did you mean: 'version_no'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a17a6330&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a17a6450&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a17a6690&gt;
+
+    def test_the_history_exposes_the_version_id_of_every_version(
+        deps: AppDependencies, seeded: Seeded
+    ) -&gt; None:
+        history = deps.resolution_service.get_resolution_history(seeded.resolution_id)
+    
+&gt;       assert [(v.version_no, v.version_id) for v in history] == [
+                               ^^^^^^^^^^^^
+            (1, seeded.version_ids[0]),
+            (2, seeded.version_ids[1]),
+        ]
+E       AttributeError: 'ResolutionVersionView' object has no attribute 'version_id'. Did you mean: 'version_no'?
+
+tests/integration/test_resolution_version_lookup.py:142: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_future_fields_keep_their_defaults_until_migration_0005[ResolutionView]" time="0.047"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a1727020&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a1726ad0&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a1727460&gt;
+view_type = &lt;class 'incident_assistant.resolutions.views.ResolutionView'&gt;
+
+    @pytest.mark.parametrize("view_type", [ResolutionView, ResolutionVersionView])
+    def test_future_fields_keep_their_defaults_until_migration_0005(
+        deps: AppDependencies, seeded: Seeded, view_type: type
+    ) -&gt; None:
+        lookup = deps.resolution_service.get_ticket_resolutions(seeded.ticket_id)
+&gt;       exact = deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:153: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_future_fields_keep_their_defaults_until_migration_0005[ResolutionVersionView]" time="0.050"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a16258c0&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a16259d0&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a1625bf0&gt;
+view_type = &lt;class 'incident_assistant.resolutions.views.ResolutionVersionView'&gt;
+
+    @pytest.mark.parametrize("view_type", [ResolutionView, ResolutionVersionView])
+    def test_future_fields_keep_their_defaults_until_migration_0005(
+        deps: AppDependencies, seeded: Seeded, view_type: type
+    ) -&gt; None:
+        lookup = deps.resolution_service.get_ticket_resolutions(seeded.ticket_id)
+&gt;       exact = deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:153: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_synthetic_origin_stays_recoverable_from_the_existing_mechanisms" time="0.038"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a17f4450&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a17f4550&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a17f4850&gt;
+
+    def test_synthetic_origin_stays_recoverable_from_the_existing_mechanisms(
+        deps: AppDependencies, seeded: Seeded
+    ) -&gt; None:
+        [current] = deps.resolution_service.get_ticket_resolutions(seeded.ticket_id).resolutions
+&gt;       historical = deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:165: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_the_lookup_is_read_only_and_does_not_touch_columns_of_migration_0005" time="0.024"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a17f6d50&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a17f6e50&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a17f7150&gt;
+db_engine = Engine(postgresql+psycopg://incidents:***@db:5432/ia_test_5966722ba7a549a7a9e9c63b03650ad4)
+
+    def test_the_lookup_is_read_only_and_does_not_touch_columns_of_migration_0005(
+        deps: AppDependencies, seeded: Seeded, db_engine: Engine
+    ) -&gt; None:
+        with captured_sql(db_engine) as statements:
+&gt;           deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:180: AttributeError</failure></testcase><testcase classname="tests.integration.test_resolution_version_lookup" name="test_the_resolution_content_and_provenance_are_not_modified" time="0.068"><failure message="AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?">deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...a1621a90&gt;, ticket_query_service=&lt;incident_assistant.tickets.query_service.TicketQueryService object at 0x7081a1621b80&gt;)
+seeded = &lt;tests.integration.test_resolution_version_lookup.Seeded object at 0x7081a1621d60&gt;
+db_engine = Engine(postgresql+psycopg://incidents:***@db:5432/ia_test_5966722ba7a549a7a9e9c63b03650ad4)
+
+    def test_the_resolution_content_and_provenance_are_not_modified(
+        deps: AppDependencies, seeded: Seeded, db_engine: Engine
+    ) -&gt; None:
+        query = (
+            "SELECT r.provenance, r.validation_status, v.id, v.version_no, v.solution_text, "
+            "v.content_hash, v.is_current, v.source_validation_status "
+            "FROM ticket_resolutions r JOIN ticket_resolution_versions v ON v.resolution_id = r.id "
+            "ORDER BY v.id"
+        )
+        with db_engine.connect() as connection:
+            before = connection.execute(text(query)).all()
+    
+&gt;       deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResolutionService' object has no attribute 'get_resolution_version'. Did you mean: 'get_resolution_history'?
+
+tests/integration/test_resolution_version_lookup.py:201: AttributeError</failure></testcase></testsuite></testsuites>

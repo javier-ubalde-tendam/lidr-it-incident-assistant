@@ -1,1 +1,11 @@
-Pendiente:
+URL Streamlit:
+http://127.0.0.1:8501 
+
+Para resetear la contraseña:
+docker compose run --rm -it api python scripts/manage_users.py set-password --username demo.javi
+
+Desactivar usuario:
+docker compose run --rm api python scripts/manage_users.py deactivate --username demo.javi
+
+Activar usuario:
+docker compose run --rm api python scripts/manage_users.py activate --username demo.javi
