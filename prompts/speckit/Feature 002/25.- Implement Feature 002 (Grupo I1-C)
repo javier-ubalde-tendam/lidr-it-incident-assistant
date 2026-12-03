@@ -1,0 +1,223 @@
+/speckit-implement
+
+# Feature 002 — Grupo I1-C
+
+Implementar exclusivamente el grupo I1-C de la feature `002-incident-assistant-mvp`, correspondiente a las tareas T012–T014.
+
+## 1. Estado actual
+
+- Feature 001: bloques A–F completados. Bloques G y H aplazados.
+- Feature 002: I1-A e I1-B completados y aprobados.
+- T001–T011 implementadas.
+- Streamlit compatible con Python 3.14.
+- Autenticación, sesiones, gestión de usuarios, catálogo y API de consulta operativos.
+
+Adicionalmente, se ha implementado fuera de Spec Kit un pipeline reutilizable de preparación e ingesta de datasets en `scripts/data_pipeline/`, documentado en `docs/ingestion-pipeline.md`.
+
+La base de datos de desarrollo contiene:
+
+- 355 tickets de Mendeley, con `source_system=mendeley-helpdesk`.
+- Todos ellos indexados mediante `text-embedding-3-small`.
+- 303 resoluciones sintéticas obtenidas mediante IA a partir de conversaciones originales, importadas y no validadas por técnicos.
+- Todos los tickets están cerrados.
+- `assignment_group` y `summary` están vacíos.
+
+No volver a importar ni reindexar este dataset.
+
+## 2. Fuentes de verdad
+
+Consultar:
+
+- `.specify/memory/constitution.md`.
+- `specs/002-incident-assistant-mvp/tasks.md`.
+- `specs/002-incident-assistant-mvp/spec.md`.
+- `specs/002-incident-assistant-mvp/plan.md`.
+- `specs/002-incident-assistant-mvp/contracts/api-rest.md`.
+- `specs/002-incident-assistant-mvp/contracts/configuration.md`.
+- `specs/002-incident-assistant-mvp/quickstart.md`.
+- `docs/ingestion-pipeline.md`.
+- El código existente del frontend y los endpoints implementados en I1-B.
+
+No reabrir decisiones arquitectónicas aprobadas.
+
+## 3. T012 — Frontend base
+
+Implementar el cliente HTTP, login, navegación y gestión de sesión conforme a los contratos.
+
+- Utilizar `httpx` y acceder a todos los datos exclusivamente mediante FastAPI.
+- No importar módulos del backend ni acceder directamente a PostgreSQL.
+- Tratar las variables de configuración vacías como sus valores por defecto:
+  - API_BASE_URL: http://api:8000
+  - UI_REQUEST_TIMEOUT_SECONDS: 15
+  - UI_ANALYZE_TIMEOUT_SECONDS: 150
+- Mantener token y estado de sesión exclusivamente en `st.session_state`.
+- Gestionar correctamente sesiones caducadas, revocadas o respuestas 401.
+- No guardar credenciales ni tokens en cachés compartidas.
+- Mostrar el nombre visible del usuario y permitir cerrar sesión.
+- Mostrar una indicación clara del formato permitido del nombre de usuario. No normalizarlo silenciosamente.
+- Presentar los errores del backend de forma comprensible, sin detalles internos.
+
+Implementar las pruebas previstas mediante AppTest y MockTransport, exclusivamente como pruebas unitarias.
+
+## 4. T013 — Listado y detalle de incidencias
+
+Implementar una interfaz funcional, limpia y adecuada para una futura demostración en vídeo.
+
+Listado:
+
+- Búsqueda textual.
+- Filtros de estado, categoría, prioridad y equipo.
+- Catálogos obtenidos de la API.
+- Paginación y número total de resultados.
+- Identificación clara de cada incidencia.
+- Indicador de disponibilidad de análisis.
+- Gestión adecuada de resultados vacíos.
+
+Detalle:
+
+- Datos originales de la incidencia.
+- Descripción y resumen, si existe.
+- Historial de comentarios y cambios.
+- Resoluciones disponibles y su procedencia.
+- Estado de validación.
+- Secciones reservadas para los futuros resultados de análisis y decisiones humanas.
+
+Gestionar correctamente campos nulos o catálogos vacíos, especialmente assignment_group y summary, dado que Mendeley carece de esos datos.
+
+No mostrar valores nulos como texto técnico "None" o "null".
+
+No inventar categorías, equipos, prioridades ni otros datos ausentes.
+
+Mostrar correctamente los textos en inglés y los marcadores de anonimización presentes en el dataset.
+
+Mantener una separación visual clara entre datos originales, resoluciones, futuros resultados generados por IA y decisiones humanas.
+
+No implementar funcionalidades posteriores del MVP.
+
+## 5. Procedencia de las resoluciones de Mendeley
+
+Las 303 resoluciones de Mendeley son sintéticas y no han sido revisadas por técnicos.
+
+Comprobar mediante los contratos, datos existentes y consultas de solo lectura cómo se conserva esta procedencia.
+
+Si la indicación sintética está disponible en los datos devueltos por la API, mostrarla claramente en la interfaz.
+
+No presentar esas resoluciones como soluciones históricas realmente aplicadas o confirmadas.
+
+No inferir que una resolución es sintética únicamente por pertenecer a Mendeley, ya que en el futuro ese origen podría incorporar resoluciones reales.
+
+Si el modelo actual no permite distinguir inequívocamente su origen, documentar la limitación y proponer una corrección mínima para revisión posterior.
+
+No modificar el esquema, las resoluciones importadas ni los contratos aprobados para resolverlo unilateralmente.
+
+## 6. T014 — Checkpoint del incremento 1
+
+Ejecutar las pruebas y verificaciones previstas:
+
+- Suite offline completa del backend, incluyendo la regresión de 001.
+- Suite completa del frontend.
+- Ruff check y format check.
+- mypy.
+- Guardas de alcance de la API.
+- Pruebas de aceptación US1.
+
+Conservar informes separados por ejecución mediante REPORTS_DIR y PYTEST_ADDOPTS.
+
+Comprobar los códigos de salida reales y contrastarlos con los informes JUnit.
+
+No consultar las tablas analyses, agent_runs o tool_calls, que aún no existen.
+
+Comprobar que las operaciones de consulta no realizan llamadas a proveedores de IA.
+
+No confundir la indexación ya realizada durante la ingesta de Mendeley con llamadas producidas durante este checkpoint.
+
+### Dataset operativo
+
+Utilizar los 355 tickets existentes de Mendeley para el recorrido exploratorio de la aplicación.
+
+Este volumen satisface el objetivo orientativo de 300–500 tickets del incremento 1.
+
+Comprobar:
+
+- Login y logout.
+- Listado y paginación.
+- Filtros por valores existentes.
+- Comportamiento ante catálogos vacíos.
+- Selección y detalle de incidencias.
+- Visualización de descripciones, historial y resoluciones.
+- Separación visual de la procedencia de los datos.
+
+Realizar una comprobación de solo lectura de los documentos y chunks indexados para confirmar que corresponden únicamente a description y summary originales, sin historial, diagnósticos ni resoluciones.
+
+No modificar ni reconstruir el índice. Informar de cualquier anomalía.
+
+### Aceptación manual
+
+Preparar el entorno y proporcionar instrucciones exactas para que yo pueda ejecutar los escenarios A y G del quickstart desde Streamlit.
+
+Si no puedes realizar la parte manual requerida por T014, dejar esa tarea pendiente de mi validación.
+
+No simular una aceptación humana ni marcar T014 como completada únicamente porque hayan pasado las pruebas automatizadas.
+
+## 7. Protección del entorno y credenciales
+
+- Preservar la base de datos de desarrollo y sus 355 tickets.
+- No ejecutar docker compose down -v sobre el entorno de desarrollo.
+- Las pruebas automatizadas deben seguir utilizando bases de datos temporales y fixtures controlados.
+- No depender de Mendeley para que pasen los tests automatizados.
+- No reimportar, eliminar ni modificar tickets de Mendeley.
+- No generar nuevos embeddings ni resoluciones.
+- No realizar llamadas a OpenAI ni a otros proveedores externos de IA.
+- No imprimir .env ni variables con secretos.
+- No ejecutar docker compose config con valores resueltos. Utilizar --quiet o --services.
+- No incluir contraseñas, tokens, textos sensibles ni datos reales innecesarios en evidencias versionadas.
+
+## 8. Estrategia de implementación
+
+Aplicar TDD conforme a la constitución.
+
+Ejecutar pruebas focalizadas durante el desarrollo y una regresión completa en el checkpoint final.
+
+Ejecutar las pruebas y herramientas de calidad mediante Docker Compose.
+
+Conservar las evidencias bajo:
+
+- `reports/inc1-c/`
+- `specs/002-incident-assistant-mvp/evidence/inc1/`
+
+Limitar las correcciones automáticas de código a los ficheros afectados por este grupo.
+
+## 9. Restricciones
+
+- No implementar T015 ni tareas posteriores.
+- No implementar LLMProvider, agentes, CAG, orquestación ni nuevos endpoints RAG.
+- No adelantar migraciones.
+- No modificar el pipeline de ingesta.
+- No introducir frameworks o dependencias adicionales sin autorización.
+- No modificar la constitución ni el diseño aprobado.
+- No modificar los documentos ni tasks.md de 001.
+- No alterar prompts/.
+- No hacer commit.
+
+Marcar exclusivamente las tareas realmente implementadas, verificadas y completadas.
+
+## 10. Resultado esperado
+
+Informar de forma concisa de:
+
+1. Estado de T012–T014.
+2. Ficheros creados y modificados.
+3. Funcionalidades disponibles en Streamlit.
+4. Resultado de las pruebas focalizadas.
+5. Resultado de la regresión completa de 001 y 002.
+6. Resultado de Ruff y mypy.
+7. Resultado de las comprobaciones sobre el dataset de Mendeley.
+8. Resultado de la comprobación de procedencia sintética e indexación.
+9. Evidencias conservadas.
+10. Comandos exactos para levantar la aplicación.
+11. Comando para provisionar un usuario de demostración si todavía no existe.
+12. URL local de Streamlit.
+13. Guion de aceptación manual que debo ejecutar para completar T014.
+14. Riesgos y bloqueos pendientes.
+
+Detenerse después de I1-C, sin continuar automáticamente con el incremento 2.

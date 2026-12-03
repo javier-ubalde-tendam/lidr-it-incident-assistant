@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="5" failures="0" skipped="0" tests="5" time="0.700" timestamp="2026-12-03T08:52:34.367066+00:00" hostname="1d39eee92c58"><testcase classname="" name="tests.test_api_client" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/test_api_client.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_api_client.py:6: in &lt;module&gt;
+    from incident_ui.api_client import (
+E   ImportError: cannot import name 'ApiClient' from 'incident_ui.api_client' (/app/src/incident_ui/api_client.py). Did you mean: 'api_client'?</error></testcase><testcase classname="" name="tests.test_formatting" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/test_formatting.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_formatting.py:4: in &lt;module&gt;
+    from incident_ui.formatting import (
+E   ModuleNotFoundError: No module named 'incident_ui.formatting'</error></testcase><testcase classname="" name="tests.test_login" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/test_login.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_login.py:2: in &lt;module&gt;
+    from incident_ui.state import AuthSession
+E   ImportError: cannot import name 'AuthSession' from 'incident_ui.state' (/app/src/incident_ui/state.py)</error></testcase><testcase classname="" name="tests.test_tickets_view" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/test_tickets_view.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tickets_view.py:6: in &lt;module&gt;
+    from fake_api import (
+tests/fake_api.py:15: in &lt;module&gt;
+    from incident_ui.api_client import ApiClient
+E   ImportError: cannot import name 'ApiClient' from 'incident_ui.api_client' (/app/src/incident_ui/api_client.py). Did you mean: 'api_client'?</error></testcase><testcase classname="" name="tests.test_detail_view" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/test_detail_view.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_detail_view.py:6: in &lt;module&gt;
+    from fake_api import (
+tests/fake_api.py:15: in &lt;module&gt;
+    from incident_ui.api_client import ApiClient
+E   ImportError: cannot import name 'ApiClient' from 'incident_ui.api_client' (/app/src/incident_ui/api_client.py). Did you mean: 'api_client'?</error></testcase></testsuite></testsuites>

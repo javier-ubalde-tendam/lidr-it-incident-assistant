@@ -1,0 +1,152 @@
+{
+ "results": {
+  "login_wrong_generic": {
+   "ok": true,
+   "detail": [
+    "Credenciales no válidas."
+   ]
+  },
+  "login_ok_sidebar_name": {
+   "ok": true,
+   "detail": ""
+  },
+  "list_total_355": {
+   "ok": true,
+   "detail": 355
+  },
+  "list_page_label": {
+   "ok": true,
+   "detail": ""
+  },
+  "pagination_pages": {
+   "ok": true,
+   "detail": 15
+  },
+  "pagination_distinct_tickets": {
+   "ok": true,
+   "detail": 355
+  },
+  "catalog_values": {
+   "ok": true,
+   "detail": {
+    "categories": [
+     [
+      "Deployment",
+      9
+     ],
+     [
+      "HD Service",
+      9
+     ],
+     [
+      "Ticket",
+      337
+     ]
+    ],
+    "priorities": [
+     [
+      "Blocker",
+      21
+     ],
+     [
+      "High",
+      122
+     ],
+     [
+      "Highest",
+      51
+     ],
+     [
+      "Low",
+      9
+     ],
+     [
+      "Medium",
+      152
+     ]
+    ],
+    "teams": []
+   }
+  },
+  "catalog_teams_empty_disabled": {
+   "ok": true,
+   "detail": ""
+  },
+  "catalog_teams_caption": {
+   "ok": true,
+   "detail": ""
+  },
+  "filters_match_catalog_counts": {
+   "ok": true,
+   "detail": []
+  },
+  "filter_status_closed": {
+   "ok": true,
+   "detail": ""
+  },
+  "filter_status_new_empty": {
+   "ok": true,
+   "detail": ""
+  },
+  "filter_clear_restores": {
+   "ok": true,
+   "detail": ""
+  },
+  "filter_has_analysis_true_empty": {
+   "ok": true,
+   "detail": ""
+  },
+  "search_by_external_id": {
+   "ok": true,
+   "detail": ""
+  },
+  "detail_all_tickets_render": {
+   "ok": true,
+   "detail": []
+  },
+  "detail_stats": {
+   "ok": true,
+   "detail": {
+    "tickets": 355,
+    "with_resolution": 303,
+    "without_resolution": 52,
+    "imported_warning": 303,
+    "confirmed_by_technician_shown": 0,
+    "history_truncated": 35,
+    "with_ph_markers": 355,
+    "no_summary_message": 355,
+    "no_team_unavailable": 355,
+    "errors_shown": 0
+   }
+  },
+  "detail_resolution_split": {
+   "ok": true,
+   "detail": ""
+  },
+  "detail_imported_warnings_303": {
+   "ok": true,
+   "detail": ""
+  },
+  "detail_no_confirmed_shown": {
+   "ok": true,
+   "detail": ""
+  },
+  "click_opens_detail": {
+   "ok": true,
+   "detail": ""
+  },
+  "back_to_list": {
+   "ok": true,
+   "detail": ""
+  },
+  "logout_returns_to_login": {
+   "ok": true,
+   "detail": ""
+  },
+  "logout_token_revoked": {
+   "ok": true,
+   "detail": "NotAuthenticated"
+  }
+ },
+ "problems": []
+}
