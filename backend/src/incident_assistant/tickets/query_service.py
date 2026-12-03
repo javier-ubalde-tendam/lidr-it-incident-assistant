@@ -7,23 +7,29 @@ acepta desde el incremento 1 con su semántica real y nunca se ignora: mientras 
 filtros, sin consultar tablas que aún no existen.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import ColumnElement, func, or_, select
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import InstrumentedAttribute, Session, sessionmaker
 
 from incident_assistant.db.models.tickets import Ticket, TicketJournalEntry
 from incident_assistant.db.models.users import User
+from incident_assistant.db.session import StatementBudget, apply_statement_budget
 from incident_assistant.domain.errors import TicketNotFound
 from incident_assistant.resolutions.service import ResolutionService
 from incident_assistant.resolutions.views import ResolutionView
 from incident_assistant.tickets.views import (
+    HistoricalLabels,
+    HistoricalTicket,
     HistoryEntry,
+    HistoryPage,
     ResolutionSummary,
     TicketDetail,
     TicketListItem,
     TicketPage,
     TicketRecord,
+    TicketSnapshot,
     UserRef,
 )
 
@@ -52,6 +58,11 @@ def _escape_like(term: str) -> str:
     for special in (_LIKE_ESCAPE, "%", "_"):
         term = term.replace(special, f"{_LIKE_ESCAPE}{special}")
     return term
+
+
+def _normalized(column: InstrumentedAttribute[str | None]) -> ColumnElement[str | None]:
+    """Etiqueta con la normalización del catálogo (R-12): `btrim`, y vacío ⇒ `NULL`."""
+    return func.nullif(func.btrim(column), "")
 
 
 def _conditions(filters: TicketFilters) -> list[ColumnElement[bool]]:
@@ -174,6 +185,127 @@ class TicketQueryService:
             HistoryEntry(row.entry_type, row.author, row.entry_at, row.content)
             for row in session.execute(statement).scalars()
         ]
+
+    # --- Lecturas para agentes (T018): acotadas por presupuesto y sin etiquetas del analizado ----
+
+    def get_snapshot(
+        self, ticket_id: int, *, statement_budget: StatementBudget | None = None
+    ) -> TicketSnapshot:
+        """Ticket analizado sin categoría, prioridad ni equipo (D-12): no se leen ni se exponen."""
+        statement = select(
+            Ticket.source_system,
+            Ticket.external_id,
+            Ticket.short_description,
+            Ticket.description,
+            Ticket.summary,
+            Ticket.status,
+            Ticket.opened_at,
+        ).where(Ticket.id == ticket_id)
+        with self._session_factory() as session:
+            apply_statement_budget(session, statement_budget)
+            row = session.execute(statement).one_or_none()
+        if row is None:
+            raise TicketNotFound(ticket_id)
+        return TicketSnapshot(
+            id=ticket_id,
+            source_key=f"{row.source_system}:{row.external_id}",
+            short_description=row.short_description,
+            description=row.description,
+            summary=row.summary,
+            status=row.status,
+            opened_at=row.opened_at,
+        )
+
+    def get_historical_ticket(
+        self, ticket_id: int, *, statement_budget: StatementBudget | None = None
+    ) -> HistoricalTicket:
+        """Ticket antecedente con su asignación histórica normalizada (`btrim`, R-12)."""
+        statement = select(
+            Ticket.source_system,
+            Ticket.external_id,
+            Ticket.short_description,
+            Ticket.description,
+            Ticket.summary,
+            Ticket.status,
+            _normalized(Ticket.category).label("category"),
+            _normalized(Ticket.priority).label("priority"),
+            _normalized(Ticket.assignment_group).label("assignment_group"),
+            Ticket.opened_at,
+            Ticket.resolved_at,
+        ).where(Ticket.id == ticket_id)
+        with self._session_factory() as session:
+            apply_statement_budget(session, statement_budget)
+            row = session.execute(statement).one_or_none()
+        if row is None:
+            raise TicketNotFound(ticket_id)
+        return HistoricalTicket(
+            id=ticket_id,
+            source_key=f"{row.source_system}:{row.external_id}",
+            short_description=row.short_description,
+            description=row.description,
+            summary=row.summary,
+            status=row.status,
+            category=row.category,
+            priority=row.priority,
+            assignment_group=row.assignment_group,
+            opened_at=row.opened_at,
+            resolved_at=row.resolved_at,
+        )
+
+    def get_historical_labels(
+        self, ticket_ids: Sequence[int], *, statement_budget: StatementBudget | None = None
+    ) -> dict[int, HistoricalLabels]:
+        """Asignación histórica de antecedentes; los IDs inexistentes no figuran en el resultado."""
+        if not ticket_ids:
+            return {}
+        statement = select(
+            Ticket.id,
+            Ticket.status,
+            _normalized(Ticket.category).label("category"),
+            _normalized(Ticket.priority).label("priority"),
+            _normalized(Ticket.assignment_group).label("assignment_group"),
+        ).where(Ticket.id.in_(ticket_ids))
+        with self._session_factory() as session:
+            apply_statement_budget(session, statement_budget)
+            return {
+                row.id: HistoricalLabels(
+                    ticket_id=row.id,
+                    status=row.status,
+                    category=row.category,
+                    priority=row.priority,
+                    assignment_group=row.assignment_group,
+                )
+                for row in session.execute(statement)
+            }
+
+    def get_history(
+        self, ticket_id: int, limit: int, *, statement_budget: StatementBudget | None = None
+    ) -> HistoryPage:
+        """Las `limit` entradas más recientes del historial y el total existente."""
+        if not 1 <= limit <= HISTORY_LIMIT:
+            raise InvalidTicketQuery("Límite de historial fuera de rango.")
+        entries = (
+            select(TicketJournalEntry)
+            .where(TicketJournalEntry.ticket_id == ticket_id)
+            .order_by(TicketJournalEntry.entry_at.desc(), TicketJournalEntry.id.desc())
+            .limit(limit)
+        )
+        total = (
+            select(func.count())
+            .select_from(TicketJournalEntry)
+            .where(TicketJournalEntry.ticket_id == ticket_id)
+        )
+        with self._session_factory() as session:
+            apply_statement_budget(session, statement_budget)
+            if session.execute(select(Ticket.id).where(Ticket.id == ticket_id)).first() is None:
+                raise TicketNotFound(ticket_id)
+            return HistoryPage(
+                entries=[
+                    HistoryEntry(row.entry_type, row.author, row.entry_at, row.content)
+                    for row in session.execute(entries).scalars()
+                ],
+                total=int(session.execute(total).scalar_one()),
+            )
 
     def _summaries(self, views: list[ResolutionView]) -> list[ResolutionSummary]:
         author_ids = {v.confirmed_by_user_id for v in views if v.confirmed_by_user_id is not None}

@@ -62,6 +62,59 @@ class UserRef:
 
 
 @dataclass(frozen=True)
+class TicketSnapshot:
+    """Ticket analizado para el contexto y las herramientas de los agentes (D-12).
+
+    No tiene `category`, `priority` ni `assignment_group`: las etiquetas actuales del ticket no
+    llegan nunca a un agente, y la consulta que lo construye tampoco las lee.
+    """
+
+    id: int
+    source_key: str
+    short_description: str
+    description: str
+    summary: str | None
+    status: str
+    opened_at: datetime | None
+
+
+@dataclass(frozen=True)
+class HistoricalLabels:
+    """Asignación histórica normalizada (`btrim`; vacío ⇒ `None`) de un ticket antecedente."""
+
+    ticket_id: int
+    status: str
+    category: str | None
+    priority: str | None
+    assignment_group: str | None
+
+
+@dataclass(frozen=True)
+class HistoricalTicket:
+    """Ticket antecedente completo, con su asignación histórica normalizada."""
+
+    id: int
+    source_key: str
+    short_description: str
+    description: str
+    summary: str | None
+    status: str
+    category: str | None
+    priority: str | None
+    assignment_group: str | None
+    opened_at: datetime | None
+    resolved_at: datetime | None
+
+
+@dataclass(frozen=True)
+class HistoryPage:
+    """Últimas entradas del historial (más recientes primero) y el total existente."""
+
+    entries: list[HistoryEntry]
+    total: int
+
+
+@dataclass(frozen=True)
 class ResolutionSummary:
     resolution_id: int
     provenance: Literal["imported", "technician_confirmed"]

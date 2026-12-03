@@ -1,0 +1,1 @@
+﻿OPENAI_API_KEY ausente en el servicio test (comprobado sin imprimir su valor): True

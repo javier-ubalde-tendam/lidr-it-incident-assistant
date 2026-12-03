@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.194" timestamp="2026-12-03T12:16:04.704579+00:00" hostname="9ea04e25f4ef"><testcase classname="" name="tests.unit.agents.test_runner" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/agents/test_runner.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/agents/test_runner.py:19: in &lt;module&gt;
+    from incident_assistant.agents.runner import AgentRunner
+E   ModuleNotFoundError: No module named 'incident_assistant.agents.runner'</error></testcase></testsuite></testsuites>

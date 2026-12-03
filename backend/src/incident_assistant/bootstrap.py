@@ -3,7 +3,10 @@
 Las CLIs aceptan `main(argv, deps: AppDependencies | None = None)` para que los tests inyecten la
 base de datos de prueba y el proveedor determinista sin *monkeypatching*; la API recibe las mismas
 dependencias en `create_app(deps)`. El proveedor de embeddings se construye de forma perezosa:
-nunca en dry-run, con `--no-index` ni en importaciones sin nada que indexar.
+nunca en dry-run, con `--no-index` ni en importaciones sin nada que indexar. Las dependencias de
+agentes (herramientas, `ToolExecutor`, `AgentRunner`, contexto y validación) se componen con las
+mismas factorías perezosas: inicializarlas no construye clientes ni exige claves. El orquestador
+del análisis se compone en T026.
 """
 
 from dataclasses import dataclass
@@ -14,6 +17,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from incident_assistant.agents.runner import AgentRunner
 from incident_assistant.auth.admin import UserAdminService
 from incident_assistant.auth.hashing import ScryptParams
 from incident_assistant.auth.service import AuthService
@@ -23,6 +27,7 @@ from incident_assistant.domain.eligibility import EligibilityPolicy
 from incident_assistant.embeddings.chunker import Chunker
 from incident_assistant.embeddings.providers.base import EmbeddingProvider
 from incident_assistant.embeddings.providers.factory import (
+    build_agent_embedding_provider,
     build_embedding_provider,
     configured_model_id,
 )
@@ -36,12 +41,20 @@ from incident_assistant.ingestion.repositories.journal import JournalRepository
 from incident_assistant.ingestion.repositories.resolutions import ResolutionRepository
 from incident_assistant.ingestion.repositories.tickets import TicketRepository
 from incident_assistant.ingestion.service import IngestionService
+from incident_assistant.llm.base import LLMProvider
+from incident_assistant.llm.factory import build_llm_provider
+from incident_assistant.orchestration.audit import AuditRepository
+from incident_assistant.orchestration.context import ContextService
+from incident_assistant.orchestration.validation import ValidationService
 from incident_assistant.protection.protector import DataProtector
 from incident_assistant.resolutions.service import ResolutionService
 from incident_assistant.retrieval.service import RetrievalService
 from incident_assistant.ticket_lookup import TicketLookup
 from incident_assistant.tickets.catalog import CatalogService
 from incident_assistant.tickets.query_service import TicketQueryService
+from incident_assistant.tools.contracts import build_tool_specs
+from incident_assistant.tools.executor import ToolExecutor
+from incident_assistant.tools.implementations import ToolImplementations
 
 FALLBACK_APP_VERSION = "0.0.0"
 
@@ -61,6 +74,14 @@ class AppDependencies:
     user_admin: UserAdminService
     catalog_service: CatalogService
     ticket_query_service: TicketQueryService
+    # Agentes (I2-B): construidos de forma perezosa; sin orquestador hasta T026.
+    agent_retrieval_service: RetrievalService
+    llm_provider: LLMProvider | None
+    tool_executor: ToolExecutor
+    context_service: ContextService
+    validation_service: ValidationService
+    audit_repository: AuditRepository
+    agent_runner: AgentRunner | None
 
     def close(self) -> None:
         self.engine.dispose()
@@ -82,6 +103,21 @@ def build_lazy_embedding_provider(settings: Settings) -> EmbeddingProvider | Non
         model_id=model_id,
         dimensions=settings.embedding_dimensions,
         factory=lambda: build_embedding_provider(settings),
+    )
+
+
+def build_lazy_agent_embedding_provider(settings: Settings) -> EmbeddingProvider | None:
+    """Proveedor de embeddings de las herramientas de agentes (sin reintentos, timeout propio).
+
+    Perezoso como el de importación: no se construye ni exige la clave hasta la primera búsqueda.
+    """
+    model_id = configured_model_id(settings)
+    if model_id is None:
+        return None
+    return LazyEmbeddingProvider(
+        model_id=model_id,
+        dimensions=settings.embedding_dimensions,
+        factory=lambda: build_agent_embedding_provider(settings),
     )
 
 
@@ -177,6 +213,51 @@ def build_auth_service(settings: Settings, session_factory: sessionmaker[Session
     )
 
 
+def build_tool_executor(
+    settings: Settings,
+    *,
+    tickets: TicketQueryService,
+    catalog: CatalogService,
+    retrieval: RetrievalService,
+    protector: DataProtector,
+) -> ToolExecutor:
+    """Executor de herramientas de solo lectura sobre los servicios reutilizados."""
+    return ToolExecutor(
+        implementations=ToolImplementations(
+            tickets=tickets,
+            catalog=catalog,
+            retrieval=retrieval,
+            protector=protector,
+            # El valor por defecto de la herramienta nunca supera el máximo de agentes.
+            default_top_k=min(settings.search_default_top_k, settings.agent_search_max_top_k),
+        ),
+        specs=build_tool_specs(agent_search_max_top_k=settings.agent_search_max_top_k),
+        protector=protector,
+        result_max_chars=settings.tool_result_max_chars,
+        db_timeout_seconds=settings.tool_db_timeout_seconds,
+        embedding_timeout_seconds=settings.agent_embedding_timeout_seconds,
+    )
+
+
+def build_agent_runner(
+    settings: Settings,
+    executor: ToolExecutor,
+    llm_provider: LLMProvider | None,
+    protector: DataProtector,
+) -> AgentRunner | None:
+    """Motor de agentes; `None` con `LLM_PROVIDER=none` (no hay modelo con el que ejecutarlo)."""
+    if llm_provider is None:
+        return None
+    return AgentRunner(
+        llm_provider,
+        executor,
+        protector=protector,
+        llm_timeout_seconds=settings.llm_timeout_seconds,
+        llm_max_attempts=settings.llm_max_attempts,
+        pricing=settings.llm_pricing,
+    )
+
+
 def build_dependencies(
     settings: Settings, *, embedding_provider: EmbeddingProvider | None = None
 ) -> AppDependencies:
@@ -189,6 +270,13 @@ def build_dependencies(
         if embedding_provider is not None
         else build_lazy_embedding_provider(settings)
     )
+    # Las herramientas de agentes usan un proveedor propio (timeout acotado y sin reintentos);
+    # un proveedor inyectado (tests) sustituye a ambos.
+    agent_provider = (
+        embedding_provider
+        if embedding_provider is not None
+        else build_lazy_agent_embedding_provider(settings)
+    )
     embedding_service = build_embedding_service(
         settings,
         session_factory,
@@ -198,6 +286,19 @@ def build_dependencies(
     )
     ticket_lookup = TicketLookup(session_factory)
     resolution_service = ResolutionService(session_factory, ticket_lookup)
+    catalog_service = CatalogService(session_factory)
+    ticket_query_service = TicketQueryService(session_factory, resolution_service)
+    agent_retrieval_service = build_retrieval_service(
+        settings, session_factory, protector=protector, provider=agent_provider
+    )
+    llm_provider = build_llm_provider(settings)
+    tool_executor = build_tool_executor(
+        settings,
+        tickets=ticket_query_service,
+        catalog=catalog_service,
+        retrieval=agent_retrieval_service,
+        protector=protector,
+    )
     return AppDependencies(
         settings=settings,
         engine=engine,
@@ -214,6 +315,13 @@ def build_dependencies(
         resolution_service=resolution_service,
         auth_service=build_auth_service(settings, session_factory),
         user_admin=UserAdminService(session_factory, scrypt_params=scrypt_params(settings)),
-        catalog_service=CatalogService(session_factory),
-        ticket_query_service=TicketQueryService(session_factory, resolution_service),
+        catalog_service=catalog_service,
+        ticket_query_service=ticket_query_service,
+        agent_retrieval_service=agent_retrieval_service,
+        llm_provider=llm_provider,
+        tool_executor=tool_executor,
+        context_service=ContextService(protector),
+        validation_service=ValidationService(),
+        audit_repository=AuditRepository(session_factory),
+        agent_runner=build_agent_runner(settings, tool_executor, llm_provider, protector),
     )

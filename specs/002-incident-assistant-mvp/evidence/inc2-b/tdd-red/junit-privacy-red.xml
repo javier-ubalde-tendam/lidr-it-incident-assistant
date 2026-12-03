@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="2" time="0.881" timestamp="2026-12-03T13:50:59.961760+00:00" hostname="e21f286b8313"><testcase classname="" name="tests.unit.tickets.test_catalog_protection" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/tickets/test_catalog_protection.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/tickets/test_catalog_protection.py:13: in &lt;module&gt;
+    from incident_assistant.tickets.catalog import (
+E   ImportError: cannot import name 'without_sensitive_values' from 'incident_assistant.tickets.catalog' (/app/src/incident_assistant/tickets/catalog.py)</error></testcase><testcase classname="" name="tests.unit.agents.test_outbound_privacy" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/agents/test_outbound_privacy.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/agents/test_outbound_privacy.py:25: in &lt;module&gt;
+    from incident_assistant.tickets.catalog import CatalogEntry, without_sensitive_values
+E   ImportError: cannot import name 'without_sensitive_values' from 'incident_assistant.tickets.catalog' (/app/src/incident_assistant/tickets/catalog.py)</error></testcase></testsuite></testsuites>

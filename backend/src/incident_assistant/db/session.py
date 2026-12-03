@@ -1,10 +1,18 @@
 import math
+from collections.abc import Callable
 
 import psycopg.errors
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, sessionmaker
+
+# Segundos disponibles para la siguiente consulta (p. ej. `min(TOOL_DB_TIMEOUT_SECONDS, restante)`).
+StatementBudget = Callable[[], float]
+
+
+class StatementBudgetExhausted(Exception):
+    """No queda presupuesto temporal para iniciar la consulta."""
 
 
 def create_db_engine(database_url: str | URL) -> Engine:
@@ -26,6 +34,20 @@ def apply_statement_timeout(session: Session, seconds: float) -> None:
         raise ValueError("El plazo de la consulta debe ser un número positivo de segundos")
     milliseconds = max(1, math.ceil(seconds * 1000))
     session.execute(text(f"SET LOCAL statement_timeout = {milliseconds}"))
+
+
+def apply_statement_budget(session: Session, budget: StatementBudget | None) -> None:
+    """Aplica el presupuesto de la consulta (si lo hay) antes de ejecutarla.
+
+    Sin presupuesto (`None`) no cambia nada, de modo que los servicios de 001 conservan su
+    comportamiento. Con presupuesto agotado la consulta no se inicia (`StatementBudgetExhausted`).
+    """
+    if budget is None:
+        return
+    seconds = budget()
+    if seconds <= 0:
+        raise StatementBudgetExhausted
+    apply_statement_timeout(session, seconds)
 
 
 def is_statement_timeout(error: DBAPIError) -> bool:

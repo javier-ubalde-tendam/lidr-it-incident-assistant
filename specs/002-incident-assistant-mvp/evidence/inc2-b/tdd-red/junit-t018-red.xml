@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="5" failures="0" skipped="0" tests="5" time="1.290" timestamp="2026-12-03T11:58:45.915507+00:00" hostname="e9287ce10d05"><testcase classname="" name="tests.unit.llm.test_strict_schema" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/llm/test_strict_schema.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/llm/test_strict_schema.py:13: in &lt;module&gt;
+    from incident_assistant.llm.schema import strict_json_schema
+E   ModuleNotFoundError: No module named 'incident_assistant.llm.schema'</error></testcase><testcase classname="" name="tests.unit.tools.test_contracts" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/tools/test_contracts.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/tools/test_contracts.py:13: in &lt;module&gt;
+    from incident_assistant.tools.contracts import (
+E   ModuleNotFoundError: No module named 'incident_assistant.tools'</error></testcase><testcase classname="" name="tests.unit.tools.test_implementations" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/tools/test_implementations.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/tools/test_implementations.py:13: in &lt;module&gt;
+    from incident_assistant.db.session import StatementBudget
+E   ImportError: cannot import name 'StatementBudget' from 'incident_assistant.db.session' (/app/src/incident_assistant/db/session.py)</error></testcase><testcase classname="" name="tests.unit.retrieval.test_statement_budget" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/retrieval/test_statement_budget.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/retrieval/test_statement_budget.py:13: in &lt;module&gt;
+    from incident_assistant.db.session import StatementBudgetExhausted
+E   ImportError: cannot import name 'StatementBudgetExhausted' from 'incident_assistant.db.session' (/app/src/incident_assistant/db/session.py)</error></testcase><testcase classname="" name="tests.integration.test_tools_real_services" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/test_tools_real_services.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_tools_real_services.py:17: in &lt;module&gt;
+    from incident_assistant.bootstrap import (
+E   ImportError: cannot import name 'build_lazy_agent_embedding_provider' from 'incident_assistant.bootstrap' (/app/src/incident_assistant/bootstrap.py)</error></testcase></testsuite></testsuites>

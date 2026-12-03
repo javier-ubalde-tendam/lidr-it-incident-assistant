@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from incident_assistant.db.base import EMBEDDING_VECTOR_DIMENSIONS
 from incident_assistant.db.models.index import IndexChunk
 from incident_assistant.db.models.tickets import Ticket
+from incident_assistant.db.session import StatementBudget, apply_statement_budget
 from incident_assistant.domain.errors import TicketNotFound
 from incident_assistant.embeddings.providers.base import (
     EmbeddingProvider,
@@ -55,11 +56,17 @@ class RetrievalService:
         self._min_similarity = min_similarity
         self._excerpt_chars = excerpt_chars
 
-    def search(self, request: SearchRequest) -> SearchResponse:
-        """Raises `InvalidSearchRequest`, `TicketNotFound` o `EmbeddingProviderError`."""
+    def search(
+        self, request: SearchRequest, *, statement_budget: StatementBudget | None = None
+    ) -> SearchResponse:
+        """Raises `InvalidSearchRequest`, `TicketNotFound` o `EmbeddingProviderError`.
+
+        `statement_budget` (opcional, solo agentes) acota cada consulta SQL con `SET LOCAL
+        statement_timeout`; sin él el comportamiento de 001 no cambia.
+        """
         top_k = self._effective_top_k(request)
         min_similarity = self._effective_min_similarity(request)
-        query_text = self._query_text(request)
+        query_text = self._query_text(request, statement_budget)
         provider = self._provider
         if provider is None:
             raise EmbeddingProviderNotConfigured("El proveedor de embeddings no está configurado.")
@@ -74,6 +81,7 @@ class RetrievalService:
             exclude_ticket_id=request.ticket_id,
             top_k=top_k,
             min_similarity=min_similarity,
+            statement_budget=statement_budget,
         )
         return SearchResponse(
             status="results" if results else "no_results",
@@ -100,19 +108,20 @@ class RetrievalService:
             raise InvalidSearchRequest("min_similarity debe estar entre 0 y 1.")
         return threshold
 
-    def _query_text(self, request: SearchRequest) -> str:
+    def _query_text(self, request: SearchRequest, statement_budget: StatementBudget | None) -> str:
         if (request.text is None) == (request.ticket_id is None):
             raise InvalidSearchRequest("Indica exactamente uno de text o ticket_id.")
         if request.ticket_id is not None:
-            return self._ticket_query_text(request.ticket_id)
+            return self._ticket_query_text(request.ticket_id, statement_budget)
         assert request.text is not None
         text = self._protect(request.text)
         if not text:
             raise InvalidSearchRequest("El texto de la consulta está vacío.")
         return text
 
-    def _ticket_query_text(self, ticket_id: int) -> str:
+    def _ticket_query_text(self, ticket_id: int, statement_budget: StatementBudget | None) -> str:
         with self._session_factory() as session:
+            apply_statement_budget(session, statement_budget)
             row = session.execute(
                 select(Ticket.summary, Ticket.description).where(Ticket.id == ticket_id)
             ).one_or_none()
@@ -134,6 +143,7 @@ class RetrievalService:
         exclude_ticket_id: int | None,
         top_k: int,
         min_similarity: float | None,
+        statement_budget: StatementBudget | None,
     ) -> list[SimilarTicket]:
         distance = IndexChunk.embedding.cosine_distance(vector)
         candidates = (
@@ -175,6 +185,7 @@ class RetrievalService:
         if min_similarity is not None:
             statement = statement.where(similarity >= Decimal(str(min_similarity)))
         with self._session_factory() as session:
+            apply_statement_budget(session, statement_budget)
             rows = session.execute(statement).all()
         return [
             SimilarTicket(
