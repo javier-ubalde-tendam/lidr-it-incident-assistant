@@ -1,0 +1,64 @@
+{
+  "catalog_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "estimated_cost_usd": null,
+  "evidence_situation": "search_failed",
+  "has_valid_team_proposal": false,
+  "history_fingerprint": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+  "input_tokens": 600,
+  "investigation": {
+    "estimated_cost_usd": null,
+    "input_tokens": 300,
+    "iterations": 3,
+    "model_returned": "gpt-6-luna-fake",
+    "output_tokens": 150,
+    "reason": null,
+    "repair_attempts": 0,
+    "status": "completed",
+    "tool_calls": 2
+  },
+  "investigation_result": {
+    "evidence_level": "insufficient",
+    "evidence_situation": "search_failed",
+    "insufficient_evidence_explanation": "El servicio de búsqueda no estuvo disponible.",
+    "possible_causes": [],
+    "precedents": [],
+    "steps": []
+  },
+  "output_tokens": 300,
+  "sources": [],
+  "status": "completed",
+  "status_reason": null,
+  "ticket_fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "ticket_id": 100,
+  "triage": {
+    "estimated_cost_usd": null,
+    "input_tokens": 300,
+    "iterations": 3,
+    "model_returned": "gpt-6-luna-fake",
+    "output_tokens": 150,
+    "reason": null,
+    "repair_attempts": 0,
+    "status": "completed",
+    "tool_calls": 2
+  },
+  "triage_result": {
+    "category": {
+      "justification": "No hay base suficiente.",
+      "value": null
+    },
+    "missing_information": [
+      "No hay antecedentes consultables."
+    ],
+    "precedent_ticket_ids": [],
+    "priority": {
+      "justification": "No hay base suficiente.",
+      "value": null
+    },
+    "summary": "La VPN corporativa no conecta.",
+    "team": {
+      "justification": "No hay base suficiente.",
+      "value": null
+    },
+    "uncertainties": []
+  }
+}

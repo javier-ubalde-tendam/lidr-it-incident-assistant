@@ -1,0 +1,150 @@
+{
+  "catalog_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "estimated_cost_usd": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "has_valid_team_proposal": false,
+  "history_fingerprint": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+  "input_tokens": 300,
+  "investigation": {
+    "estimated_cost_usd": null,
+    "input_tokens": 300,
+    "iterations": 3,
+    "model_returned": "gpt-6-luna-fake",
+    "output_tokens": 150,
+    "reason": null,
+    "repair_attempts": 0,
+    "status": "completed",
+    "tool_calls": 2
+  },
+  "investigation_result": {
+    "evidence_level": "sufficient",
+    "evidence_situation": "relevant_with_resolutions",
+    "insufficient_evidence_explanation": null,
+    "possible_causes": [
+      {
+        "citations": [
+          {
+            "kind": "ticket",
+            "ticket_id": 11
+          }
+        ],
+        "description": "Caché del cliente VPN dañada."
+      }
+    ],
+    "precedents": [
+      {
+        "relevance": "relevant",
+        "relevance_reason": "Mismo síntoma.",
+        "ticket_id": 11
+      },
+      {
+        "relevance": "not_relevant",
+        "relevance_reason": "Otro sistema.",
+        "ticket_id": 12
+      }
+    ],
+    "steps": [
+      {
+        "citations": [
+          {
+            "kind": "resolution",
+            "origin": "imported",
+            "provenance": "imported",
+            "resolution_id": 5,
+            "source_validation_status": null,
+            "ticket_id": 11,
+            "validation_status": "not_validated_by_technician",
+            "version_no": 1
+          }
+        ],
+        "description": "Reinstalar el cliente VPN.",
+        "quoted_reference": null
+      }
+    ]
+  },
+  "output_tokens": 150,
+  "sources": [
+    {
+      "cited": true,
+      "delivered_to": [
+        "investigator"
+      ],
+      "delivered_truncated": false,
+      "excerpt": "extracto 11",
+      "historical_category": "Red",
+      "historical_priority": null,
+      "historical_team": "Network Support",
+      "matched_unit_type": "description",
+      "origin": null,
+      "provenance": null,
+      "relevance": "relevant",
+      "resolution_id": null,
+      "similarity": 0.9,
+      "source_kind": "precedent",
+      "source_validation_status": null,
+      "ticket_id": 11,
+      "validation_status": null,
+      "version_no": null
+    },
+    {
+      "cited": false,
+      "delivered_to": [
+        "investigator"
+      ],
+      "delivered_truncated": false,
+      "excerpt": "extracto 12",
+      "historical_category": "Red",
+      "historical_priority": null,
+      "historical_team": "Network Support",
+      "matched_unit_type": "description",
+      "origin": null,
+      "provenance": null,
+      "relevance": "not_relevant",
+      "resolution_id": null,
+      "similarity": 0.9,
+      "source_kind": "precedent",
+      "source_validation_status": null,
+      "ticket_id": 12,
+      "validation_status": null,
+      "version_no": null
+    },
+    {
+      "cited": true,
+      "delivered_to": [
+        "investigator"
+      ],
+      "delivered_truncated": false,
+      "excerpt": null,
+      "historical_category": null,
+      "historical_priority": null,
+      "historical_team": null,
+      "matched_unit_type": null,
+      "origin": "imported",
+      "provenance": "imported",
+      "relevance": null,
+      "resolution_id": 5,
+      "similarity": null,
+      "source_kind": "resolution",
+      "source_validation_status": null,
+      "ticket_id": 11,
+      "validation_status": "not_validated_by_technician",
+      "version_no": 1
+    }
+  ],
+  "status": "partially_completed",
+  "status_reason": "llm_unavailable",
+  "ticket_fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "ticket_id": 100,
+  "triage": {
+    "estimated_cost_usd": null,
+    "input_tokens": 0,
+    "iterations": 2,
+    "model_returned": null,
+    "output_tokens": 0,
+    "reason": "llm_unavailable",
+    "repair_attempts": 0,
+    "status": "failed",
+    "tool_calls": 0
+  },
+  "triage_result": null
+}

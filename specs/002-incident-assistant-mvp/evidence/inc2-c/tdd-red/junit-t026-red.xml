@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="4" failures="0" skipped="0" tests="4" time="1.846" timestamp="2026-12-04T11:32:43.870699+00:00" hostname="dc1773f4cd01"><testcase classname="" name="tests.unit.test_history_fingerprint" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/test_history_fingerprint.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_history_fingerprint.py:13: in &lt;module&gt;
+    from incident_assistant.domain.fingerprints import history_fingerprint
+E   ImportError: cannot import name 'history_fingerprint' from 'incident_assistant.domain.fingerprints' (/app/src/incident_assistant/domain/fingerprints.py)</error></testcase><testcase classname="" name="tests.unit.orchestration.test_orchestrator" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/orchestration/test_orchestrator.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/orchestration/test_orchestrator.py:19: in &lt;module&gt;
+    from incident_assistant.orchestration.repository import AnalysisInProgress
+E   ModuleNotFoundError: No module named 'incident_assistant.orchestration.repository'</error></testcase><testcase classname="" name="tests.unit.orchestration.test_label_leakage" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/orchestration/test_label_leakage.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/orchestration/test_label_leakage.py:31: in &lt;module&gt;
+    from tests.support.orchestrator_rig import OrchestratorRig
+tests/support/orchestrator_rig.py:15: in &lt;module&gt;
+    from incident_assistant.orchestration.detail import AnalysisDetail
+E   ModuleNotFoundError: No module named 'incident_assistant.orchestration.detail'</error></testcase><testcase classname="" name="tests.integration.test_analysis_repository" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/integration/test_analysis_repository.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_analysis_repository.py:37: in &lt;module&gt;
+    from incident_assistant.domain.fingerprints import history_fingerprint
+E   ImportError: cannot import name 'history_fingerprint' from 'incident_assistant.domain.fingerprints' (/app/src/incident_assistant/domain/fingerprints.py)</error></testcase></testsuite></testsuites>

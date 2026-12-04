@@ -1,9 +1,10 @@
-"""Implementación de las herramientas de lectura de los agentes (agents-and-tools.md §3; T018).
+"""Implementación de las herramientas de lectura de los agentes (agents-and-tools.md §3; T018-T024).
 
-Solo lectura: delegan en `TicketQueryService`, `CatalogService` y un `RetrievalService` dedicado
-(con el proveedor de embeddings de agentes) y nunca escriben. La protección de datos, el truncado,
-la autorización y la traza son responsabilidad del `ToolExecutor` (T019); aquí se construye el
-resultado funcional y se distinguen sus tres situaciones de búsqueda:
+Solo lectura: delegan en `TicketQueryService`, `CatalogService`, `ResolutionService` y un
+`RetrievalService` dedicado (con el proveedor de embeddings de agentes) y nunca escriben. La
+protección de datos, el truncado, la autorización y la traza son responsabilidad del
+`ToolExecutor` (T019); aquí se construye el resultado funcional y se distinguen sus tres
+situaciones de búsqueda:
 
 - ejecutada con resultados (`results`) o sin ellos (`no_results`);
 - **no disponible o fallida** (`ToolFailure` con `search_unavailable`): un proveedor desactivado o
@@ -19,6 +20,7 @@ from incident_assistant.domain.errors import TicketNotFound
 from incident_assistant.embeddings.providers.base import EmbeddingProviderError
 from incident_assistant.embeddings.providers.lazy import EmbeddingProviderNotConfigured
 from incident_assistant.protection.protector import DataProtector
+from incident_assistant.resolutions.views import ResolutionLookup, ResolutionView
 from incident_assistant.retrieval.models import (
     InvalidSearchRequest,
     SearchRequest,
@@ -42,8 +44,11 @@ from incident_assistant.tools.contracts import (
     GetTicketArgs,
     GetTicketHistoryArgs,
     GetTicketHistoryResult,
+    GetTicketResolutionsArgs,
+    GetTicketResolutionsResult,
     HistoryEntryData,
     PrecedentTicketData,
+    ResolutionData,
     SearchSimilarTicketsArgs,
     SearchSimilarTicketsResult,
     SimilarTicketData,
@@ -96,6 +101,12 @@ class CatalogReader(Protocol):
     def current(self, *, statement_budget: StatementBudget | None = None) -> Catalog: ...
 
 
+class ResolutionReader(Protocol):
+    def get_ticket_resolutions(
+        self, ticket_id: int, *, statement_budget: StatementBudget | None = None
+    ) -> ResolutionLookup: ...
+
+
 class SimilarTicketSearch(Protocol):
     def search(
         self, request: SearchRequest, *, statement_budget: StatementBudget | None = None
@@ -111,6 +122,15 @@ class ToolContext:
 
 
 @dataclass(frozen=True)
+class RetrievedResolution:
+    """Versión vigente recuperada, con su identificador interno (`analysis_sources`)."""
+
+    ticket_id: int
+    version_id: int
+    data: ResolutionData
+
+
+@dataclass(frozen=True)
 class ToolOutput:
     result: ToolResult
     result_status: str
@@ -120,6 +140,7 @@ class ToolOutput:
     # Antecedentes recuperados (antes de protección y truncado): el executor decide cuáles se
     # entregan al modelo y solo esos pueden citarse.
     retrieved: tuple[SimilarTicketData, ...] = ()
+    retrieved_resolutions: tuple[RetrievedResolution, ...] = ()
 
 
 def _expect[Arguments: ToolArguments](
@@ -139,10 +160,12 @@ class ToolImplementations:
         retrieval: SimilarTicketSearch,
         protector: DataProtector,
         default_top_k: int,
+        resolutions: ResolutionReader | None = None,
     ) -> None:
         self._tickets = tickets
         self._catalog = catalog
         self._retrieval = retrieval
+        self._resolutions = resolutions
         self._protector = protector
         self._default_top_k = default_top_k
 
@@ -158,7 +181,34 @@ class ToolImplementations:
                 return self._get_catalog(context)
             case "search_similar_tickets":
                 return self._search(_expect(arguments, SearchSimilarTicketsArgs), context)
+            case "get_ticket_resolutions":
+                return self._get_resolutions(_expect(arguments, GetTicketResolutionsArgs), context)
         raise ValueError(f"Herramienta no implementada: {name}")
+
+    # --- get_ticket_resolutions -----------------------------------------------------------------
+
+    def _get_resolutions(
+        self, arguments: GetTicketResolutionsArgs, context: ToolContext
+    ) -> ToolOutput:
+        """Resoluciones vigentes por ID (SQL, nunca búsqueda vectorial) con su procedencia.
+
+        `no_resolutions` es un resultado ejecutado; un fallo de la consulta se propaga como error
+        codificado y nunca se convierte en «sin resoluciones».
+        """
+        if self._resolutions is None:
+            raise ToolFailure("tool_not_available")
+        try:
+            lookup = self._resolutions.get_ticket_resolutions(
+                arguments.ticket_id, statement_budget=context.statement_budget
+            )
+        except TicketNotFound:
+            raise ToolFailure("ticket_not_found", "not_found") from None
+        if lookup.status == "ticket_not_found":
+            raise ToolFailure("ticket_not_found", "not_found")
+        retrieved = tuple(_retrieved_resolution(arguments.ticket_id, v) for v in lookup.resolutions)
+        status: Literal["found", "no_resolutions"] = "found" if retrieved else "no_resolutions"
+        result = GetTicketResolutionsResult(status=status, resolutions=[r.data for r in retrieved])
+        return ToolOutput(result, status, len(retrieved), retrieved_resolutions=retrieved)
 
     # --- get_ticket / get_ticket_history / get_catalog -------------------------------------------
 
@@ -300,6 +350,23 @@ class ToolImplementations:
 
 def _values(entries: list[CatalogEntry]) -> list[CatalogValueData]:
     return [CatalogValueData(value=e.value, ticket_count=e.ticket_count) for e in entries]
+
+
+def _retrieved_resolution(ticket_id: int, view: ResolutionView) -> RetrievedResolution:
+    if view.version_id is None:
+        raise ValueError("La resolución recuperada no identifica su versión.")
+    data = ResolutionData(
+        resolution_id=view.resolution_id,
+        version_no=view.version_no,
+        provenance=view.provenance,
+        validation_status=view.validation_status,
+        source_validation_status=view.source_validation_status,
+        solution_text=view.solution_text,
+        diagnosis=view.diagnosis,
+        steps_text=view.steps_text,
+        notes=view.notes,
+    )
+    return RetrievedResolution(ticket_id=ticket_id, version_id=view.version_id, data=data)
 
 
 def _search_output(

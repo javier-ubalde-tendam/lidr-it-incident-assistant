@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="2" time="0.218" timestamp="2026-12-04T11:16:08.209276+00:00" hostname="a05ef931c000"><testcase classname="" name="tests.unit.tools.test_get_ticket_resolutions" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/tools/test_get_ticket_resolutions.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/tools/test_get_ticket_resolutions.py:14: in &lt;module&gt;
+    from incident_assistant.tools.contracts import GetTicketResolutionsResult
+E   ImportError: cannot import name 'GetTicketResolutionsResult' from 'incident_assistant.tools.contracts' (/app/src/incident_assistant/tools/contracts.py)</error></testcase><testcase classname="" name="tests.unit.agents.test_investigator_spec" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/agents/test_investigator_spec.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/agents/test_investigator_spec.py:16: in &lt;module&gt;
+    from incident_assistant.agents.investigator import (
+E   ModuleNotFoundError: No module named 'incident_assistant.agents.investigator'</error></testcase></testsuite></testsuites>

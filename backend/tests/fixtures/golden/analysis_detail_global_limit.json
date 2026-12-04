@@ -1,0 +1,38 @@
+{
+  "catalog_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "estimated_cost_usd": null,
+  "evidence_situation": null,
+  "has_valid_team_proposal": false,
+  "history_fingerprint": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+  "input_tokens": 100,
+  "investigation": {
+    "estimated_cost_usd": null,
+    "input_tokens": 0,
+    "iterations": 0,
+    "model_returned": null,
+    "output_tokens": 0,
+    "reason": "analysis_timeout",
+    "repair_attempts": 0,
+    "status": "limit_reached",
+    "tool_calls": 0
+  },
+  "investigation_result": null,
+  "output_tokens": 50,
+  "sources": [],
+  "status": "limit_reached",
+  "status_reason": "analysis_timeout",
+  "ticket_fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "ticket_id": 100,
+  "triage": {
+    "estimated_cost_usd": null,
+    "input_tokens": 100,
+    "iterations": 1,
+    "model_returned": "gpt-6-luna-fake",
+    "output_tokens": 50,
+    "reason": "analysis_timeout",
+    "repair_attempts": 0,
+    "status": "limit_reached",
+    "tool_calls": 1
+  },
+  "triage_result": null
+}

@@ -18,7 +18,12 @@ from incident_assistant.protection.protector import DataProtector
 from incident_assistant.tools.contracts import build_tool_specs
 from incident_assistant.tools.executor import ToolExecutor, ToolResultEnvelope
 from incident_assistant.tools.implementations import ToolImplementations
-from tests.support.fake_tool_services import FakeCatalog, FakeRetrieval, FakeTickets
+from tests.support.fake_tool_services import (
+    FakeCatalog,
+    FakeResolutions,
+    FakeRetrieval,
+    FakeTickets,
+)
 
 ANALYZED = 100
 RESULT_MAX_CHARS = 6000
@@ -57,6 +62,7 @@ class Harness:
     tickets: FakeTickets = field(default_factory=FakeTickets)
     catalog: FakeCatalog = field(default_factory=FakeCatalog)
     retrieval: FakeRetrieval = field(default_factory=FakeRetrieval)
+    resolutions: FakeResolutions = field(default_factory=FakeResolutions)
     audit: RecordingAudit = field(default_factory=RecordingAudit)
     clock: Clock = field(default_factory=Clock)
 
@@ -78,6 +84,7 @@ class Harness:
                 tickets=self.tickets,  # type: ignore[arg-type]
                 catalog=self.catalog,  # type: ignore[arg-type]
                 retrieval=self.retrieval,  # type: ignore[arg-type]
+                resolutions=self.resolutions,  # type: ignore[arg-type]
                 protector=DataProtector(),
                 default_top_k=5,
             ),
@@ -107,3 +114,6 @@ class Harness:
             {"query_source": "analyzed_ticket", "query_text": None, "top_k": top_k},
             agent=agent,
         )
+
+    def resolutions_of(self, ticket_id: int, *, agent: str = "investigator") -> ToolResultEnvelope:
+        return self.call("get_ticket_resolutions", {"ticket_id": ticket_id}, agent=agent)

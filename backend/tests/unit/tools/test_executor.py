@@ -341,13 +341,17 @@ def test_a_failed_search_is_not_cached_so_a_later_attempt_may_succeed(harness: H
     assert len(harness.retrieval.requests) == 2
 
 
-def test_an_authorized_tool_that_is_not_implemented_yet_fails_with_a_fixed_code(
+def test_an_authorized_tool_without_its_service_fails_with_a_fixed_code(
     harness: Harness,
 ) -> None:
+    harness.retrieval.results = [similar(11)]
+    harness.search(agent="investigator")
+    harness.executor._implementations._resolutions = None  # type: ignore[attr-defined]
+
     envelope = harness.call("get_ticket_resolutions", {"ticket_id": 11}, agent="investigator")
 
     assert (envelope.outcome, envelope.error_code) == ("failed", "tool_not_available")
-    assert harness.audit.traces[0].tool_name == "get_ticket_resolutions"
+    assert harness.audit.traces[-1].tool_name == "get_ticket_resolutions"
 
 
 def test_every_emitted_error_code_belongs_to_the_closed_catalog(harness: Harness) -> None:

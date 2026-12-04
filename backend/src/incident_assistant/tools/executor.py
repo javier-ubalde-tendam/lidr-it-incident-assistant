@@ -35,21 +35,29 @@ from incident_assistant.llm.base import ToolCallRequest, ToolDefinition
 from incident_assistant.logging_setup import unexpected_error_fields
 from incident_assistant.orchestration.audit import ToolCallTrace
 from incident_assistant.orchestration.deadline import Deadline
-from incident_assistant.orchestration.run import AnalysisRun
+from incident_assistant.orchestration.run import AnalysisRun, ToolCallRecord
 from incident_assistant.protection.protector import DataProtector
 from incident_assistant.protection.recursive import protect_texts
 from incident_assistant.tools.contracts import (
     KNOWN_TOOLS,
+    MAX_DELIVERED_PRECEDENTS,
     TOOL_MATRIX,
     UNKNOWN_TOOL,
     GetTicketArgs,
     GetTicketHistoryArgs,
+    GetTicketResolutionsArgs,
+    ResolutionData,
     SimilarTicketData,
     ToolArguments,
     ToolSpec,
     tool_definitions,
 )
-from incident_assistant.tools.implementations import ToolContext, ToolFailure, ToolImplementations
+from incident_assistant.tools.implementations import (
+    RetrievedResolution,
+    ToolContext,
+    ToolFailure,
+    ToolImplementations,
+)
 from incident_assistant.tools.truncation import FitResult, ResultTooLarge, fit_payload, to_json
 
 logger = logging.getLogger(__name__)
@@ -106,6 +114,10 @@ _TRUNCATION = {
     "get_ticket_history": _Truncation(lists=("entries",), text_fields=("content",)),
     "get_catalog": _Truncation(lists=("categories", "priorities", "teams")),
     "search_similar_tickets": _Truncation(lists=("results",), text_fields=("excerpt",)),
+    "get_ticket_resolutions": _Truncation(
+        lists=("resolutions",),
+        text_fields=("solution_text", "diagnosis", "steps_text", "notes"),
+    ),
 }
 
 
@@ -133,6 +145,11 @@ def sanitized_arguments(arguments: ToolArguments) -> dict[str, Any]:
         else:
             sanitized[name] = value
     return sanitized
+
+
+def _ticket_argument(arguments: dict[str, Any] | None) -> int | None:
+    value = arguments.get("ticket_id") if arguments else None
+    return value if isinstance(value, int) else None
 
 
 def _is_enumeration(annotation: Any) -> bool:
@@ -196,6 +213,14 @@ class ToolExecutor:
         run.audit.record_tool_call(run.analysis_id, run.execution_token, agent, trace)
         if resolution.outcome == "executed":
             stage.executed += 1
+        stage.records.append(
+            ToolCallRecord(
+                resolution.tool_name,
+                resolution.outcome,
+                resolution.result_status,
+                _ticket_argument(resolution.arguments),
+            )
+        )
         self._log(run, agent, resolution, duration_ms)
         return ToolResultEnvelope(
             call_id=call.call_id,
@@ -217,7 +242,7 @@ class ToolExecutor:
         if name not in TOOL_MATRIX.get(agent, frozenset()):
             return self._rejection(name, "rejected_unauthorized", "unauthorized_tool")
         spec = self._specs.get(name)
-        if spec is None:  # autorizada pero aún sin implementación (get_ticket_resolutions: I2-C)
+        if spec is None:  # autorizada pero sin especificación registrada: fallo con código fijo
             return self._rejection(name, "failed", "tool_not_available")
         try:
             arguments = spec.arguments.model_validate_json(call.arguments_json.strip() or "{}")
@@ -234,6 +259,10 @@ class ToolExecutor:
             spec.ticket_scoped
             and isinstance(arguments, GetTicketArgs | GetTicketHistoryArgs)
             and not run.registry.in_scope(agent, arguments.ticket_id)
+        ) or (
+            spec.resolution_scoped
+            and isinstance(arguments, GetTicketResolutionsArgs)
+            and not run.registry.in_precedent_scope(agent, arguments.ticket_id)
         ):
             return self._rejection(name, "rejected_out_of_scope", "out_of_scope", sanitized)
         stage = run.stage(agent)
@@ -272,7 +301,10 @@ class ToolExecutor:
         )
         try:
             output = self._implementations.run(name, arguments, context)
-            fit = self._deliver(name, output.result.model_dump(mode="python"))
+            data = output.result.model_dump(mode="python")
+            if name == "search_similar_tickets":
+                data = self._cap_precedents(agent, run, data)
+            fit = self._deliver(name, data)
         except ToolFailure as failure:
             return self._failure(
                 name,
@@ -293,6 +325,8 @@ class ToolExecutor:
             return self._failure(name, "internal_error", sanitized)
         if name == "search_similar_tickets":
             self._register_search(agent, run, output.retrieved, fit)
+        elif name == "get_ticket_resolutions":
+            self._register_resolutions(agent, run, output.retrieved_resolutions, fit)
         rule = _TRUNCATION[name]
         count = (
             sum(len(fit.payload[key]) for key in rule.lists) if rule.lists else output.result_count
@@ -329,6 +363,52 @@ class ToolExecutor:
         trimmed_ids = {results[index]["ticket_id"] for index in fit.trimmed.get("results", ())}
         run.registry.record_retrieved(agent, retrieved)
         run.registry.record_delivered(agent, delivered, truncated=trimmed_ids)
+
+    @staticmethod
+    def _cap_precedents(agent: str, run: AnalysisRun, data: dict[str, Any]) -> dict[str, Any]:
+        """Límite acumulado de antecedentes **distintos** entregados al agente en toda la etapa.
+
+        Los ya entregados (búsquedas repetidas o recuperadas de caché) pasan sin gastar cupo; los
+        nuevos solo hasta completarlo. Los omitidos quedan recuperados pero no entregados (no
+        citables) y el resultado sigue siendo `results` (`truncated`): nunca `no_results`.
+        """
+        limit = MAX_DELIVERED_PRECEDENTS.get(agent)
+        if limit is None:
+            return data
+        delivered = run.registry.delivered_ticket_ids(agent)
+        slots = limit - len(delivered)
+        kept: list[dict[str, Any]] = []
+        for item in data["results"]:
+            if item["ticket_id"] in delivered:
+                kept.append(item)
+            elif slots > 0:
+                kept.append(item)
+                slots -= 1
+        if len(kept) == len(data["results"]):
+            return data
+        return {**data, "results": kept, "truncated": True}
+
+    @staticmethod
+    def _register_resolutions(
+        agent: str,
+        run: AnalysisRun,
+        retrieved: tuple[RetrievedResolution, ...],
+        fit: FitResult,
+    ) -> None:
+        """Solo las versiones entregadas (protegidas y truncadas) son evidencia citable."""
+        run.registry.record_resolutions_retrieved(agent, (r.version_id for r in retrieved))
+        if not retrieved:
+            return
+        items = fit.payload["resolutions"]
+        delivered = [ResolutionData.model_validate(item) for item in items]
+        version_ids = {(r.data.resolution_id, r.data.version_no): r.version_id for r in retrieved}
+        trimmed = {items[index]["resolution_id"] for index in fit.trimmed.get("resolutions", ())}
+        run.registry.record_resolutions_delivered(
+            agent,
+            retrieved[0].ticket_id,
+            [(version_ids[(d.resolution_id, d.version_no)], d) for d in delivered],
+            truncated=trimmed,
+        )
 
     @staticmethod
     def _failure(

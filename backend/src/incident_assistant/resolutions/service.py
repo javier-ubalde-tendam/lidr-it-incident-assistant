@@ -16,6 +16,7 @@ from incident_assistant.db.models.resolutions import (
     TicketResolution,
     TicketResolutionVersion,
 )
+from incident_assistant.db.session import StatementBudget, apply_statement_budget
 from incident_assistant.resolutions.views import (
     Provenance,
     ResolutionLookup,
@@ -31,7 +32,10 @@ class ResolutionService:
         self._session_factory = session_factory
         self._tickets = tickets
 
-    def get_ticket_resolutions(self, ticket_id: int) -> ResolutionLookup:
+    def get_ticket_resolutions(
+        self, ticket_id: int, *, statement_budget: StatementBudget | None = None
+    ) -> ResolutionLookup:
+        """Resoluciones vigentes del ticket; `statement_budget` acota la consulta (agentes)."""
         ticket = self._tickets.by_id(ticket_id)
         if ticket is None:
             return ResolutionLookup("ticket_not_found", None, None, [])
@@ -52,6 +56,7 @@ class ResolutionService:
             )
         )
         with self._session_factory() as session:
+            apply_statement_budget(session, statement_budget)
             views = [
                 _view(resolution, version) for resolution, version in session.execute(statement)
             ]
@@ -69,7 +74,11 @@ class ResolutionService:
             return [_version_view(row) for row in session.execute(statement).scalars()]
 
     def get_resolution_version(
-        self, resolution_id: int, version_no: int
+        self,
+        resolution_id: int,
+        version_no: int,
+        *,
+        statement_budget: StatementBudget | None = None,
     ) -> ResolutionVersionView | None:
         """Versión exacta (vigente o histórica) de una resolución; `None` si no existe.
 
@@ -82,6 +91,7 @@ class ResolutionService:
             TicketResolutionVersion.version_no == version_no,
         )
         with self._session_factory() as session:
+            apply_statement_budget(session, statement_budget)
             version = session.execute(statement).scalar_one_or_none()
             return None if version is None else _version_view(version)
 

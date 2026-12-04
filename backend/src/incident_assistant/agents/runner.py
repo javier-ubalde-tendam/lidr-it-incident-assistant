@@ -39,6 +39,7 @@ from incident_assistant.agents.spec import (
     StageOutcome,
     StageStatus,
     ValidationReport,
+    ValidationUnavailable,
 )
 from incident_assistant.llm.base import (
     LLMItem,
@@ -71,6 +72,29 @@ AGENT_STAGE_EVENT = "agent_stage"
 REPAIR_HINTS = {
     "tools_not_used": "Antes de responder debes usar al menos una herramienta autorizada.",
     "invalid_output": "La salida no cumple el esquema JSON indicado.",
+    "search_not_executed": "Debes ejecutar la búsqueda de tickets similares antes de responder.",
+    "relevance_verdicts_missing": (
+        "Falta un veredicto de relevancia, coherente y único, para cada antecedente entregado."
+    ),
+    "resolution_lookup_pending": (
+        "Faltan las resoluciones de antecedentes relevantes: consúltalas con la herramienta "
+        "correspondiente, o la consulta falló y debes repetirla."
+    ),
+    "invalid_citations": (
+        "Hay citas que no corresponden a evidencia que te hayan entregado, pasos sin cita a una "
+        "resolución entregada o pasos apoyados en resoluciones sintéticas sin revisar, que no "
+        "fundamentan pasos. Cita solo lo recibido, con versiones exactas."
+    ),
+    "quote_not_literal": (
+        "Hay una referencia que no es un fragmento literal de una fuente citada y entregada."
+    ),
+    "generated_command": (
+        "No generes comandos ni código: solo puedes mostrar fragmentos literales de fuentes "
+        "citadas y entregadas."
+    ),
+    "explanation_required": (
+        "Con evidencia insuficiente debes explicarlo en la explicación y no proponer pasos."
+    ),
 }
 GENERIC_REPAIR_HINT = "La salida no cumple las reglas de validación."
 
@@ -79,14 +103,16 @@ GENERIC_REPAIR_HINT = "La salida no cumple las reglas de validación."
 class _Problem:
     code: str  # código fijo que se comunica al modelo en la reparación
     failure_reason: str  # `agent_runs.reason` si la reparación no basta
+    detail: str | None = None
 
 
-def _repair_message(code: str) -> LLMItem:
+def _repair_message(code: str, detail: str | None = None) -> LLMItem:
     hint = REPAIR_HINTS.get(code, GENERIC_REPAIR_HINT)
+    suffix = f" {detail}" if detail else ""
     return message_item(
         "user",
-        f"REPARACION codigo={code}. {hint} Responde de nuevo solo con el esquema, sin texto "
-        "adicional.",
+        f"REPARACION codigo={code}. {hint}{suffix} Responde de nuevo solo con el esquema, sin "
+        "texto adicional.",
     )
 
 
@@ -218,13 +244,17 @@ class _StageRun:
                 if stopped is not None:
                     return stopped
                 continue
-            checked = self._check_output(generated, validator)
+            try:
+                checked = self._check_output(generated, validator)
+            except ValidationUnavailable as unavailable:
+                return self._outcome("failed", unavailable.reason)
             if isinstance(checked, BaseModel):
                 return self._outcome("completed", None, checked)
             if self._repair_attempts >= spec.limits.max_repair_attempts:
                 return self._outcome("failed", checked.failure_reason)
             self._repair_attempts += 1
-            items.append(_repair_message(checked.code))
+            self._stage.repairs = self._repair_attempts
+            items.append(_repair_message(checked.code, checked.detail))
 
     def _limit(self, instructions: str, items: Sequence[LLMItem]) -> str | None:
         """Límite alcanzado antes de una llamada (plazo, iteraciones o entrada acumulada)."""
@@ -351,7 +381,7 @@ class _StageRun:
         report = validator(raw)
         self._validation = report
         if not report.ok:
-            return _Problem(report.reason or "invalid_output", report.failure_reason)
+            return _Problem(report.reason or "invalid_output", report.failure_reason, report.detail)
         return raw
 
     # --- Resultado ----------------------------------------------------------------------------

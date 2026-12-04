@@ -83,6 +83,18 @@ def triage_output_model(catalog: Catalog) -> type[TriageOutput]:
     )
 
 
+def triage_limits(settings: Settings) -> AgentLimits:
+    return AgentLimits(
+        max_iterations=settings.triage_max_iterations,
+        max_tool_calls=settings.triage_max_tool_calls,
+        timeout_seconds=settings.triage_timeout_seconds,
+        context_max_chars=settings.context_max_chars,
+        stage_max_input_chars=settings.triage_stage_max_input_chars,
+        tool_result_max_chars=settings.tool_result_max_chars,
+        max_output_tokens=settings.triage_max_output_tokens,
+    )
+
+
 def build_triage_spec(
     settings: Settings, catalog: Catalog, *, prompt: VersionedPrompt | None = None
 ) -> AgentSpec:
@@ -94,13 +106,5 @@ def build_triage_spec(
         prompt=prompt or load_prompt(TRIAGE_PROMPT),
         allowed_tools=TOOL_MATRIX["triage"],
         output_model=triage_output_model(catalog),
-        limits=AgentLimits(
-            max_iterations=settings.triage_max_iterations,
-            max_tool_calls=settings.triage_max_tool_calls,
-            timeout_seconds=settings.triage_timeout_seconds,
-            context_max_chars=settings.context_max_chars,
-            stage_max_input_chars=settings.triage_stage_max_input_chars,
-            tool_result_max_chars=settings.tool_result_max_chars,
-            max_output_tokens=settings.triage_max_output_tokens,
-        ),
+        limits=triage_limits(settings),
     )

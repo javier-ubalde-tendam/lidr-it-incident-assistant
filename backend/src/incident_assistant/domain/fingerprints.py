@@ -8,7 +8,7 @@ Reciben texto ya normalizado y enmascarado.
 import hashlib
 import json
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 
 type FingerprintValue = str | datetime | None
@@ -49,4 +49,16 @@ def fingerprint(fields: Mapping[str, FingerprintValue]) -> str:
     """SHA-256 de los campos canónicos, independiente del orden y ligado al nombre de cada campo."""
     canonical = {name: _canonical_value(value) for name, value in fields.items()}
     payload = json.dumps(canonical, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return _sha256(payload)
+
+
+def history_fingerprint(entries: Iterable[tuple[int, str]]) -> str:
+    """Huella del historial: SHA-256 de la lista **ordenada** `(id, content_hash)` de sus entradas.
+
+    Es la versión del historial consultado por un análisis (`analyses.history_fingerprint`); la de
+    los campos de origen del ticket es `tickets.source_fingerprint` (no incluye el historial).
+    """
+    payload = json.dumps(
+        [[entry_id, content_hash] for entry_id, content_hash in entries], separators=(",", ":")
+    )
     return _sha256(payload)

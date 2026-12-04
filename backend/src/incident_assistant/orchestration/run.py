@@ -13,11 +13,27 @@ from incident_assistant.orchestration.audit import AuditSink
 from incident_assistant.orchestration.evidence_registry import EvidenceRegistry
 
 
+@dataclass(frozen=True)
+class ToolCallRecord:
+    """Resultado de una invocación (aceptada o rechazada) para las reglas de evidencia (R-08).
+
+    `ticket_id` es el argumento ya validado de las herramientas con alcance por ticket; `None` si
+    la herramienta no lo tiene o los argumentos no validaron. Solo códigos y estados, nunca texto.
+    """
+
+    tool_name: str
+    outcome: str
+    result_status: str | None
+    ticket_id: int | None = None
+
+
 @dataclass
 class StageCounters:
     max_tool_calls: int
     calls: int = 0
     executed: int = 0
+    repairs: int = 0  # reparaciones ya consumidas: el validador decide si aún puede pedir otra
+    records: list[ToolCallRecord] = field(default_factory=list)
 
 
 @dataclass

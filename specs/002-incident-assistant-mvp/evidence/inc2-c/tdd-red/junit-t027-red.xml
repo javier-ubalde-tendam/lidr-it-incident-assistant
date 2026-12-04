@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="9" time="0.816" timestamp="2026-12-04T11:42:45.414479+00:00" hostname="0d214fd00646"><testcase classname="tests.unit.regression.test_analysis_golden" name="test_the_analysis_detail_matches_its_golden[completed]" time="0.002"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_completed.json'">name = 'completed'
+
+    @pytest.mark.parametrize("name", sorted(SCENARIOS))
+    def test_the_analysis_detail_matches_its_golden(name: str) -&gt; None:
+&gt;       golden = json.loads((GOLDEN_DIR / f"analysis_detail_{name}.json").read_text(encoding="utf-8"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/regression/test_analysis_golden.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/app/tests/fixtures/golden/analysis_detail_completed.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_completed.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError</failure></testcase><testcase classname="tests.unit.regression.test_analysis_golden" name="test_the_analysis_detail_matches_its_golden[global_limit]" time="0.002"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_global_limit.json'">name = 'global_limit'
+
+    @pytest.mark.parametrize("name", sorted(SCENARIOS))
+    def test_the_analysis_detail_matches_its_golden(name: str) -&gt; None:
+&gt;       golden = json.loads((GOLDEN_DIR / f"analysis_detail_{name}.json").read_text(encoding="utf-8"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/regression/test_analysis_golden.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/app/tests/fixtures/golden/analysis_detail_global_limit.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_global_limit.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError</failure></testcase><testcase classname="tests.unit.regression.test_analysis_golden" name="test_the_analysis_detail_matches_its_golden[relevant_without_resolutions]" time="0.001"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_relevant_without_resolutions.json'">name = 'relevant_without_resolutions'
+
+    @pytest.mark.parametrize("name", sorted(SCENARIOS))
+    def test_the_analysis_detail_matches_its_golden(name: str) -&gt; None:
+&gt;       golden = json.loads((GOLDEN_DIR / f"analysis_detail_{name}.json").read_text(encoding="utf-8"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/regression/test_analysis_golden.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/app/tests/fixtures/golden/analysis_detail_relevant_without_resolutions.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_relevant_without_resolutions.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError</failure></testcase><testcase classname="tests.unit.regression.test_analysis_golden" name="test_the_analysis_detail_matches_its_golden[resolution_provenance]" time="0.001"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_resolution_provenance.json'">name = 'resolution_provenance'
+
+    @pytest.mark.parametrize("name", sorted(SCENARIOS))
+    def test_the_analysis_detail_matches_its_golden(name: str) -&gt; None:
+&gt;       golden = json.loads((GOLDEN_DIR / f"analysis_detail_{name}.json").read_text(encoding="utf-8"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/regression/test_analysis_golden.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/app/tests/fixtures/golden/analysis_detail_resolution_provenance.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_resolution_provenance.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError</failure></testcase><testcase classname="tests.unit.regression.test_analysis_golden" name="test_the_analysis_detail_matches_its_golden[search_failed]" time="0.001"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_search_failed.json'">name = 'search_failed'
+
+    @pytest.mark.parametrize("name", sorted(SCENARIOS))
+    def test_the_analysis_detail_matches_its_golden(name: str) -&gt; None:
+&gt;       golden = json.loads((GOLDEN_DIR / f"analysis_detail_{name}.json").read_text(encoding="utf-8"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/regression/test_analysis_golden.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/app/tests/fixtures/golden/analysis_detail_search_failed.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_search_failed.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError</failure></testcase><testcase classname="tests.unit.regression.test_analysis_golden" name="test_the_analysis_detail_matches_its_golden[triage_unavailable]" time="0.001"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_triage_unavailable.json'">name = 'triage_unavailable'
+
+    @pytest.mark.parametrize("name", sorted(SCENARIOS))
+    def test_the_analysis_detail_matches_its_golden(name: str) -&gt; None:
+&gt;       golden = json.loads((GOLDEN_DIR / f"analysis_detail_{name}.json").read_text(encoding="utf-8"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/regression/test_analysis_golden.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/app/tests/fixtures/golden/analysis_detail_triage_unavailable.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/app/tests/fixtures/golden/analysis_detail_triage_unavailable.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError</failure></testcase><testcase classname="tests.unit.regression.test_analysis_golden" name="test_every_golden_file_has_a_scenario_and_vice_versa" time="0.002"><failure message="AssertionError: assert set() == {'completed',..._unavailable'}&#10;  &#10;  Extra items in the right set:&#10;  'resolution_provenance'&#10;  'triage_unavailable'&#10;  'global_limit'&#10;  'search_failed'&#10;  'completed'&#10;  'relevant_without_resolutions'&#10;  Use -v to get more diff">def test_every_golden_file_has_a_scenario_and_vice_versa() -&gt; None:
+        files = {
+            p.stem.removeprefix("analysis_detail_") for p in GOLDEN_DIR.glob("analysis_detail_*.json")
+        }
+    
+&gt;       assert files == set(SCENARIOS)
+E       AssertionError: assert set() == {'completed',..._unavailable'}
+E         
+E         Extra items in the right set:
+E         'resolution_provenance'
+E         'triage_unavailable'
+E         'global_limit'
+E         'search_failed'
+E         'completed'
+E         'relevant_without_resolutions'
+E         Use -v to get more diff
+
+tests/unit/regression/test_analysis_golden.py:150: AssertionError</failure></testcase><testcase classname="tests.unit.regression.test_analysis_golden" name="test_the_golden_files_hold_no_volatile_identifiers_or_times" time="0.001" /><testcase classname="tests.unit.regression.test_analysis_golden" name="test_a_golden_scenario_is_reproducible" time="0.052" /></testsuite></testsuites>

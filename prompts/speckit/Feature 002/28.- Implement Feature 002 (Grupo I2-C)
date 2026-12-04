@@ -1,0 +1,330 @@
+/speckit-implement
+
+# Feature 002 — Grupo I2-C
+
+Implementar exclusivamente el grupo I2-C de la feature `002-incident-assistant-mvp`, correspondiente a T024–T027.
+
+## 1. Estado actual
+
+- Feature 001: bloques A–F completados; G y H aplazados.
+- Incremento 1 cerrado, incluida T014.
+- I2-A e I2-B completados.
+- T001–T023 implementadas.
+- LLMProvider, Deadline, herramientas de lectura, ToolExecutor, EvidenceRegistry, ContextService, AgentRunner y Triage disponibles.
+- FakeLLMProvider implementado exclusivamente para pruebas unitarias.
+- Migración 0003 implementada y verificada en bases temporales.
+- Base de datos de desarrollo con 355 tickets de Mendeley indexados y 303 resoluciones sintéticas no revisadas por técnicos.
+
+Comprobar los prerrequisitos y que se ha completado la corrección de privacidad de I2-B antes de comenzar.
+
+## 2. Fuentes de verdad
+
+Consultar los apartados relevantes de:
+
+- `.specify/memory/constitution.md`.
+- `specs/002-incident-assistant-mvp/tasks.md`.
+- `specs/002-incident-assistant-mvp/spec.md`.
+- `specs/002-incident-assistant-mvp/plan.md`.
+- `specs/002-incident-assistant-mvp/research.md`.
+- `specs/002-incident-assistant-mvp/data-model.md`.
+- `specs/002-incident-assistant-mvp/contracts/agents-and-tools.md`.
+- `specs/002-incident-assistant-mvp/contracts/configuration.md`.
+- `specs/002-incident-assistant-mvp/contracts/evaluation.md`.
+- `specs/002-incident-assistant-mvp/evidence/inc2-a/resumen.md`.
+- `specs/002-incident-assistant-mvp/evidence/inc2-b/resumen.md`.
+
+Reutilizar los componentes existentes.
+
+Respetar las correcciones aprobadas tras Analyze y las decisiones de los incrementos anteriores.
+
+Los contratos aprobados prevalecen sobre cualquier simplificación de este prompt.
+
+No reabrir el diseño.
+
+## 3. T024 — Agente Investigador y herramienta de resoluciones
+
+Implementar AgentSpec del Investigador, InvestigatorOutput, su prompt versionado y la herramienta get_ticket_resolutions.
+
+El Investigador reutilizará AgentRunner, ContextService, ToolExecutor y EvidenceRegistry.
+
+Herramientas autorizadas:
+
+- get_ticket.
+- get_ticket_history.
+- search_similar_tickets.
+- get_ticket_resolutions.
+
+No autorizar get_catalog para el Investigador.
+
+La herramienta get_ticket_resolutions debe:
+
+- Reutilizar ResolutionService y la recuperación de versiones exactas de T023.
+- Consultar únicamente antecedentes efectivamente entregados al Investigador, conforme a las reglas de alcance.
+- Conservar identificadores de ticket, resolución y versión.
+- Conservar procedencia, estado de validación y source_validation_status.
+- Distinguir resolución importada de resolución confirmada por un técnico.
+- Aplicar DataProtector y los límites temporales correspondientes.
+- Distinguir ausencia de resoluciones de error de recuperación.
+- Registrar únicamente como evidencia citable las resoluciones realmente entregadas después de protección y truncado.
+
+No introducir diagnósticos, resoluciones, historial ni contenido generado por IA en el índice vectorial.
+
+No generar ni ejecutar código o comandos. Solo se permite citar contenido histórico existente conforme al contrato y las reglas de protección.
+
+El contexto del Investigador podrá incluir los resultados previamente validados de Triage, según el diseño.
+
+No incluir resultados inválidos o no validados de Triage ni las etiquetas originales del ticket analizado.
+
+Mantener el aislamiento de evidencias entregadas a cada agente, aunque ambos compartan una caché de búsqueda por análisis.
+
+## 4. T025 — Validación de evidencias
+
+Implementar ValidationService.validate_investigator y las reglas P1–P4 aprobadas.
+
+Verificar de forma determinista:
+
+- Que se ejecutaron las herramientas obligatorias.
+- Que las valoraciones de relevancia cubren los antecedentes entregados según contrato.
+- Que las referencias corresponden a antecedentes y resoluciones realmente entregados al Investigador.
+- Que los identificadores de versión son exactos.
+- Que cada cita literal corresponde a un fragmento existente en la evidencia protegida entregada.
+- Que las propuestas que requieren una resolución están respaldadas por la resolución correspondiente.
+- Que las fuentes omitidas por truncado o únicamente recuperadas por otro agente no se consideran citables.
+
+Calcular la situación de evidencia conforme a las reglas aprobadas:
+
+- relevant_with_resolutions.
+- no_results.
+- insufficient_relevance.
+- relevant_without_resolutions.
+- search_failed.
+
+No delegar exclusivamente en el LLM esta clasificación.
+
+No confundir:
+
+- Búsqueda sin resultados con búsqueda fallida.
+- Antecedente irrelevante con ausencia de resolución.
+- Resolución no consultada con resolución inexistente.
+- Resolución recuperada pero no entregada con evidencia disponible.
+
+Respetar la reparación única y los límites de AgentRunner.
+
+Si las condiciones de suficiencia no pueden acreditarse tras la reparación, finalizar con el estado y motivo establecidos en el contrato.
+
+Mantener las comprobaciones heurísticas de generación de comandos y las limitaciones documentadas. No afirmar que una heurística garantiza la ausencia universal de código generado.
+
+## 5. Procedencia de resoluciones sintéticas
+
+Las 303 resoluciones de Mendeley conservan:
+
+- provenance=imported.
+- validation_status=not_validated_by_technician.
+- source_validation_status=synthetic_unreviewed.
+
+Garantizar que esta información no se pierde durante la recuperación, protección, truncado, entrega y validación de evidencias.
+
+No presentar esas resoluciones como soluciones realmente aplicadas por técnicos.
+
+Distinguir resoluciones importadas auténticas pero no validadas localmente de resoluciones generadas mediante IA.
+
+Incluir en las pruebas casos de ambas procedencias y de resoluciones confirmadas por técnicos.
+
+Mi criterio propuesto es que una resolución synthetic_unreviewed no constituya por sí sola evidencia de una solución histórica real.
+
+Si este criterio exige modificar las reglas de suficiencia aprobadas, informar de la discrepancia y proponer una modificación mínima para aprobación. No redefinir unilateralmente los contratos, estados ni esquema de persistencia.
+
+No modificar ni eliminar las resoluciones existentes de Mendeley.
+
+## 6. T026 — Orquestador y persistencia
+
+Implementar el orquestador determinista de análisis conforme al diseño.
+
+Flujo:
+
+1. Crear la ejecución y obtener el snapshot del ticket.
+2. Capturar configuración, fingerprints y versiones relevantes.
+3. Ejecutar Triage.
+4. Validar y persistir su resultado.
+5. Ejecutar Investigador según las reglas de continuidad aprobadas.
+6. Validar y persistir su resultado.
+7. Determinar el estado final del análisis.
+8. Persistir métricas, fuentes y trazas.
+
+El flujo de etapas será controlado por Python, no por decisiones autónomas de un LLM.
+
+Respetar las condiciones del contrato cuando Triage falle o agote su presupuesto. El Investigador debe poder actuar independientemente de Triage en los casos previstos.
+
+Utilizar:
+
+- analyses.
+- agent_runs.
+- tool_calls.
+- analysis_sources.
+
+Reutilizar AuditRepository y los mecanismos de persistencia ya existentes.
+
+Garantizar:
+
+- Una única ejecución running por ticket.
+- execution_token como protección frente a ejecuciones obsoletas.
+- Escrituras condicionadas al estado y token vigentes.
+- Ausencia de transacciones abiertas durante llamadas de red.
+- Persistencia progresiva de resultados y métricas.
+- Conservación de resultados parciales validados ante fallos posteriores.
+- Conservación de análisis históricos.
+- No modificación de los datos originales del ticket.
+- Control de concurrencia y detección de cambios de versión según el alcance de T026.
+
+No utilizar rowcount de INSERT SELECT como única prueba de escritura correcta con SQLAlchemy y psycopg. Reutilizar RETURNING y los mecanismos de AuditRepository.
+
+Respetar los fingerprints de contenido principal e historial definidos en el diseño.
+
+No adelantar los endpoints ni la recuperación de ejecuciones interrumpidas que correspondan a T028.
+
+## 7. CAG, privacidad y trazabilidad
+
+Conservar la separación entre instrucciones de confianza y DATOS_NO_CONFIABLES.
+
+Aplicar las protecciones también al contexto de continuación, a resultados validados de Triage que se incorporen al Investigador y a consultas de embeddings.
+
+Comprobar que no aparecen las etiquetas reales del ticket analizado en snapshots, contextos o resultados de herramientas como respuesta implícita.
+
+Distinguir esta fuga de etiquetas de la presencia legítima de valores iguales procedentes del catálogo o antecedentes históricos.
+
+Mantener la procedencia y el alcance de las evidencias por agente.
+
+No almacenar prompts completos, respuestas sensibles, textos de incidencias ni secretos en trazas operativas.
+
+Registrar la composición del contexto, tamaños, modelos, intentos, tokens, costes, tiempos, errores normalizados y fuentes conforme al contrato.
+
+No crear tablas adicionales para métricas o trazas.
+
+## 8. T027 — Golden tests
+
+Implementar los golden tests y escenarios deterministas previstos en tasks.md y los contratos.
+
+Reutilizar FakeLLMProvider, tool_harness y los mecanismos existentes de pruebas.
+
+FakeLLMProvider y demás nuevos mocks se utilizarán exclusivamente en pruebas unitarias.
+
+Las pruebas de integración de persistencia y concurrencia utilizarán PostgreSQL real sin proveedores simulados nuevos.
+
+Cubrir los escenarios aprobados, incluyendo:
+
+- Triage e Investigador completados correctamente.
+- Triage con información insuficiente.
+- Investigador con evidencia insuficiente.
+- Búsqueda fallida frente a búsqueda sin resultados.
+- Antecedentes relevantes sin resolución.
+- Citas inexistentes, incorrectas o no entregadas.
+- Intentos de acceder a tickets fuera de alcance.
+- Resoluciones con distinta procedencia.
+- Intentos de prompt injection.
+- Agotamiento de límites y deadlines.
+- Fallos parciales y conservación de resultados válidos.
+- Ejecuciones obsoletas y concurrencia.
+- Ausencia de modificación del ticket original.
+- Ausencia de llamadas adicionales no autorizadas.
+
+Verificar los resultados estructurados y estados esperados, sin depender de textos generativos exactos.
+
+No considerar los golden tests como evidencia de funcionamiento de agentes reales.
+
+## 9. Configuración de IA
+
+Mantener:
+
+- TRIAGE_LLM_MODEL=gpt-6-luna.
+- TRIAGE_LLM_REASONING_EFFORT=low.
+- INVESTIGATOR_LLM_MODEL=gpt-6-luna.
+- INVESTIGATOR_LLM_REASONING_EFFORT=low.
+
+Conservar límites configurables, con valores por defecto de 120 segundos globales, 45 para Triage y 75 para Investigador.
+
+Mantener la política de reintentos, herramientas e iteraciones aprobada.
+
+No introducir routing automático, fallback, nuevos proveedores ni frameworks de agentes.
+
+Completar exclusivamente el cableado de dependencias correspondiente a I2-C.
+
+## 10. Pruebas y evidencias
+
+Aplicar TDD conforme a la constitución.
+
+Guardar evidencias de fase roja antes de implementar cada componente.
+
+Ejecutar las pruebas focalizadas previstas y la regresión de componentes afectados de 001 y 002.
+
+Mantener offline_api_guard.
+
+No realizar llamadas reales a OpenAI. Las pruebas reales de los agentes están previstas en I2-D.
+
+Ejecutar pytest, Ruff y mypy mediante Docker Compose.
+
+Reconstruir las imágenes de test cuando cambie el código.
+
+Limitar las correcciones automáticas de código a los ficheros afectados por el grupo.
+
+No repetir innecesariamente la suite completa, reservada para T032.
+
+Conservar informes separados mediante REPORTS_DIR y PYTEST_ADDOPTS.
+
+Comprobar códigos de salida reales y JUnit.
+
+Guardar evidencias en:
+
+- reports/inc2-c/
+- specs/002-incident-assistant-mvp/evidence/inc2-c/
+
+## 11. Protección del entorno
+
+- No imprimir .env ni secretos.
+- No ejecutar docker compose config con valores resueltos.
+- No utilizar datos reales como requisito de pruebas automatizadas.
+- No consumir API externas de IA.
+- No reimportar ni reindexar Mendeley.
+- No generar resoluciones nuevas.
+- No eliminar bases de datos ni volúmenes de desarrollo.
+- No modificar los 355 tickets de Mendeley.
+- Utilizar bases temporales migradas a 0003 para las pruebas.
+- No incluir datos reales innecesarios en evidencias versionadas.
+
+## 12. Restricciones
+
+- Implementar exclusivamente T024–T027.
+- No implementar T028 ni tareas posteriores.
+- No crear endpoints de análisis.
+- No modificar Streamlit.
+- No implementar aprobación humana ni confirmación de resoluciones.
+- No adelantar migraciones 0004 o 0005.
+- No introducir dependencias adicionales no aprobadas.
+- No modificar la constitución ni el diseño aprobado.
+- No modificar specs ni tasks de 001.
+- No modificar el pipeline de ingesta.
+- No alterar prompts/ de la raíz; crear el prompt versionado del Investigador en el paquete backend correspondiente.
+- No modificar pruebas existentes salvo adaptaciones expresamente autorizadas.
+- No hacer commit.
+
+Marcar exclusivamente las tareas realmente implementadas y verificadas.
+
+## 13. Resultado esperado
+
+Informar de:
+
+1. Estado de T024–T027.
+2. Ficheros creados y modificados.
+3. Agente Investigador y herramienta de resoluciones.
+4. Validación P1–P4 y estados de suficiencia.
+5. Tratamiento de la procedencia sintética.
+6. Flujo de orquestación y tratamiento de fallos parciales.
+7. Persistencia, transacciones y concurrencia.
+8. Protección de datos y trazabilidad.
+9. Golden tests y regresión.
+10. Códigos de salida, Ruff y mypy.
+11. Evidencias conservadas.
+12. Confirmación de ausencia de llamadas reales a OpenAI.
+13. Riesgos, desviaciones y decisiones pendientes.
+14. Confirmación de si podemos comenzar I2-D.
+
+Detenerse después de I2-C.

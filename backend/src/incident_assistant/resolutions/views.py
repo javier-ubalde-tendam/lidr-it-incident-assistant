@@ -11,6 +11,20 @@ from typing import Literal
 
 Provenance = Literal["imported", "technician_confirmed"]
 ValidationStatus = Literal["not_validated_by_technician", "technician_confirmed"]
+# Origen de una resolución para quien la lee: la procedencia (`imported` / `technician_confirmed`)
+# no distingue una resolución importada auténtica de una generada con IA y sin revisar, que las
+# CLIs de datos etiquetan con `source_validation_status = synthetic_unreviewed`.
+ResolutionOrigin = Literal["technician_confirmed", "imported", "synthetic_unreviewed"]
+SYNTHETIC_UNREVIEWED = "synthetic_unreviewed"
+
+
+def resolution_origin(provenance: str, source_validation_status: str | None) -> ResolutionOrigin:
+    """Origen de una resolución; solo `technician_confirmed` es una solución confirmada."""
+    if provenance == "technician_confirmed":
+        return "technician_confirmed"
+    if source_validation_status == SYNTHETIC_UNREVIEWED:
+        return "synthetic_unreviewed"
+    return "imported"
 
 
 @dataclass(frozen=True)

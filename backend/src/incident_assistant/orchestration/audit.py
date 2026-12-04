@@ -10,11 +10,15 @@ corta (sin abrirla durante llamadas a proveedores).
 Contenido de las trazas (FR-029): solo nombres de herramienta del catálogo fijo, códigos de error de
 catálogo cerrado, argumentos **validados y saneados** (enteros, booleanos y enumeraciones; los
 textos como `{"chars": n}`), recuentos y estados funcionales; nunca el texto de los resultados.
-La creación del análisis y de las etapas (`agent_runs`) corresponde al orquestador (T026).
+La creación del análisis y de las etapas (`agent_runs`) corresponde a `AnalysisRepository` (T026).
+
+Las fuentes (`analysis_sources`) son los antecedentes y las **versiones exactas** de resolución
+entregados al modelo; el ticket analizado nunca puede ser fuente. La procedencia sintética
+(`source_validation_status`) se conserva en la versión a la que apunta `resolution_version_id`.
 """
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Protocol
@@ -30,13 +34,14 @@ from sqlalchemy import (
     literal_column,
     select,
     text,
+    update,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from incident_assistant.db.models import AgentRun, Analysis, AnalysisSource, ToolCall
-from incident_assistant.orchestration.evidence_registry import PrecedentSource
+from incident_assistant.orchestration.evidence_registry import PrecedentSource, ResolutionSource
 
 JSON = JSONB(none_as_null=True)
 
@@ -69,6 +74,15 @@ class AuditSink(Protocol):
     ) -> None: ...
 
 
+@dataclass(frozen=True)
+class SourceOutcome:
+    """Resultado de la validación sobre las fuentes: juicio por antecedente y fuentes citadas."""
+
+    relevance: Mapping[int, str]  # ticket_id → `relevant` | `not_relevant`
+    cited_ticket_ids: frozenset[int]
+    cited_resolution_version_ids: frozenset[int]
+
+
 class AuditRepository:
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session_factory = session_factory
@@ -93,7 +107,7 @@ class AuditRepository:
                 literal(trace.duration_ms, Integer),
             )
             .join(Analysis, Analysis.id == AgentRun.analysis_id)
-            .where(*_owner(analysis_id, execution_token), AgentRun.agent == agent)
+            .where(*owner_conditions(analysis_id, execution_token), AgentRun.agent == agent)
         )
         statement = postgresql_insert(ToolCall).from_select(
             [
@@ -113,7 +127,7 @@ class AuditRepository:
             owned_stage,
         )
         with self._session_factory.begin() as session:
-            if _written_rows(session, statement) != 1:
+            if written_rows(session, statement) != 1:
                 raise StaleExecution
 
     def record_sources(
@@ -122,12 +136,109 @@ class AuditRepository:
         """Alta o actualización de los antecedentes entregados (una fila por ticket y análisis).
 
         Si el antecedente ya consta (entregado antes a otro agente) se fusionan los agentes y se
-        conserva el indicador de truncado. Solo se registra lo entregado al modelo.
+        conserva el indicador de truncado. Solo se registra lo entregado al modelo; el ticket
+        analizado no puede ser fuente (`ValueError`).
         """
         with self._session_factory.begin() as session:
+            analyzed = _analyzed_ticket(session, analysis_id, execution_token)
+            _reject_analyzed(analyzed, (s.ticket_id for s in sources))
             for source in sources:
-                if _written_rows(session, self._upsert(analysis_id, execution_token, source)) != 1:
+                if written_rows(session, self._upsert(analysis_id, execution_token, source)) != 1:
                     raise StaleExecution
+
+    def record_resolution_sources(
+        self, analysis_id: int, execution_token: uuid.UUID, sources: Sequence[ResolutionSource]
+    ) -> None:
+        """Alta o actualización de las versiones de resolución entregadas (una fila por versión).
+
+        Conserva la versión exacta, la procedencia y el estado de validación recuperados; fusiona
+        los agentes receptores si ya constaba. El ticket analizado no puede ser fuente.
+        """
+        with self._session_factory.begin() as session:
+            analyzed = _analyzed_ticket(session, analysis_id, execution_token)
+            _reject_analyzed(analyzed, (s.ticket_id for s in sources))
+            for source in sources:
+                statement = self._upsert_resolution(analysis_id, execution_token, source)
+                if written_rows(session, statement) != 1:
+                    raise StaleExecution
+
+    def apply_validation_outcome(
+        self, analysis_id: int, execution_token: uuid.UUID, outcome: SourceOutcome
+    ) -> None:
+        """Marca el juicio de relevancia de cada antecedente y las fuentes citadas."""
+        with self._session_factory.begin() as session:
+            _analyzed_ticket(session, analysis_id, execution_token)
+            for ticket_id, relevance in outcome.relevance.items():
+                session.execute(
+                    update(AnalysisSource)
+                    .where(
+                        AnalysisSource.analysis_id == analysis_id,
+                        AnalysisSource.source_kind == "precedent",
+                        AnalysisSource.ticket_id == ticket_id,
+                    )
+                    .values(relevance=relevance)
+                )
+            if outcome.cited_ticket_ids:
+                session.execute(
+                    update(AnalysisSource)
+                    .where(
+                        AnalysisSource.analysis_id == analysis_id,
+                        AnalysisSource.source_kind == "precedent",
+                        AnalysisSource.ticket_id.in_(outcome.cited_ticket_ids),
+                    )
+                    .values(cited=True)
+                )
+            if outcome.cited_resolution_version_ids:
+                session.execute(
+                    update(AnalysisSource)
+                    .where(
+                        AnalysisSource.analysis_id == analysis_id,
+                        AnalysisSource.source_kind == "resolution",
+                        AnalysisSource.resolution_version_id.in_(
+                            outcome.cited_resolution_version_ids
+                        ),
+                    )
+                    .values(cited=True)
+                )
+
+    @staticmethod
+    def _upsert_resolution(
+        analysis_id: int, execution_token: uuid.UUID, source: ResolutionSource
+    ) -> Any:
+        owned_analysis = select(
+            Analysis.id,
+            literal("resolution", String),
+            literal(source.ticket_id, BigInteger),
+            literal(source.resolution_id, BigInteger),
+            literal(source.resolution_version_id, BigInteger),
+            literal(source.version_no, Integer),
+            literal(source.provenance, String),
+            literal(source.validation_status, String),
+            literal(list(source.delivered_to), ARRAY(String)),
+            literal(source.delivered_truncated, Boolean),
+            literal(False, Boolean),
+        ).where(*owner_conditions(analysis_id, execution_token))
+        insert = postgresql_insert(AnalysisSource).from_select(
+            [
+                AnalysisSource.analysis_id,
+                AnalysisSource.source_kind,
+                AnalysisSource.ticket_id,
+                AnalysisSource.resolution_id,
+                AnalysisSource.resolution_version_id,
+                AnalysisSource.version_no,
+                AnalysisSource.provenance,
+                AnalysisSource.validation_status,
+                AnalysisSource.delivered_to,
+                AnalysisSource.delivered_truncated,
+                AnalysisSource.cited,
+            ],
+            owned_analysis,
+        )
+        return insert.on_conflict_do_update(
+            index_elements=[AnalysisSource.analysis_id, AnalysisSource.resolution_version_id],
+            index_where=text("source_kind = 'resolution'"),
+            set_=_merge_deliveries(),
+        )
 
     @staticmethod
     def _upsert(analysis_id: int, execution_token: uuid.UUID, source: PrecedentSource) -> Any:
@@ -144,7 +255,7 @@ class AuditRepository:
             literal(source.historical_team, String),
             literal(source.historical_category, String),
             literal(source.historical_priority, String),
-        ).where(*_owner(analysis_id, execution_token))
+        ).where(*owner_conditions(analysis_id, execution_token))
         insert = postgresql_insert(AnalysisSource).from_select(
             [
                 AnalysisSource.analysis_id,
@@ -165,20 +276,45 @@ class AuditRepository:
         return insert.on_conflict_do_update(
             index_elements=[AnalysisSource.analysis_id, AnalysisSource.ticket_id],
             index_where=text("source_kind = 'precedent'"),
-            set_={
-                "delivered_to": literal_column(
-                    "ARRAY(SELECT DISTINCT agent FROM unnest("
-                    "analysis_sources.delivered_to || excluded.delivered_to) AS agent "
-                    "ORDER BY agent)"
-                ),
-                "delivered_truncated": literal_column(
-                    "analysis_sources.delivered_truncated OR excluded.delivered_truncated"
-                ),
-            },
+            set_=_merge_deliveries(),
         )
 
 
-def _owner(analysis_id: int, execution_token: uuid.UUID) -> tuple[Any, ...]:
+def _merge_deliveries() -> dict[str, Any]:
+    """Fusiona los agentes receptores y conserva el indicador de truncado al repetirse la fuente."""
+    return {
+        "delivered_to": literal_column(
+            "ARRAY(SELECT DISTINCT agent FROM unnest("
+            "analysis_sources.delivered_to || excluded.delivered_to) AS agent "
+            "ORDER BY agent)"
+        ),
+        "delivered_truncated": literal_column(
+            "analysis_sources.delivered_truncated OR excluded.delivered_truncated"
+        ),
+    }
+
+
+def _analyzed_ticket(session: Session, analysis_id: int, execution_token: uuid.UUID) -> int:
+    """Ticket del análisis propiedad de la ejecución, bloqueando su fila hasta el final de la
+    transacción (la recuperación no puede cerrarlo a mitad de la escritura); `StaleExecution` si
+    la ejecución ya no es propietaria."""
+    ticket_id = session.execute(
+        select(Analysis.ticket_id)
+        .where(*owner_conditions(analysis_id, execution_token))
+        .with_for_update(read=True)
+    ).scalar_one_or_none()
+    if ticket_id is None:
+        raise StaleExecution
+    return ticket_id
+
+
+def _reject_analyzed(analyzed_ticket_id: int, source_ticket_ids: Iterable[int]) -> None:
+    if analyzed_ticket_id in set(source_ticket_ids):
+        raise ValueError("El ticket analizado no puede ser fuente de su propio análisis.")
+
+
+def owner_conditions(analysis_id: int, execution_token: uuid.UUID) -> tuple[Any, ...]:
+    """Condiciones de propiedad: la ejecución es la dueña de un análisis `running` (§6.1)."""
     return (
         Analysis.id == analysis_id,
         Analysis.execution_token == execution_token,
@@ -186,6 +322,6 @@ def _owner(analysis_id: int, execution_token: uuid.UUID) -> tuple[Any, ...]:
     )
 
 
-def _written_rows(session: Session, statement: Any) -> int:
+def written_rows(session: Session, statement: Any) -> int:
     """Filas escritas, contadas con `RETURNING` (el `rowcount` de INSERT … SELECT no es fiable)."""
     return len(session.execute(statement.returning(literal_column("1"))).all())

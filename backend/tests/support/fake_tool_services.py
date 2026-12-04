@@ -10,6 +10,13 @@ from typing import Any
 
 from incident_assistant.db.session import StatementBudget
 from incident_assistant.domain.errors import TicketNotFound
+from incident_assistant.resolutions.views import (
+    Provenance,
+    ResolutionLookup,
+    ResolutionVersionView,
+    ResolutionView,
+    ValidationStatus,
+)
 from incident_assistant.retrieval.models import SearchRequest, SearchResponse, SimilarTicket
 from incident_assistant.tickets.catalog import Catalog, CatalogEntry
 from incident_assistant.tickets.views import (
@@ -30,6 +37,7 @@ class FakeTickets:
     missing: bool = False
     error: Exception | None = None
     description: str = "No conecta"
+    short_description: str = "VPN"
     history_contents: list[str] = field(default_factory=lambda: ["Reiniciado el cliente"])
 
     def _enter(self, call: tuple[str, Any], budget: StatementBudget | None) -> None:
@@ -47,7 +55,7 @@ class FakeTickets:
         return TicketSnapshot(
             id=ticket_id,
             source_key=f"demo:INC{ticket_id}",
-            short_description="VPN",
+            short_description=self.short_description,
             description=self.description,
             summary=None,
             status="new",
@@ -140,6 +148,119 @@ class FakeRetrieval:
             top_k=request.top_k or 0,
             min_similarity=None,
         )
+
+
+def resolution_view(
+    resolution_id: int,
+    *,
+    version_id: int | None = None,
+    version_no: int = 1,
+    provenance: Provenance = "imported",
+    validation_status: ValidationStatus = "not_validated_by_technician",
+    source_validation_status: str | None = None,
+    solution_text: str = "Reiniciar el servicio de VPN y volver a conectar.",
+    diagnosis: str | None = None,
+    steps_text: str | None = None,
+    notes: str | None = None,
+) -> ResolutionView:
+    confirmed = provenance == "technician_confirmed"
+    return ResolutionView(
+        resolution_id=resolution_id,
+        provenance=provenance,
+        validation_status=validation_status,
+        solution_text=solution_text,
+        diagnosis=diagnosis,
+        notes=notes,
+        version_no=version_no,
+        source_system=None if confirmed else "demo",
+        external_id=None if confirmed else f"RES-{resolution_id}",
+        source_ordinal=None,
+        source_validation_status=source_validation_status,
+        resolved_at_source=None,
+        resolved_by_source=None,
+        ingestion_job_id=None,
+        confirmed_by_user_id=1 if confirmed else None,
+        confirmed_at=OPENED if confirmed else None,
+        version_id=version_id if version_id is not None else resolution_id * 10 + version_no,
+        steps_text=steps_text,
+    )
+
+
+def confirmed_resolution(resolution_id: int, **fields: Any) -> ResolutionView:
+    return resolution_view(
+        resolution_id,
+        provenance="technician_confirmed",
+        validation_status="technician_confirmed",
+        **fields,
+    )
+
+
+def synthetic_resolution(resolution_id: int, **fields: Any) -> ResolutionView:
+    """Importada con la etiqueta de origen de las resoluciones generadas con IA sin revisar."""
+    return resolution_view(resolution_id, source_validation_status="synthetic_unreviewed", **fields)
+
+
+@dataclass
+class FakeResolutions:
+    """`ResolutionService` sustituido: resoluciones vigentes por ticket y versiones históricas."""
+
+    by_ticket: dict[int, list[ResolutionView]] = field(default_factory=dict)
+    history: list[ResolutionVersionView] = field(default_factory=list)
+    unknown_tickets: set[int] = field(default_factory=set)
+    error: Exception | None = None
+    calls: list[int] = field(default_factory=list)
+    budgets: list[StatementBudget | None] = field(default_factory=list)
+
+    def get_ticket_resolutions(
+        self, ticket_id: int, *, statement_budget: StatementBudget | None = None
+    ) -> ResolutionLookup:
+        self.calls.append(ticket_id)
+        self.budgets.append(statement_budget)
+        if self.error is not None:
+            raise self.error
+        if ticket_id in self.unknown_tickets:
+            return ResolutionLookup("ticket_not_found", None, None, [])
+        views = self.by_ticket.get(ticket_id, [])
+        status = "found" if views else "no_resolutions"
+        return ResolutionLookup(status, ticket_id, f"demo:INC{ticket_id}", list(views))
+
+    def get_resolution_version(
+        self,
+        resolution_id: int,
+        version_no: int,
+        *,
+        statement_budget: StatementBudget | None = None,
+    ) -> ResolutionVersionView | None:
+        if self.error is not None:
+            raise self.error
+        for version in self.history:
+            if (version.resolution_id, version.version_no) == (resolution_id, version_no):
+                return version
+        for views in self.by_ticket.values():
+            for view in views:
+                if (view.resolution_id, view.version_no) == (resolution_id, version_no):
+                    return _version_of(view)
+        return None
+
+
+def _version_of(view: ResolutionView) -> ResolutionVersionView:
+    return ResolutionVersionView(
+        resolution_id=view.resolution_id,
+        version_no=view.version_no,
+        is_current=True,
+        solution_text=view.solution_text,
+        diagnosis=view.diagnosis,
+        notes=view.notes,
+        source_validation_status=view.source_validation_status,
+        resolved_at_source=None,
+        resolved_by_source=None,
+        created_at=OPENED,
+        created_by_job_id=None,
+        superseded_at=None,
+        superseded_by_job_id=None,
+        version_id=view.version_id,
+        steps_text=view.steps_text,
+    )
 
 
 def similar(ticket_id: int, similarity: float = 0.9, excerpt: str | None = None) -> SimilarTicket:

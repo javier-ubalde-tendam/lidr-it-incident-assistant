@@ -1,0 +1,75 @@
+/speckit-implement
+
+# Feature 002 — I2-D1
+
+Implementar exclusivamente T028 y T029 de `002-incident-assistant-mvp`.
+
+I2-C está completado y sus correcciones finales aprobadas.
+
+## Fuentes de verdad
+
+Consultar tasks.md, constitución y las secciones pertinentes de api-rest.md, configuration.md, quickstart.md y data-model.md.
+
+Reutilizar los servicios, AnalysisOrchestrator, AnalysisRepository y AnalysisDetail existentes. No rediseñar los agentes.
+
+## T028 — API
+
+Implementar todos los endpoints y pruebas especificados en T028:
+
+- POST de análisis síncrono.
+- Consulta de análisis históricos y último análisis.
+- Detalle con fuentes y versiones exactas.
+- Consulta de trazas sin textos sensibles.
+- has_analysis, latest_analysis y detección de cambios del ticket.
+- Recuperación de ejecuciones interrumpidas al arrancar.
+- Control de concurrencia y ejecución obsoleta.
+- Actualización de la whitelist de rutas.
+
+Respetar autenticación, códigos HTTP, estados, límites y errores del contrato.
+
+Las pruebas de integración deben utilizar PostgreSQL real. El fallo de proveedor contra un puerto cerrado debe ser real y no generar consumo externo.
+
+## T029 — Streamlit
+
+Implementar la interfaz de análisis y trazas conforme al contrato:
+
+- Botón Analizar incidencia.
+- Indicador de progreso y recuperación ante timeout.
+- Resultados diferenciados de Triage e Investigador.
+- Antecedentes, resoluciones, causas, pasos y citas.
+- Situación de evidencia y resultados parciales.
+- Procedencia de resoluciones, identificando explícitamente las sintéticas.
+- Aviso de cambios del ticket.
+- Vista de trazas, métricas y consumo.
+
+Mantener la separación visual entre información original y resultados generados por IA.
+
+Implementar las pruebas AppTest previstas.
+
+## Verificación y eficiencia
+
+- Aplicar TDD.
+- Ejecutar únicamente pruebas focalizadas y regresión de componentes afectados.
+- Reservar la regresión completa para T032.
+- Ruff y mypy mediante Docker Compose.
+- Reutilizar helpers y fixtures existentes.
+- Reconstruir la imagen de test después de cambios en el código.
+- Conservar evidencias separadas en reports/inc2-d1/ y evidence/inc2-d1/.
+- Minimizar lecturas completas, salidas de terminal, repeticiones y consumo de tokens.
+- No delegar revisiones a otros agentes.
+
+## Restricciones
+
+- No implementar T030–T032.
+- No realizar llamadas externas a OpenAI.
+- No modificar los 355 tickets ni las 303 resoluciones de Mendeley.
+- No modificar contratos aprobados ni adelantar migraciones.
+- No imprimir secretos ni docker compose config con valores resueltos.
+- No eliminar volúmenes.
+- No aplicar todavía 0003 a la BD de desarrollo sin autorización.
+- No modificar prompts/ de la raíz.
+- No hacer commit.
+
+Marcar T028 y T029 únicamente cuando estén completadas.
+
+Entregar informe breve con resultados, pruebas, evidencias, desviaciones y comandos para preparar la aplicación. Detenerse al terminar.

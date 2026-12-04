@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.519" timestamp="2026-12-04T11:22:50.424166+00:00" hostname="7a0786ec8297"><testcase classname="" name="tests.unit.orchestration.test_validate_investigation" time="0.000"><error message="collection failure">ImportError while importing test module '/app/tests/unit/orchestration/test_validate_investigation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/orchestration/test_validate_investigation.py:25: in &lt;module&gt;
+    from incident_assistant.orchestration.validation import (
+E   ImportError: cannot import name 'InvestigationValidation' from 'incident_assistant.orchestration.validation' (/app/src/incident_assistant/orchestration/validation.py)</error></testcase></testsuite></testsuites>

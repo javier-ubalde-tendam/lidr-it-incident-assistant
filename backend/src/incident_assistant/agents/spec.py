@@ -35,6 +35,8 @@ STAGE_REASONS = frozenset(
         "llm_rejected",
         "llm_not_configured",
         "llm_error",
+        "database_error",
+        "insufficient_ticket_text",
     }
 )
 
@@ -67,8 +69,9 @@ class ValidationReport:
     """Resultado de las reglas deterministas sobre la salida de un agente.
 
     `reason` es un código fijo (sin texto sensible) que el motor usa para pedir una única
-    reparación; `summary` son recuentos para `agent_runs.validation_summary`; `output` es la salida
-    saneada (p. ej. sin los antecedentes no entregados) cuando `ok`.
+    reparación, con `detail` opcional (solo identificadores numéricos de la propia ejecución);
+    `summary` son recuentos para `agent_runs.validation_summary`; `output` es la salida saneada
+    (p. ej. sin los antecedentes no entregados) cuando `ok`.
     """
 
     ok: bool
@@ -76,6 +79,16 @@ class ValidationReport:
     summary: Mapping[str, int] = field(default_factory=dict)
     output: BaseModel | None = None
     failure_reason: str = "invalid_output"  # `agent_runs.reason` si la reparación no basta
+    detail: str | None = None
+
+
+class ValidationUnavailable(Exception):
+    """La validación no pudo comprobarse (p. ej. error de base de datos): la etapa falla con
+    `reason` sin gastar una reparación, porque repetir la petición al modelo no la arreglaría."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
 
 
 @dataclass(frozen=True)

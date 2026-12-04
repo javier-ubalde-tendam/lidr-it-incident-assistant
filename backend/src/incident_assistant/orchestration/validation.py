@@ -1,12 +1,15 @@
-"""`ValidationService`: reglas deterministas sobre la salida de los agentes (T022; R-12).
+"""`ValidationService`: reglas deterministas sobre la salida de los agentes (T022, T025; R-08).
 
-Por ahora solo el Triage (`validate_triage`, reglas 1–5 de agents-and-tools.md §4); la validación
-de la evidencia del Investigador (`validate_investigation`) llega en I2-C. El servicio es puro: no
-modifica la salida del modelo (devuelve una copia saneada), no accede a la base de datos y no
-escribe nada; las etiquetas originales del ticket no intervienen.
+`validate_triage` aplica las reglas 1–5 de agents-and-tools.md §4 y `validate_investigation` las
+del Investigador (§5: P1–P4, citas, situación de evidencia, referencias literales y comandos; véase
+`investigation_validation`). El servicio no modifica la salida del modelo (devuelve una copia
+saneada) y no escribe nada: la única lectura es la comprobación de citas a resoluciones contra la
+base de datos, mediante el lector inyectado. Las etiquetas originales del ticket no intervienen.
 
 Códigos fijos de fallo (sin texto sensible) para la reparación y el motivo de la etapa:
-`value_out_of_catalog`, `null_without_reason` y `tools_not_used`.
+`value_out_of_catalog`, `null_without_reason` y `tools_not_used` (Triage); `search_not_executed`,
+`relevance_verdicts_missing`, `resolution_lookup_pending`, `invalid_citations`,
+`quote_not_literal`, `generated_command` y `explanation_required` (Investigador).
 """
 
 from collections.abc import Callable
@@ -14,10 +17,27 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 
+from incident_assistant.agents.investigator import InvestigatorOutput
 from incident_assistant.agents.spec import ValidationReport
 from incident_assistant.agents.triage import TriageOutput
+from incident_assistant.db.session import StatementBudget
+from incident_assistant.orchestration.investigation_validation import (
+    INVESTIGATOR_AGENT,
+    InvestigationValidation,
+    InvestigationValidator,
+    InvestigatorEvidence,
+    ResolutionReader,
+)
 from incident_assistant.orchestration.run import AnalysisRun
 from incident_assistant.tickets.catalog import Catalog, without_sensitive_values
+
+__all__ = [
+    "InvestigationValidation",
+    "InvestigatorEvidence",
+    "ResolutionReader",
+    "TriageValidation",
+    "ValidationService",
+]
 
 TRIAGE_AGENT = "triage"
 
@@ -29,6 +49,49 @@ class TriageValidation(ValidationReport):
 
 
 class ValidationService:
+    def __init__(self, resolutions: ResolutionReader | None = None) -> None:
+        """`resolutions` es obligatorio solo para validar al Investigador (citas a resoluciones)."""
+        self._investigation = InvestigationValidator(resolutions)
+
+    def validate_investigation(
+        self,
+        output: InvestigatorOutput,
+        *,
+        evidence: InvestigatorEvidence,
+        repairable: bool,
+        statement_budget: StatementBudget | None = None,
+    ) -> InvestigationValidation:
+        """P1–P4, citas y situación de evidencia; `ok` con un `InvestigationResult` saneado.
+
+        `repairable` indica si aún cabe la reparación única: con ella, los problemas de citas,
+        referencias o comandos la solicitan; sin ella, esos elementos se descartan y se cuentan.
+        """
+        return self._investigation.validate(
+            output, evidence, repairable=repairable, statement_budget=statement_budget
+        )
+
+    def investigator_validator(
+        self,
+        run: AnalysisRun,
+        *,
+        max_repair_attempts: int = 1,
+        statement_budget: StatementBudget | None = None,
+    ) -> Callable[[BaseModel], ValidationReport]:
+        """Validador del `AgentRunner`: la evidencia entregada, lo ejecutado y las reparaciones ya
+        consumidas se leen de la ejecución en el momento de validar."""
+
+        def validate(output: BaseModel) -> ValidationReport:
+            if not isinstance(output, InvestigatorOutput):
+                raise TypeError("La salida no es la del Investigador.")
+            return self.validate_investigation(
+                output,
+                evidence=InvestigatorEvidence.from_run(run),
+                repairable=run.stage(INVESTIGATOR_AGENT).repairs < max_repair_attempts,
+                statement_budget=statement_budget,
+            )
+
+        return validate
+
     def validate_triage(
         self,
         output: TriageOutput,

@@ -150,7 +150,7 @@ JSON estricto se genera a partir de ellos. Todo texto de un resultado pasa por
 | `get_ticket_history` | `ticket_id: int ≥ 1`, `limit: int 1–20` | Ídem | `{status: found, entries: [{entry_type, entry_at, content}], total}` (autor omitido) | Triage, Investigador |
 | `get_catalog` | — | — | `{categories: [{value, ticket_count}], priorities: […], teams: […]}` | Triage |
 | `search_similar_tickets` | `query_source: "analyzed_ticket"\|"text"`, `query_text: str\|null (≤ 1 000; obligatorio si text)`, `top_k: int 1–AGENT_SEARCH_MAX_TOP_K` | Nunca devuelve el ticket analizado | `{status: results\|no_results\|unavailable, results: [{ticket_id, source_key, similarity, matched_unit_type, excerpt, historical_category, historical_priority, historical_team, status}]}` | Triage, Investigador |
-| `get_ticket_resolutions` | `ticket_id: int ≥ 1` | **Solo** antecedentes devueltos por una búsqueda y entregados al Investigador | `{status: found\|no_resolutions, resolutions: [{resolution_id, version_no, provenance, validation_status, solution_text, diagnosis, steps_text, notes}]}` | Investigador |
+| `get_ticket_resolutions` | `ticket_id: int ≥ 1` | **Solo** antecedentes devueltos por una búsqueda y entregados al Investigador | `{status: found\|no_resolutions, resolutions: [{resolution_id, version_no, provenance, validation_status, source_validation_status, solution_text, diagnosis, steps_text, notes}]}` | Investigador |
 
 Reglas (en este orden):
 
@@ -243,13 +243,17 @@ Reglas deterministas (`ValidationService.validate_investigation`):
    relevantes que sustenten pasos o para clasificar `relevant_without_resolutions`. Si faltan, una
    reparación que indica (por código) las llamadas pendientes; si persiste ⇒ etapa `failed`
    (`incomplete_evidence`) o `limit_reached`, con `evidence_situation = NULL`.
-2. `precedents[].ticket_id` entregado por `search_similar_tickets` al Investigador y ≠ ticket
+2. `precedents[].ticket_id` entregado por `search_similar_tickets` al Investigador (como máximo 10
+   antecedentes distintos entregados en toda la etapa) y ≠ ticket
    analizado.
 3. Cada cita existe en el `EvidenceRegistry` **como contenido entregado al Investigador**; las de
    resolución coinciden en ticket, versión, procedencia y estado de validación con la BD.
 4. `evidence_situation` calculada según R-08 (nunca a partir de llamadas no ejecutadas o fallidas
    tratadas como vacías); si es insuficiente ⇒ `steps = []` (y causas solo citando tickets
    relevantes en `relevant_without_resolutions`; ninguna en el resto) y explicación obligatoria.
+   Una resolución `synthetic_unreviewed` no fundamenta pasos (un paso que la cita se repara una vez y
+   luego se descarta); si los relevantes solo tienen sintéticas ⇒ `relevant_without_resolutions` y la
+   explicación incluye el aviso de que no hay evidencia histórica utilizable.
 5. Citas a antecedentes `not_relevant`, o pasos que citan relevantes sin resoluciones consultadas
    (`resolution_lookup_missing`) ⇒ elemento descartado.
 6. `quoted_reference` debe ser subcadena literal del **texto entregado** de una fuente citada; la

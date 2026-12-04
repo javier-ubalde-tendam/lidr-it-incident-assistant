@@ -6,7 +6,8 @@ dependencias en `create_app(deps)`. El proveedor de embeddings se construye de f
 nunca en dry-run, con `--no-index` ni en importaciones sin nada que indexar. Las dependencias de
 agentes (herramientas, `ToolExecutor`, `AgentRunner`, contexto y validación) se componen con las
 mismas factorías perezosas: inicializarlas no construye clientes ni exige claves. El orquestador
-del análisis se compone en T026.
+del análisis (`AnalysisOrchestrator`, T026) se compone con el repositorio de análisis y es `None`
+sin LLM; la API y la recuperación al arrancar son de T028.
 """
 
 from dataclasses import dataclass
@@ -45,6 +46,8 @@ from incident_assistant.llm.base import LLMProvider
 from incident_assistant.llm.factory import build_llm_provider
 from incident_assistant.orchestration.audit import AuditRepository
 from incident_assistant.orchestration.context import ContextService
+from incident_assistant.orchestration.orchestrator import AnalysisOrchestrator
+from incident_assistant.orchestration.repository import AnalysisRepository
 from incident_assistant.orchestration.validation import ValidationService
 from incident_assistant.protection.protector import DataProtector
 from incident_assistant.resolutions.service import ResolutionService
@@ -74,7 +77,7 @@ class AppDependencies:
     user_admin: UserAdminService
     catalog_service: CatalogService
     ticket_query_service: TicketQueryService
-    # Agentes (I2-B): construidos de forma perezosa; sin orquestador hasta T026.
+    # Agentes (I2-B) y análisis (I2-C): construidos de forma perezosa. Sin LLM no hay orquestador.
     agent_retrieval_service: RetrievalService
     llm_provider: LLMProvider | None
     tool_executor: ToolExecutor
@@ -82,6 +85,8 @@ class AppDependencies:
     validation_service: ValidationService
     audit_repository: AuditRepository
     agent_runner: AgentRunner | None
+    analysis_repository: AnalysisRepository
+    analysis_orchestrator: AnalysisOrchestrator | None
 
     def close(self) -> None:
         self.engine.dispose()
@@ -220,6 +225,7 @@ def build_tool_executor(
     catalog: CatalogService,
     retrieval: RetrievalService,
     protector: DataProtector,
+    resolutions: ResolutionService | None = None,
 ) -> ToolExecutor:
     """Executor de herramientas de solo lectura sobre los servicios reutilizados."""
     return ToolExecutor(
@@ -227,6 +233,7 @@ def build_tool_executor(
             tickets=tickets,
             catalog=catalog,
             retrieval=retrieval,
+            resolutions=resolutions,
             protector=protector,
             # El valor por defecto de la herramienta nunca supera el máximo de agentes.
             default_top_k=min(settings.search_default_top_k, settings.agent_search_max_top_k),
@@ -255,6 +262,17 @@ def build_agent_runner(
         llm_timeout_seconds=settings.llm_timeout_seconds,
         llm_max_attempts=settings.llm_max_attempts,
         pricing=settings.llm_pricing,
+    )
+
+
+def build_analysis_repository(
+    settings: Settings, session_factory: sessionmaker[Session]
+) -> AnalysisRepository:
+    """Un `running` caduca pasado el plazo global más el margen (R-05)."""
+    return AnalysisRepository(
+        session_factory,
+        stale_after_seconds=settings.analysis_timeout_seconds
+        + settings.analysis_stale_grace_seconds,
     )
 
 
@@ -298,6 +316,29 @@ def build_dependencies(
         catalog=catalog_service,
         retrieval=agent_retrieval_service,
         protector=protector,
+        resolutions=resolution_service,
+    )
+    context_service = ContextService(protector)
+    validation_service = ValidationService(resolution_service)
+    audit_repository = AuditRepository(session_factory)
+    analysis_repository = build_analysis_repository(settings, session_factory)
+    agent_runner = build_agent_runner(settings, tool_executor, llm_provider, protector)
+    analysis_orchestrator = (
+        None
+        if agent_runner is None
+        else AnalysisOrchestrator(
+            settings=settings,
+            store=analysis_repository,
+            audit=audit_repository,
+            tickets=ticket_query_service,
+            catalog=catalog_service,
+            context=context_service,
+            runner=agent_runner,
+            validation=validation_service,
+            protector=protector,
+            app_version=app_version(),
+            embedding_model=configured_model_id(settings),
+        )
     )
     return AppDependencies(
         settings=settings,
@@ -320,8 +361,10 @@ def build_dependencies(
         agent_retrieval_service=agent_retrieval_service,
         llm_provider=llm_provider,
         tool_executor=tool_executor,
-        context_service=ContextService(protector),
-        validation_service=ValidationService(),
-        audit_repository=AuditRepository(session_factory),
-        agent_runner=build_agent_runner(settings, tool_executor, llm_provider, protector),
+        context_service=context_service,
+        validation_service=validation_service,
+        audit_repository=audit_repository,
+        agent_runner=agent_runner,
+        analysis_repository=analysis_repository,
+        analysis_orchestrator=analysis_orchestrator,
     )

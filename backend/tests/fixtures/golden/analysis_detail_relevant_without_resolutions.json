@@ -1,0 +1,132 @@
+{
+  "catalog_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "estimated_cost_usd": null,
+  "evidence_situation": "relevant_without_resolutions",
+  "has_valid_team_proposal": true,
+  "history_fingerprint": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+  "input_tokens": 600,
+  "investigation": {
+    "estimated_cost_usd": null,
+    "input_tokens": 300,
+    "iterations": 3,
+    "model_returned": "gpt-6-luna-fake",
+    "output_tokens": 150,
+    "reason": null,
+    "repair_attempts": 0,
+    "status": "completed",
+    "tool_calls": 2
+  },
+  "investigation_result": {
+    "evidence_level": "insufficient",
+    "evidence_situation": "relevant_without_resolutions",
+    "insufficient_evidence_explanation": "Hay antecedentes relevantes pero sin resoluciones.",
+    "possible_causes": [
+      {
+        "citations": [
+          {
+            "kind": "ticket",
+            "ticket_id": 11
+          }
+        ],
+        "description": "Caché del cliente VPN dañada."
+      }
+    ],
+    "precedents": [
+      {
+        "relevance": "relevant",
+        "relevance_reason": "Mismo síntoma.",
+        "ticket_id": 11
+      },
+      {
+        "relevance": "not_relevant",
+        "relevance_reason": "Otro sistema.",
+        "ticket_id": 12
+      }
+    ],
+    "steps": []
+  },
+  "output_tokens": 300,
+  "sources": [
+    {
+      "cited": true,
+      "delivered_to": [
+        "investigator",
+        "triage"
+      ],
+      "delivered_truncated": false,
+      "excerpt": "extracto 11",
+      "historical_category": "Red",
+      "historical_priority": null,
+      "historical_team": "Network Support",
+      "matched_unit_type": "description",
+      "origin": null,
+      "provenance": null,
+      "relevance": "relevant",
+      "resolution_id": null,
+      "similarity": 0.9,
+      "source_kind": "precedent",
+      "source_validation_status": null,
+      "ticket_id": 11,
+      "validation_status": null,
+      "version_no": null
+    },
+    {
+      "cited": false,
+      "delivered_to": [
+        "investigator",
+        "triage"
+      ],
+      "delivered_truncated": false,
+      "excerpt": "extracto 12",
+      "historical_category": "Red",
+      "historical_priority": null,
+      "historical_team": "Network Support",
+      "matched_unit_type": "description",
+      "origin": null,
+      "provenance": null,
+      "relevance": "not_relevant",
+      "resolution_id": null,
+      "similarity": 0.9,
+      "source_kind": "precedent",
+      "source_validation_status": null,
+      "ticket_id": 12,
+      "validation_status": null,
+      "version_no": null
+    }
+  ],
+  "status": "completed",
+  "status_reason": null,
+  "ticket_fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "ticket_id": 100,
+  "triage": {
+    "estimated_cost_usd": null,
+    "input_tokens": 300,
+    "iterations": 3,
+    "model_returned": "gpt-6-luna-fake",
+    "output_tokens": 150,
+    "reason": null,
+    "repair_attempts": 0,
+    "status": "completed",
+    "tool_calls": 2
+  },
+  "triage_result": {
+    "category": {
+      "justification": "Afecta a la conectividad.",
+      "value": "Red"
+    },
+    "missing_information": [],
+    "precedent_ticket_ids": [
+      11
+    ],
+    "priority": {
+      "justification": "Varios usuarios afectados.",
+      "value": "2 - High"
+    },
+    "summary": "La VPN corporativa no conecta.",
+    "team": {
+      "justification": "Antecedentes asignados a este equipo.",
+      "value": "Network Support"
+    },
+    "uncertainties": []
+  }
+}

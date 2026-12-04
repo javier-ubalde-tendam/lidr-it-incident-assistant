@@ -9,8 +9,12 @@ genera a partir de ellos. Decisiones de diseño:
 - El historial omite el autor.
 - `top_k` de `search_similar_tickets` es opcional (`null` ⇒ `SEARCH_DEFAULT_TOP_K`, la herramienta
   tiene un valor por defecto en configuration.md) y su máximo es `AGENT_SEARCH_MAX_TOP_K`.
-- `get_ticket_resolutions` pertenece al grupo I2-C: figura en la matriz de autorizaciones, pero no
-  tiene contrato ni implementación todavía.
+- `get_ticket_resolutions` (I2-C) solo lee resoluciones de antecedentes entregados al Investigador
+  (alcance por `EvidenceRegistry`, nunca el ticket analizado). Cada resolución conserva su
+  procedencia, su estado de validación y `source_validation_status` (p. ej. `synthetic_unreviewed`
+  para las generadas con IA y sin revisar): el modelo los recibe tal cual y nunca se presentan como
+  confirmados por un técnico. `version_id` (identificador interno de la versión) no forma parte del
+  resultado del modelo.
 """
 
 from collections.abc import Iterable, Mapping
@@ -51,6 +55,9 @@ TOOL_MATRIX: Mapping[str, frozenset[str]] = {
 }
 LABEL_FIELDS = frozenset({"category", "priority", "assignment_group", "team"})
 HISTORY_MAX_LIMIT = 20
+# Antecedentes distintos entregados a cada agente en toda la etapa (el Investigador devuelve un
+# veredicto por antecedente y su esquema admite ≤ 10).
+MAX_DELIVERED_PRECEDENTS: Mapping[str, int] = {"investigator": 10}
 QUERY_TEXT_MAX_CHARS = 1000
 
 
@@ -69,6 +76,14 @@ class GetTicketHistoryArgs(ToolArguments):
     ticket_id: int = Field(ge=1, description="Identificador interno del ticket (≥ 1).")
     limit: int = Field(
         ge=1, le=HISTORY_MAX_LIMIT, description="Número de entradas más recientes (1–20)."
+    )
+
+
+class GetTicketResolutionsArgs(ToolArguments):
+    ticket_id: int = Field(
+        ge=1,
+        description="Identificador de un antecedente que ya te ha devuelto la búsqueda de tickets "
+        "similares (≥ 1).",
     )
 
 
@@ -186,6 +201,28 @@ class SearchSimilarTicketsResult(ToolResult):
     truncated: bool = False
 
 
+class ResolutionData(ToolResult):
+    """Versión vigente de una resolución entregada al modelo (frozen: también es evidencia)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    resolution_id: int
+    version_no: int
+    provenance: Literal["imported", "technician_confirmed"]
+    validation_status: Literal["not_validated_by_technician", "technician_confirmed"]
+    source_validation_status: str | None
+    solution_text: str
+    diagnosis: str | None
+    steps_text: str | None
+    notes: str | None
+
+
+class GetTicketResolutionsResult(ToolResult):
+    status: Literal["found", "no_resolutions"]
+    resolutions: list[ResolutionData]
+    truncated: bool = False
+
+
 # --- Especificaciones ---------------------------------------------------------------------------
 
 
@@ -195,6 +232,7 @@ class ToolSpec:
     description: str
     arguments: type[ToolArguments]
     ticket_scoped: bool = False  # `ticket_id` debe estar dentro del alcance del EvidenceRegistry
+    resolution_scoped: bool = False  # `ticket_id` debe ser un antecedente entregado al agente
     uses_embeddings: bool = False
 
 
@@ -216,7 +254,7 @@ def _search_arguments(max_top_k: int) -> type[SearchSimilarTicketsArgs]:
 
 
 def build_tool_specs(*, agent_search_max_top_k: int) -> dict[str, ToolSpec]:
-    """Herramientas implementadas (I2-B); `get_ticket_resolutions` llega en I2-C."""
+    """Herramientas de lectura de los agentes (el alcance por agente lo fija `TOOL_MATRIX`)."""
     specs = (
         ToolSpec(
             "get_ticket",
@@ -243,6 +281,14 @@ def build_tool_specs(*, agent_search_max_top_k: int) -> dict[str, ToolSpec]:
             "extractos y la asignación histórica (categoría, prioridad, equipo) de cada uno.",
             _search_arguments(agent_search_max_top_k),
             uses_embeddings=True,
+        ),
+        ToolSpec(
+            "get_ticket_resolutions",
+            "Devuelve las resoluciones vigentes de un antecedente que ya has recibido de la "
+            "búsqueda de tickets similares, con su procedencia y estado de validación. Distingue "
+            "`no_resolutions` (el antecedente no tiene resoluciones) de un error de la consulta.",
+            GetTicketResolutionsArgs,
+            resolution_scoped=True,
         ),
     )
     return {spec.name: spec for spec in specs}

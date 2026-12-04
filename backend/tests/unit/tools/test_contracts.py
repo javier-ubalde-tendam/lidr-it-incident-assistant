@@ -138,10 +138,16 @@ def test_tool_definitions_expose_a_strict_schema_for_the_allowed_tools_only(
         )
 
 
-def test_the_resolutions_tool_is_not_implemented_in_this_group(specs: dict[str, Any]) -> None:
-    assert "get_ticket_resolutions" not in specs
-    with pytest.raises(ValueError, match="get_ticket_resolutions"):
-        tool_definitions(specs, TOOL_MATRIX["investigator"])
+def test_the_resolutions_tool_has_a_strict_definition_for_the_investigator(
+    specs: dict[str, Any],
+) -> None:
+    assert "get_ticket_resolutions" in specs
+    assert specs["get_ticket_resolutions"].resolution_scoped is True
+    names = {d.name: d for d in tool_definitions(specs, TOOL_MATRIX["investigator"])}
+    definition = names["get_ticket_resolutions"]
+    assert definition.parameters["additionalProperties"] is False
+    assert definition.parameters["required"] == ["ticket_id"]
+    assert "get_catalog" not in names
 
 
 def ticket_fields() -> dict[str, Any]:

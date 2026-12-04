@@ -302,8 +302,18 @@ límite, y `evidence_situation` queda `NULL`: no se inventa una situación):
 | `search_failed` | Todas las búsquedas ejecutadas terminaron `failed`/`unavailable`, o ninguna devolvió antecedentes y al menos una falló | insuficiente | Ninguno |
 | `no_results` | Todas las búsquedas se ejecutaron con éxito y devolvieron 0 antecedentes | insuficiente | Ninguno |
 | `insufficient_relevance` | Se entregaron antecedentes y todos se juzgaron `not_relevant` | insuficiente | Ninguno |
-| `relevant_without_resolutions` | ≥ 1 relevante; todos los relevantes con consulta ejecutada `no_resolutions` (P3) | insuficiente | Causas posibles citando tickets relevantes; **0 pasos** |
-| `relevant_with_resolutions` | ≥ 1 relevante con consulta ejecutada `found` y resoluciones entregadas | suficiente | Causas y pasos citando evidencia válida entregada |
+| `relevant_without_resolutions` | ≥ 1 relevante; todos los relevantes con consulta ejecutada `no_resolutions` (P3) **o** con resoluciones solo `synthetic_unreviewed` | insuficiente | Causas posibles citando tickets relevantes; **0 pasos** |
+| `relevant_with_resolutions` | ≥ 1 relevante con consulta ejecutada `found` y resoluciones **utilizables** (no `synthetic_unreviewed`) entregadas | suficiente | Causas y pasos citando evidencia válida entregada |
+
+- **Resoluciones sintéticas** (aprobado 2026-12-04): una `synthetic_unreviewed` (`provenance=imported`,
+  `source_validation_status=synthetic_unreviewed`) no fundamenta pasos ni se presenta como solución
+  realmente aplicada. Si los relevantes solo tienen sintéticas ⇒ `relevant_without_resolutions`, 0 pasos y
+  explicación que indica que existen resoluciones sintéticas pero no evidencia histórica utilizable; con
+  procedencias mixtas solo las no sintéticas fundamentan pasos. La procedencia sigue visible (puede citarse en
+  causas) y P1–P4 y la distinción entre ausencia y fallo de recuperación no cambian.
+- **Límite de antecedentes**: al Investigador se le entregan como máximo 10 antecedentes **distintos** en toda la
+  etapa (no por llamada); los ya entregados (repetidos o de caché) no gastan cupo y los omitidos no son citables ni
+  equivalen a `no_results`.
 
 - Con `relevant_with_resolutions`, un relevante cuyas resoluciones no se consultaron no puede
   sustentar pasos; si se cita para un paso, el elemento se descarta (`resolution_lookup_missing`).
