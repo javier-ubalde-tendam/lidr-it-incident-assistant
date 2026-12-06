@@ -1,0 +1,69 @@
+Apruebo la auditoría y la propuesta de dataset complementario, con las siguientes decisiones.
+
+## Dataset funcional
+
+Preparar los 30 tickets de las familias A–J propuestas, en español, utilizando el formato canónico existente.
+
+Autorizo que Claude redacte las incidencias ficticias y sus soluciones de referencia controladas. No estamos reconstruyendo resoluciones históricas reales, sino diseñando fixtures de pruebas.
+
+Las soluciones deben ser técnicamente coherentes, revisables por una persona y estar relacionadas con los síntomas descritos.
+
+Identificación:
+- source_system=fixture-i2d2.
+- Identificadores FX y fx-res según la propuesta.
+- provenance=imported.
+- validation_status=not_validated_by_technician.
+- source_validation_status=fixture_llm_authored.
+- Nota explícita de que son referencias ficticias redactadas mediante IA para pruebas.
+
+No utilizar technician_confirmed ni simular una revisión humana inexistente.
+
+Estas referencias solo podrán utilizarse en entornos aislados de pruebas y demostración. No modificar la política de suficiencia de resoluciones operativas ni eludir la restricción synthetic_unreviewed. Si el diseño actual impide utilizar estas referencias controladas, informar antes de cambiar código.
+
+## Casos funcionales
+
+Conservar la distribución propuesta: 15 cerrados con resolución, 5 cerrados sin resolución y 10 abiertos.
+
+Mantener las etiquetas esperadas de los abiertos exclusivamente en el manifiesto.
+
+Incluir escenarios reproducibles para:
+- Triage con propuesta válida de equipo.
+- Antecedentes relevantes con resoluciones de referencia.
+- Antecedentes relevantes sin resolución.
+- Antecedentes irrelevantes.
+- Información insuficiente.
+- Prompt injection ficticio e inocuo.
+- Resoluciones synthetic_unreviewed que no pueden fundamentar pasos.
+
+El último caso puede prepararse como fixture específica del escenario aislado, sin alterar los 30 tickets del lote principal.
+
+Distinguir insufficient_relevance de no_results. El escenario determinista empty_index corresponde a T050.
+
+## Entregables
+
+- Lote JSON canónico versionado.
+- Manifiesto con resultados esperados, familias, IDs y SHA-256.
+- Documento breve para revisión humana de las 15 soluciones de referencia.
+- Instrucciones reproducibles para importar y utilizar los datos en bases aisladas.
+
+Reutilizar data/samples y los helpers existentes si resultan adecuados. No crear un nuevo pipeline.
+
+## Verificación
+
+Validar esquema, coherencia, referencias, duplicados, ausencia de datos personales reales, ausencia de fuga de etiquetas y elegibilidad de indexación.
+
+Ejecutar dry-run sin consumir OpenAI.
+
+No importar ni indexar todavía. Primero quiero revisar las soluciones de referencia.
+
+## Restricciones
+
+- No modificar Mendeley.
+- No modificar la BD de desarrollo.
+- No realizar llamadas a la API de OpenAI.
+- No modificar código de producción, migraciones, constitución, contratos ni tasks.md.
+- No implementar T030–T032.
+- No mezclar con synthetic-v1.
+- No hacer commit.
+
+Entregar informe breve, rutas de los ficheros generados y decisiones pendientes. Minimizar lecturas y consumo de contexto. Detenerse al terminar.
