@@ -300,7 +300,8 @@ class AnalysisOrchestrator:
         try:
             self._execute(flow)
             return self._finish(flow)
-        except StaleExecution:
+        except StaleExecution as stale:
+            stale.analysis_id = handle.analysis_id
             logger.warning(ANALYSIS_SUPERSEDED_EVENT, extra={"analysis_id": handle.analysis_id})
             raise
         except TicketNotFound:

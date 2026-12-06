@@ -12,7 +12,15 @@ from typing import Any, TypeVar
 import httpx
 
 from incident_ui.config import Settings
-from incident_ui.models import Catalog, LoginResult, TicketDetail, TicketPage
+from incident_ui.models import (
+    AnalysisDetail,
+    AnalysisSummary,
+    AnalysisTrace,
+    Catalog,
+    LoginResult,
+    TicketDetail,
+    TicketPage,
+)
 
 API_PREFIX = "/api/v1"
 
@@ -45,13 +53,24 @@ class ApiUnavailable(ApiClientError):
     user_message = UNAVAILABLE_MESSAGE
 
 
+class ApiTimeout(ApiUnavailable):
+    """Tiempo agotado esperando la respuesta: la operación puede haber terminado en el servidor."""
+
+
 class ApiError(ApiClientError):
     """Error con el formato único de la API (`{"error": {"code", "message", "details"}}`)."""
 
-    def __init__(self, status: int, code: str, message: str | None) -> None:
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        message: str | None,
+        details: tuple[Mapping[str, Any], ...] = (),
+    ) -> None:
         self.status = status
         self.code = code
         self.message = message
+        self.details = details
         self.user_message = (
             SERVER_ERROR_MESSAGE if status >= 500 else (message or GENERIC_ERROR_MESSAGE)
         )
@@ -79,6 +98,12 @@ class TicketFilters:
         if self.has_analysis is not None:
             selected["has_analysis"] = "true" if self.has_analysis else "false"
         return selected
+
+
+def _items(raw: Any) -> list[Any]:
+    if not isinstance(raw, list):
+        raise TypeError("se esperaba una lista")
+    return raw
 
 
 class ApiClient:
@@ -109,6 +134,33 @@ class ApiClient:
         response = self._send("GET", f"/tickets/{ticket_id}", token=token)
         return self._parse(response, TicketDetail.parse)
 
+    def analyze(self, token: str, ticket_id: int) -> AnalysisDetail:
+        """Análisis síncrono: espera hasta `UI_ANALYZE_TIMEOUT_SECONDS` o lanza `ApiTimeout`."""
+        response = self._send(
+            "POST",
+            f"/tickets/{ticket_id}/analyze",
+            token=token,
+            timeout=self._settings.analyze_timeout,
+        )
+        return self._parse(response, AnalysisDetail.parse)
+
+    def list_analyses(
+        self, token: str, ticket_id: int, *, latest: bool = False
+    ) -> tuple[AnalysisSummary, ...]:
+        params = {"latest": "true" if latest else "false"}
+        response = self._send("GET", f"/tickets/{ticket_id}/analyses", token=token, params=params)
+        return self._parse(
+            response, lambda raw: tuple(AnalysisSummary.parse(item) for item in _items(raw))
+        )
+
+    def get_analysis(self, token: str, analysis_id: int) -> AnalysisDetail:
+        response = self._send("GET", f"/analyses/{analysis_id}", token=token)
+        return self._parse(response, AnalysisDetail.parse)
+
+    def get_trace(self, token: str, analysis_id: int) -> AnalysisTrace:
+        response = self._send("GET", f"/analyses/{analysis_id}/trace", token=token)
+        return self._parse(response, AnalysisTrace.parse)
+
     def _send(
         self,
         method: str,
@@ -117,6 +169,7 @@ class ApiClient:
         token: str | None = None,
         params: Mapping[str, str] | None = None,
         json_body: Mapping[str, str] | None = None,
+        timeout: float | None = None,
     ) -> httpx.Response:
         headers = {"Accept": "application/json"}
         if token is not None:
@@ -124,12 +177,14 @@ class ApiClient:
         try:
             with httpx.Client(
                 base_url=self._settings.api_base_url,
-                timeout=self._settings.request_timeout,
+                timeout=self._settings.request_timeout if timeout is None else timeout,
                 transport=self._transport,
             ) as http:
                 response = http.request(
                     method, f"{API_PREFIX}{path}", headers=headers, params=params, json=json_body
                 )
+        except httpx.TimeoutException:
+            raise ApiTimeout() from None
         except httpx.HTTPError:
             raise ApiUnavailable() from None
         if response.is_success:
@@ -141,12 +196,17 @@ class ApiClient:
     @staticmethod
     def _error(response: httpx.Response) -> ApiError:
         code, message = "unexpected_response", None
+        details: tuple[Mapping[str, Any], ...] = ()
         try:
             error = response.json()["error"]
             code, message = str(error["code"]), error.get("message")
+            raw_details = error.get("details")
+            if isinstance(raw_details, list):
+                details = tuple(item for item in raw_details if isinstance(item, Mapping))
         except ValueError, KeyError, TypeError:
             pass
-        return ApiError(response.status_code, code, message if isinstance(message, str) else None)
+        text = message if isinstance(message, str) else None
+        return ApiError(response.status_code, code, text, details)
 
     @staticmethod
     def _parse(response: httpx.Response, parser: Callable[[Any], T]) -> T:

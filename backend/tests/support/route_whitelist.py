@@ -23,8 +23,17 @@ INCREMENT_1: Final[frozenset[RoutePair]] = frozenset(
     }
 )
 
-# Pares que se añadirán en incrementos posteriores (api-rest.md §9); no se anticipan aquí.
-ROUTE_WHITELIST: Final[frozenset[RoutePair]] = INCREMENT_1
+INCREMENT_2: Final[frozenset[RoutePair]] = frozenset(
+    {
+        ("POST", "/api/v1/tickets/{ticket_id}/analyze"),
+        ("GET", "/api/v1/tickets/{ticket_id}/analyses"),
+        ("GET", "/api/v1/analyses/{analysis_id}"),
+        ("GET", "/api/v1/analyses/{analysis_id}/trace"),
+    }
+)
+
+# Los pares de los incrementos 3 y 4 (decisión, resolución) no se anticipan aquí (api-rest.md §9).
+ROUTE_WHITELIST: Final[frozenset[RoutePair]] = INCREMENT_1 | INCREMENT_2
 
 DOCUMENTATION_PATHS: Final[frozenset[str]] = frozenset(
     {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}

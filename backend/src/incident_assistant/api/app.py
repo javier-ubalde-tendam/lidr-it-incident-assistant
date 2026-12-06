@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
@@ -12,13 +13,15 @@ from sqlalchemy.exc import SQLAlchemyError
 from incident_assistant.api.deps import DependencyProvider
 from incident_assistant.api.errors import register_error_handlers
 from incident_assistant.api.middleware import RequestLoggingMiddleware
-from incident_assistant.api.routers import auth, catalog, tickets
+from incident_assistant.api.routers import analyses, auth, catalog, tickets
 from incident_assistant.bootstrap import AppDependencies
 from incident_assistant.config import Settings
 from incident_assistant.db.migrations import head_revision
 from incident_assistant.db.session import create_db_engine
+from incident_assistant.logging_setup import unexpected_error_fields
 
 APP_TITLE = "Incident Assistant"
+logger = logging.getLogger(__name__)
 
 
 class HealthStatus(BaseModel):
@@ -78,6 +81,21 @@ def health(response: Response) -> HealthStatus:
     return report
 
 
+def recover_interrupted_analyses(provider: DependencyProvider) -> None:
+    """Cierra como `failed`/`interrupted` los análisis `running` caducados al arrancar (R-05).
+
+    Es una operación de mantenimiento que nunca impide arrancar: sin configuración o sin base de
+    datos (p. ej. al generar el esquema OpenAPI) solo se registra el motivo.
+    """
+    try:
+        recovered = provider.get().analysis_repository.recover_interrupted()
+    except Exception as error:  # noqa: BLE001 - el arranque no depende de la recuperación
+        logger.warning("analysis_recovery_skipped", extra=unexpected_error_fields(error))
+        return
+    if recovered:
+        logger.info("analyses_recovered", extra={"count": recovered})
+
+
 def create_app(dependencies: AppDependencies | None = None) -> FastAPI:
     """Aplicación FastAPI; los tests inyectan `dependencies`, la ejecución normal las compone
     al primer uso a partir de las variables de entorno."""
@@ -85,6 +103,7 @@ def create_app(dependencies: AppDependencies | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        recover_interrupted_analyses(provider)
         yield
         provider.close()
 
@@ -93,7 +112,7 @@ def create_app(dependencies: AppDependencies | None = None) -> FastAPI:
     register_error_handlers(application)
     application.add_middleware(RequestLoggingMiddleware)
     application.add_api_route("/health", health, methods=["GET"])
-    for router in (auth.router, catalog.router, tickets.router):
+    for router in (auth.router, catalog.router, tickets.router, analyses.router):
         application.include_router(router)
     return application
 

@@ -7,7 +7,7 @@ nunca en dry-run, con `--no-index` ni en importaciones sin nada que indexar. Las
 agentes (herramientas, `ToolExecutor`, `AgentRunner`, contexto y validación) se componen con las
 mismas factorías perezosas: inicializarlas no construye clientes ni exige claves. El orquestador
 del análisis (`AnalysisOrchestrator`, T026) se compone con el repositorio de análisis y es `None`
-sin LLM; la API y la recuperación al arrancar son de T028.
+sin LLM; la API (T028) añade `AnalysisQueryService` para las lecturas y recupera al arrancar.
 """
 
 from dataclasses import dataclass
@@ -47,6 +47,7 @@ from incident_assistant.llm.factory import build_llm_provider
 from incident_assistant.orchestration.audit import AuditRepository
 from incident_assistant.orchestration.context import ContextService
 from incident_assistant.orchestration.orchestrator import AnalysisOrchestrator
+from incident_assistant.orchestration.queries import AnalysisQueryService
 from incident_assistant.orchestration.repository import AnalysisRepository
 from incident_assistant.orchestration.validation import ValidationService
 from incident_assistant.protection.protector import DataProtector
@@ -87,6 +88,7 @@ class AppDependencies:
     agent_runner: AgentRunner | None
     analysis_repository: AnalysisRepository
     analysis_orchestrator: AnalysisOrchestrator | None
+    analysis_query_service: AnalysisQueryService
 
     def close(self) -> None:
         self.engine.dispose()
@@ -367,4 +369,5 @@ def build_dependencies(
         agent_runner=agent_runner,
         analysis_repository=analysis_repository,
         analysis_orchestrator=analysis_orchestrator,
+        analysis_query_service=AnalysisQueryService(session_factory, resolution_service),
     )

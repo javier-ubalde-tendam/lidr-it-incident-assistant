@@ -41,10 +41,9 @@ from sqlalchemy import (
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
-from incident_assistant.db.models import AgentRun, Analysis, Ticket, TicketJournalEntry
-from incident_assistant.domain.errors import TicketNotFound
-from incident_assistant.domain.fingerprints import history_fingerprint
+from incident_assistant.db.models import AgentRun, Analysis
 from incident_assistant.orchestration.audit import SourceOutcome, StaleExecution, owner_conditions
+from incident_assistant.tickets.versions import current_versions
 
 __all__ = [
     "AnalysisFinal",
@@ -194,19 +193,7 @@ class AnalysisRepository:
     @staticmethod
     def _versions(session: Session, ticket_id: int) -> tuple[str, str]:
         """Versión de los campos de origen y del historial del ticket (FR-012)."""
-        source_fingerprint = session.execute(
-            select(Ticket.source_fingerprint).where(Ticket.id == ticket_id)
-        ).scalar_one_or_none()
-        if source_fingerprint is None:
-            raise TicketNotFound(ticket_id)
-        entries = session.execute(
-            select(TicketJournalEntry.id, TicketJournalEntry.content_hash)
-            .where(TicketJournalEntry.ticket_id == ticket_id)
-            .order_by(TicketJournalEntry.id)
-        ).all()
-        return source_fingerprint, history_fingerprint(
-            (row.id, row.content_hash) for row in entries
-        )
+        return current_versions(session, ticket_id)
 
     def _running_analysis(self, ticket_id: int) -> int | None:
         with self._session_factory() as session:

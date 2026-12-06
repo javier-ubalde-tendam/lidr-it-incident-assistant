@@ -180,12 +180,12 @@ def test_a_ticket_without_resolutions_says_so() -> None:
     assert "no tiene resoluciones" in visible_text(app)
 
 
-def test_ai_and_human_sections_are_reserved_and_offer_no_actions() -> None:
+def test_the_human_section_is_reserved_and_the_only_ai_action_is_analyze() -> None:
     app, _ = open_detail(ticket_detail(ticket_record(1)))
 
     text = visible_text(app)
     assert "análisis automático" in text and "decisión humana" in text.lower()
-    assert {b.key for b in app.button} == {"detail_back", "logout"}
+    assert {b.key for b in app.button} == {"detail_back", "logout", "analyze_ticket"}
     assert not app.text_area and not app.chat_input
 
 

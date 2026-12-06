@@ -111,7 +111,7 @@ catálogo; se comparan con `btrim(columna)`, misma normalización que el catálo
  "latest_analysis": {"id": 9, "status": "completed", "requested_at": "…",
                      "triage_status": "completed", "investigation_status": "completed",
                      "evidence_situation": "relevant_with_resolutions",
-                     "ticket_changed_since_analysis": false},
+                     "ticket_changed_since_analysis": false, "changed_parts": []},
  "latest_decision": {"decision": "modified", "final_team": "…", "decided_at": "…",
                      "decided_by": {"id": 2, "display_name": "…"}}}
 ```
@@ -120,7 +120,8 @@ catálogo; se comparan con `btrim(columna)`, misma normalización que el catálo
 (orden de `ResolutionService` de 001); `confirmed_by` = `{"id", "display_name"}`. `latest_*` son
 `null` si no existen. `ticket_changed_since_analysis` es `true` si cambió `tickets.source_fingerprint`
 (campos de origen) **o** la huella del historial respecto a `analyses.ticket_fingerprint` /
-`analyses.history_fingerprint`; se acompaña de `changed_parts: ["ticket" | "history"]`.
+`analyses.history_fingerprint`; se acompaña de `changed_parts: ["ticket" | "history"]` (lista vacía si no hubo cambios; también
+presente en `AnalysisSummary` y `AnalysisDetail`).
 
 ## 5. Análisis (Flujo B, IA)
 
@@ -131,6 +132,12 @@ terminar con `201` y el `AnalysisDetail` (también si el estado final es `partia
 `limit_reached` o `failed`: el análisis existe y se describe). Errores previos al alta: `404`,
 `409 analysis_in_progress`, `503 llm_not_configured`.
 
+**Ejecución que pierde la propiedad** (`StaleExecution`): si mientras se ejecuta la
+recuperación cierra ese análisis como `failed`/`interrupted`, la ejecución se aborta sin
+escribir más y la ruta responde igualmente `201` con el `AnalysisDetail` **de ese
+análisis** (creado y posteriormente cerrado: `status = failed`, `status_reason =
+interrupted`), nunca el de otro análisis posterior del mismo ticket.
+
 ### `GET /api/v1/tickets/{ticket_id}/analyses?latest=<bool>`
 
 Lista de `AnalysisSummary` (más reciente primero); `latest=true` devuelve como máximo uno.
@@ -140,7 +147,7 @@ Lista de `AnalysisSummary` (más reciente primero); `latest=true` devuelve como 
 ```json
 {"id": 9, "ticket_id": 17, "status": "partially_completed", "status_reason": null,
  "requested_by": {"id": 1, "display_name": "…"}, "requested_at": "…", "finished_at": "…",
- "duration_ms": 41230, "ticket_changed_since_analysis": false,
+ "duration_ms": 41230, "ticket_changed_since_analysis": false, "changed_parts": [],
  "triage": {"status": "completed", "reason": null,
             "result": {"summary": "…",
                        "category": {"value": "Red", "justification": "…"},
@@ -157,7 +164,7 @@ Lista de `AnalysisSummary` (más reciente primero); `latest=true` devuelve como 
              {"source_kind": "resolution", "ticket_id": 41, "resolution_id": 5,
               "version_no": 2, "provenance": "technician_confirmed",
               "validation_status": "technician_confirmed", "cited": true,
-              "is_current_version": false,
+              "origin": "technician_confirmed", "is_current_version": false,
               "version": {"solution_text": "…", "diagnosis": "…", "steps_text": "…",
                           "references_text": null, "created_at": "…"}}],
  "decision": null,
@@ -176,7 +183,10 @@ Lista de `AnalysisSummary` (más reciente primero); `latest=true` devuelve como 
 ```
 
 `evidence_level` = `sufficient` solo con `relevant_with_resolutions`; `evidence_situation` es `null`
-si la investigación no se completó (p. ej. `reason = incomplete_evidence`). Para cada resolución
+si la investigación no se completó (p. ej. `reason = incomplete_evidence`). Cada fuente de tipo `resolution` incluye `origin ∈ {technician_confirmed, imported,
+synthetic_unreviewed}`, derivado de la procedencia y de `source_validation_status` de la versión
+citada: es lo que permite a la UI identificar explícitamente las resoluciones sintéticas sin
+revisar. Para cada resolución
 citada, `version` contiene el texto de **esa versión concreta** (vigente o histórica, obtenido con
 `ResolutionService.get_resolution_version`). La UI muestra estos textos como resultados de IA
 (FR-040) y `quoted_reference` como «referencia histórica citada», nunca como comando a ejecutar.
@@ -206,7 +216,10 @@ citada, `version` contiene el texto de **esa versión concreta** (vigente o hist
 ```
 
 Sin textos libres, prompts ni respuestas del proveedor (FR-029); `tool_name` es siempre un nombre de
-herramienta existente o `unknown`, y `error_code` pertenece a un catálogo fijo.
+herramienta existente o `unknown`, y `error_code` pertenece a un catálogo fijo. La protección es
+**por clave y por valor**: solo se publican claves de un conjunto fijo y, de sus valores, números,
+booleanos o códigos cortos sin espacios (p. ej. `gpt-6-luna`, `openai:text-embedding-3-small@1536`);
+cualquier otro texto almacenado se sustituye por `null`.
 
 ## 6. Decisión de asignación (HITL, sin LLM ni proveedores de IA)
 

@@ -69,11 +69,22 @@ class ResolutionOut(ApiModel):
     confirmed_at: UtcDatetime | None
 
 
+class LatestAnalysisOut(ApiModel):
+    id: int
+    status: str
+    requested_at: UtcDatetime
+    triage_status: str
+    investigation_status: str
+    evidence_situation: str | None
+    ticket_changed_since_analysis: bool
+    changed_parts: list[str]
+
+
 class TicketDetailOut(ApiModel):
     ticket: TicketRecordOut
     history: list[HistoryEntryOut]
     history_truncated: bool
     resolutions: list[ResolutionOut]
-    # Sin análisis ni decisiones hasta T028/T035: siempre `null` en el incremento 1.
-    latest_analysis: None = None
+    latest_analysis: LatestAnalysisOut | None = None
+    # Las decisiones llegan en T035: siempre `null` en el incremento 2.
     latest_decision: None = None

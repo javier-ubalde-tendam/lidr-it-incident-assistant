@@ -226,9 +226,10 @@ def test_has_analysis_true_matches_nothing_and_false_matches_the_rest(
     assert all(item.has_analysis is False for item in unfiltered.items)
 
 
-def test_listing_and_detail_never_query_tables_of_later_increments(
+def test_listing_and_detail_only_read_analyses_among_the_analysis_tables(
     deps: AppDependencies, service: TicketQueryService
 ) -> None:
+    """Desde T028 `has_analysis` y `latest_analysis` leen `analyses`; nada más del análisis."""
     (ticket_id,) = seed(deps, {"category": "Red"})
 
     with captured_sql(deps.engine) as statements:
@@ -237,7 +238,7 @@ def test_listing_and_detail_never_query_tables_of_later_increments(
         service.get_detail(ticket_id)
 
     assert statements
-    for table in ("analyses", "agent_runs", "tool_calls", "analysis_sources", "approval"):
+    for table in ("agent_runs", "tool_calls", "analysis_sources", "approval"):
         assert [s for s in statements if table in s] == []
 
 

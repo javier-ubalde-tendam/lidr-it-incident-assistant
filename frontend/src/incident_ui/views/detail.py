@@ -23,6 +23,7 @@ from incident_ui.formatting import (
 )
 from incident_ui.models import HistoryEntry, Resolution, TicketDetail, TicketRecord
 from incident_ui.state import AuthSession
+from incident_ui.views import analysis
 
 HISTORY_EXPANDED_UP_TO = 10
 GENERIC_ENTRY_LABEL = "Registro"
@@ -151,19 +152,6 @@ def _resolutions(detail: TicketDetail) -> None:
 
 def _reserved_sections(detail: TicketDetail) -> None:
     with st.container(border=True):
-        st.subheader("Resultados de IA")
-        st.caption(
-            "Reservado: aquí se mostrarán el triage y la investigación generados por IA, "
-            "separados de los datos originales."
-        )
-        if detail.latest_analysis is None:
-            st.info(
-                "Todavía no hay análisis automático de esta incidencia. "
-                "Esta función se incorporará en una versión posterior."
-            )
-        else:
-            st.info("Hay un análisis automático disponible para esta incidencia.")
-    with st.container(border=True):
         st.subheader("Decisión humana")
         st.caption("Reservado: aquí se mostrará la decisión sobre la asignación y su autor.")
         if detail.latest_decision is None:
@@ -190,4 +178,5 @@ def render(client: ApiClient, session: AuthSession, ticket_id: int) -> None:
     )
     _original_data(detail)
     _resolutions(detail)
+    analysis.render(client, session, detail)
     _reserved_sections(detail)

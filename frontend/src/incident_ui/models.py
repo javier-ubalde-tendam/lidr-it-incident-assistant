@@ -264,13 +264,303 @@ class Resolution:
 
 
 @dataclass(frozen=True)
+class LatestAnalysis:
+    """Resumen del análisis más reciente que acompaña al detalle del ticket (api-rest §4)."""
+
+    id: int
+    status: str
+    requested_at: datetime
+    triage_status: str
+    investigation_status: str
+    evidence_situation: str | None
+    ticket_changed_since_analysis: bool
+    changed_parts: tuple[str, ...]
+
+    @classmethod
+    def parse(cls, raw: Any) -> LatestAnalysis:
+        data = _object(raw)
+        return cls(
+            id=_int(data, "id"),
+            status=_str(data, "status"),
+            requested_at=_datetime(data, "requested_at"),
+            triage_status=_str(data, "triage_status"),
+            investigation_status=_str(data, "investigation_status"),
+            evidence_situation=_opt_str(data, "evidence_situation"),
+            ticket_changed_since_analysis=_bool(data, "ticket_changed_since_analysis"),
+            changed_parts=_parts(data),
+        )
+
+
+def _parts(data: JsonObject) -> tuple[str, ...]:
+    return tuple(str(part) for part in _list(data.get("changed_parts", [])))
+
+
+def _opt_int(data: JsonObject, key: str) -> int | None:
+    value = data.get(key)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise MalformedResponse(f"{key} no es entero")
+    return value
+
+
+def _opt_float(data: JsonObject, key: str) -> float | None:
+    value = data.get(key)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise MalformedResponse(f"{key} no es numérico")
+    return float(value)
+
+
+def _objects(data: JsonObject, key: str) -> tuple[JsonObject, ...]:
+    return tuple(_object(item) for item in _list(data.get(key) or []))
+
+
+@dataclass(frozen=True)
+class AnalysisSummary:
+    id: int
+    ticket_id: int
+    status: str
+    status_reason: str | None
+    requested_at: datetime
+    finished_at: datetime | None
+    duration_ms: int | None
+    triage_status: str
+    investigation_status: str
+    evidence_situation: str | None
+    ticket_changed_since_analysis: bool
+    changed_parts: tuple[str, ...]
+
+    @classmethod
+    def parse(cls, raw: Any) -> AnalysisSummary:
+        data = _object(raw)
+        return cls(
+            id=_int(data, "id"),
+            ticket_id=_int(data, "ticket_id"),
+            status=_str(data, "status"),
+            status_reason=_opt_str(data, "status_reason"),
+            requested_at=_datetime(data, "requested_at"),
+            finished_at=_opt_datetime(data, "finished_at"),
+            duration_ms=_opt_int(data, "duration_ms"),
+            triage_status=_str(data, "triage_status"),
+            investigation_status=_str(data, "investigation_status"),
+            evidence_situation=_opt_str(data, "evidence_situation"),
+            ticket_changed_since_analysis=_bool(data, "ticket_changed_since_analysis"),
+            changed_parts=_parts(data),
+        )
+
+
+@dataclass(frozen=True)
+class StageOutcome:
+    """Estado de una etapa (Triage o Investigador) y su resultado validado, si existe."""
+
+    status: str
+    reason: str | None
+    result: JsonObject | None
+    evidence_situation: str | None = None
+    evidence_level: str | None = None
+    has_valid_team_proposal: bool = False
+
+    @classmethod
+    def parse(cls, raw: Any) -> StageOutcome:
+        data = _object(raw)
+        result = data.get("result")
+        return cls(
+            status=_str(data, "status"),
+            reason=_opt_str(data, "reason"),
+            result=None if result is None else _object(result),
+            evidence_situation=_opt_str(data, "evidence_situation"),
+            evidence_level=_opt_str(data, "evidence_level"),
+            has_valid_team_proposal=data.get("has_valid_team_proposal") is True,
+        )
+
+
+@dataclass(frozen=True)
+class SourceVersion:
+    solution_text: str
+    diagnosis: str | None
+    steps_text: str | None
+    references_text: str | None
+
+    @classmethod
+    def parse(cls, raw: Any) -> SourceVersion:
+        data = _object(raw)
+        return cls(
+            _str(data, "solution_text"),
+            _opt_str(data, "diagnosis"),
+            _opt_str(data, "steps_text"),
+            _opt_str(data, "references_text"),
+        )
+
+
+@dataclass(frozen=True)
+class AnalysisSource:
+    source_kind: str  # precedent | resolution
+    ticket_id: int
+    source_key: str
+    cited: bool
+    similarity: float | None
+    excerpt: str | None
+    relevance: str | None
+    resolution_id: int | None
+    version_no: int | None
+    provenance: str | None
+    validation_status: str | None
+    origin: str | None  # technician_confirmed | imported | synthetic_unreviewed
+    is_current_version: bool | None
+    version: SourceVersion | None
+
+    @classmethod
+    def parse(cls, raw: Any) -> AnalysisSource:
+        data = _object(raw)
+        version = data.get("version")
+        current = data.get("is_current_version")
+        return cls(
+            source_kind=_str(data, "source_kind"),
+            ticket_id=_int(data, "ticket_id"),
+            source_key=_str(data, "source_key"),
+            cited=_bool(data, "cited"),
+            similarity=_opt_float(data, "similarity"),
+            excerpt=_opt_str(data, "excerpt"),
+            relevance=_opt_str(data, "relevance"),
+            resolution_id=_opt_int(data, "resolution_id"),
+            version_no=_opt_int(data, "version_no"),
+            provenance=_opt_str(data, "provenance"),
+            validation_status=_opt_str(data, "validation_status"),
+            origin=_opt_str(data, "origin"),
+            is_current_version=current if isinstance(current, bool) else None,
+            version=None if version is None else SourceVersion.parse(version),
+        )
+
+
+@dataclass(frozen=True)
+class Usage:
+    input_tokens: int
+    output_tokens: int
+    estimated_cost_usd: float | None
+
+
+@dataclass(frozen=True)
+class AnalysisDetail:
+    id: int
+    ticket_id: int
+    status: str
+    status_reason: str | None
+    requested_by: str | None
+    requested_at: datetime
+    finished_at: datetime | None
+    duration_ms: int | None
+    ticket_changed_since_analysis: bool
+    changed_parts: tuple[str, ...]
+    triage: StageOutcome
+    investigation: StageOutcome
+    sources: tuple[AnalysisSource, ...]
+    usage: Usage
+
+    @classmethod
+    def parse(cls, raw: Any) -> AnalysisDetail:
+        data = _object(raw)
+        author = data.get("requested_by")
+        usage = _object(data["usage"])
+        return cls(
+            id=_int(data, "id"),
+            ticket_id=_int(data, "ticket_id"),
+            status=_str(data, "status"),
+            status_reason=_opt_str(data, "status_reason"),
+            requested_by=None if author is None else _str(_object(author), "display_name"),
+            requested_at=_datetime(data, "requested_at"),
+            finished_at=_opt_datetime(data, "finished_at"),
+            duration_ms=_opt_int(data, "duration_ms"),
+            ticket_changed_since_analysis=_bool(data, "ticket_changed_since_analysis"),
+            changed_parts=_parts(data),
+            triage=StageOutcome.parse(data["triage"]),
+            investigation=StageOutcome.parse(data["investigation"]),
+            sources=tuple(AnalysisSource.parse(item) for item in _list(data["sources"])),
+            usage=Usage(
+                _int(usage, "input_tokens"),
+                _int(usage, "output_tokens"),
+                _opt_float(usage, "estimated_cost_usd"),
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class TraceStage:
+    agent: str
+    status: str
+    reason: str | None
+    duration_ms: int | None
+    iterations: int
+    repair_attempts: int
+    model_requested: str
+    model_returned: str | None
+    reasoning_effort: str
+    context_composition: tuple[JsonObject, ...]
+    llm_calls: tuple[JsonObject, ...]
+    tool_calls: tuple[JsonObject, ...]
+    validation_summary: JsonObject | None
+    input_tokens: int
+    output_tokens: int
+    estimated_cost_usd: float | None
+
+    @classmethod
+    def parse(cls, raw: Any) -> TraceStage:
+        data = _object(raw)
+        summary = data.get("validation_summary")
+        return cls(
+            agent=_str(data, "agent"),
+            status=_str(data, "status"),
+            reason=_opt_str(data, "reason"),
+            duration_ms=_opt_int(data, "duration_ms"),
+            iterations=_int(data, "iterations"),
+            repair_attempts=_int(data, "repair_attempts"),
+            model_requested=_str(data, "model_requested"),
+            model_returned=_opt_str(data, "model_returned"),
+            reasoning_effort=_str(data, "reasoning_effort"),
+            context_composition=_objects(data, "context_composition"),
+            llm_calls=_objects(data, "llm_calls"),
+            tool_calls=_objects(data, "tool_calls"),
+            validation_summary=None if summary is None else _object(summary),
+            input_tokens=_int(data, "input_tokens"),
+            output_tokens=_int(data, "output_tokens"),
+            estimated_cost_usd=_opt_float(data, "estimated_cost_usd"),
+        )
+
+
+@dataclass(frozen=True)
+class AnalysisTrace:
+    analysis_id: int
+    status: str
+    agents: JsonObject
+    prompt_versions: JsonObject
+    embedding_model: str | None
+    app_version: str | None
+    stages: tuple[TraceStage, ...]
+
+    @classmethod
+    def parse(cls, raw: Any) -> AnalysisTrace:
+        data = _object(raw)
+        config = _object(data["config"])
+        return cls(
+            analysis_id=_int(data, "analysis_id"),
+            status=_str(data, "status"),
+            agents=_object(config["agents"]),
+            prompt_versions=_object(config["prompt_versions"]),
+            embedding_model=_opt_str(config, "embedding_model"),
+            app_version=_opt_str(config, "app_version"),
+            stages=tuple(TraceStage.parse(item) for item in _list(data["stages"])),
+        )
+
+
+@dataclass(frozen=True)
 class TicketDetail:
     ticket: TicketRecord
     history: tuple[HistoryEntry, ...]
     history_truncated: bool
     resolutions: tuple[Resolution, ...]
-    # Reservados para los incrementos 2 y 3: la API los devuelve `null` en el incremento 1.
-    latest_analysis: JsonObject | None
+    latest_analysis: LatestAnalysis | None
+    # Reservado para el incremento 3: la API lo devuelve `null` en el incremento 2.
     latest_decision: JsonObject | None
 
     @classmethod
@@ -283,6 +573,6 @@ class TicketDetail:
             history=tuple(HistoryEntry.parse(e) for e in _list(data["history"])),
             history_truncated=_bool(data, "history_truncated"),
             resolutions=tuple(Resolution.parse(r) for r in _list(data["resolutions"])),
-            latest_analysis=None if analysis is None else _object(analysis),
+            latest_analysis=None if analysis is None else LatestAnalysis.parse(analysis),
             latest_decision=None if decision is None else _object(decision),
         )

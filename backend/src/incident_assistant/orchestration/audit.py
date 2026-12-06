@@ -49,6 +49,8 @@ JSON = JSONB(none_as_null=True)
 class StaleExecution(Exception):
     """La ejecución ya no es la propietaria de un análisis `running` (o la etapa no existe)."""
 
+    analysis_id: int | None = None  # lo fija el orquestador: el análisis que se perdió
+
     def __init__(self) -> None:
         super().__init__("La ejecución ya no es propietaria del análisis.")
 

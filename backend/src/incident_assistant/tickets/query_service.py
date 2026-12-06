@@ -1,29 +1,31 @@
 """`TicketQueryService`: listado, filtros, paginación y detalle deterministas (FR-005–FR-007).
 
 Solo lectura y sin proveedores de IA. Los filtros de catálogo comparan `btrim(columna)` con el valor
-recibido, la misma normalización que `CatalogService` (R-12, D-06). El filtro `has_analysis` se
-acepta desde el incremento 1 con su semántica real y nunca se ignora: mientras no existan análisis
-(hasta T028), `true` no devuelve ningún ticket y `false` devuelve los que cumplan el resto de
-filtros, sin consultar tablas que aún no existen.
+recibido, la misma normalización que `CatalogService` (R-12, D-06). El filtro `has_analysis` nunca
+se ignora: `true` devuelve los tickets con al menos un análisis y `false` el resto, combinados con
+los demás filtros (T028).
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, exists, func, or_, select
 from sqlalchemy.orm import InstrumentedAttribute, Session, sessionmaker
 
+from incident_assistant.db.models import Analysis
 from incident_assistant.db.models.tickets import Ticket, TicketJournalEntry
 from incident_assistant.db.models.users import User
 from incident_assistant.db.session import StatementBudget, apply_statement_budget
 from incident_assistant.domain.errors import TicketNotFound
 from incident_assistant.resolutions.service import ResolutionService
 from incident_assistant.resolutions.views import ResolutionView
+from incident_assistant.tickets.versions import changed_parts
 from incident_assistant.tickets.views import (
     HistoricalLabels,
     HistoricalTicket,
     HistoryEntry,
     HistoryPage,
+    LatestAnalysis,
     ResolutionSummary,
     TicketDetail,
     TicketListItem,
@@ -93,7 +95,7 @@ def _source_key(ticket: Ticket) -> str:
     return f"{ticket.source_system}:{ticket.external_id}"
 
 
-def _list_item(ticket: Ticket) -> TicketListItem:
+def _list_item(ticket: Ticket, has_analysis: bool) -> TicketListItem:
     return TicketListItem(
         id=ticket.id,
         source_key=_source_key(ticket),
@@ -104,7 +106,7 @@ def _list_item(ticket: Ticket) -> TicketListItem:
         category=ticket.category,
         assignment_group=ticket.assignment_group,
         opened_at=ticket.opened_at,
-        has_analysis=False,
+        has_analysis=has_analysis,
     )
 
 
@@ -143,11 +145,12 @@ class TicketQueryService:
             raise InvalidTicketQuery("Paginación fuera de rango.")
         if filters.q is not None and len(filters.q) > QUERY_MAX_LENGTH:
             raise InvalidTicketQuery("El texto de búsqueda es demasiado largo.")
-        if filters.has_analysis is True:
-            return TicketPage([], page, page_size, 0)
         conditions = _conditions(filters)
+        analyzed = exists().where(Analysis.ticket_id == Ticket.id)
+        if filters.has_analysis is not None:
+            conditions.append(analyzed if filters.has_analysis else ~analyzed)
         statement = (
-            select(Ticket)
+            select(Ticket, analyzed.label("has_analysis"))
             .where(*conditions)
             .order_by(Ticket.opened_at.desc().nulls_last(), Ticket.id.desc())
             .offset((page - 1) * page_size)
@@ -155,7 +158,7 @@ class TicketQueryService:
         )
         with self._session_factory() as session:
             total = session.execute(select(func.count()).select_from(Ticket).where(*conditions))
-            items = [_list_item(ticket) for ticket in session.execute(statement).scalars()]
+            items = [_list_item(ticket, bool(flag)) for ticket, flag in session.execute(statement)]
             return TicketPage(items, page, page_size, int(total.scalar_one()))
 
     def get_detail(self, ticket_id: int) -> TicketDetail:
@@ -165,12 +168,38 @@ class TicketQueryService:
                 raise TicketNotFound(ticket_id)
             record = _record(ticket)
             entries = self._recent_history(session, ticket_id)
+            latest = self._latest_analysis(session, ticket_id)
         lookup = self._resolutions.get_ticket_resolutions(ticket_id)
         return TicketDetail(
             ticket=record,
             history=entries[:HISTORY_LIMIT],
             history_truncated=len(entries) > HISTORY_LIMIT,
             resolutions=self._summaries(lookup.resolutions),
+            latest_analysis=latest,
+        )
+
+    @staticmethod
+    def _latest_analysis(session: Session, ticket_id: int) -> LatestAnalysis | None:
+        analysis = session.execute(
+            select(Analysis)
+            .where(Analysis.ticket_id == ticket_id)
+            .order_by(Analysis.requested_at.desc(), Analysis.id.desc())
+            .limit(1)
+        ).scalar_one_or_none()
+        if analysis is None:
+            return None
+        parts = changed_parts(
+            session, ticket_id, analysis.ticket_fingerprint, analysis.history_fingerprint
+        )
+        return LatestAnalysis(
+            id=analysis.id,
+            status=analysis.status,
+            requested_at=analysis.requested_at,
+            triage_status=analysis.triage_status,
+            investigation_status=analysis.investigation_status,
+            evidence_situation=analysis.evidence_situation,
+            ticket_changed_since_analysis=bool(parts),
+            changed_parts=parts,
         )
 
     @staticmethod

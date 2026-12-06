@@ -129,11 +129,25 @@ class ResolutionSummary:
 
 
 @dataclass(frozen=True)
+class LatestAnalysis:
+    """Resumen del análisis más reciente del ticket (api-rest §4)."""
+
+    id: int
+    status: str
+    requested_at: datetime
+    triage_status: str
+    investigation_status: str
+    evidence_situation: str | None
+    ticket_changed_since_analysis: bool
+    changed_parts: list[str]
+
+
+@dataclass(frozen=True)
 class TicketDetail:
     ticket: TicketRecord
     history: list[HistoryEntry]
     history_truncated: bool
     resolutions: list[ResolutionSummary]
-    # Los análisis y las decisiones no existen hasta T028/T035: siempre `None` en el incremento 1.
-    latest_analysis: None = None
+    latest_analysis: LatestAnalysis | None = None
+    # Las decisiones llegan en T035: siempre `None` en el incremento 2.
     latest_decision: None = None
