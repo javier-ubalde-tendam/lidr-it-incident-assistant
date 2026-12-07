@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict
 from incident_assistant.agents.prompts import VersionedPrompt
 from incident_assistant.agents.runner import AgentRunner
 from incident_assistant.agents.spec import AgentLimits, AgentSpec, StageOutcome, ValidationReport
+from incident_assistant.embeddings.providers.base import EmbeddingProviderUnavailable
 from incident_assistant.llm.base import (
     LLMProviderNotConfigured,
     LLMProviderRejected,
@@ -315,6 +316,24 @@ def test_the_single_repair_can_make_the_model_use_a_tool_and_complete_the_stage(
 
     assert (outcome.status, outcome.repair_attempts, outcome.iterations) == ("completed", 1, 3)
     assert [r.tool_choice for r in rig.provider.requests] == ["required", "auto", "auto"]
+
+
+def test_a_tool_that_fails_when_executed_counts_as_tool_usage_so_search_failed_is_reachable() -> (
+    None
+):
+    rig = Rig(
+        [
+            tool_call("search_similar_tickets", {"query_source": "analyzed_ticket"}),
+            final_output(VALID_OUTPUT),
+        ]
+    )
+    rig.harness.retrieval.error = EmbeddingProviderUnavailable("sin red")
+
+    outcome = rig.run()
+
+    assert rig.tool_outcomes == ["failed"]
+    assert (outcome.status, outcome.reason) == ("completed", None)
+    assert outcome.repair_attempts == 0
 
 
 def test_rejected_tool_calls_do_not_count_as_an_executed_tool() -> None:

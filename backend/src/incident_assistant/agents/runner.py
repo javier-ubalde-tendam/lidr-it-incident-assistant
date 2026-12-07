@@ -376,7 +376,9 @@ class _StageRun:
             raw = self._spec.output_model.model_validate_json(text)
         except ValidationError:
             return _Problem("invalid_output", "invalid_output")
-        if self._stage.executed == 0:
+        # Una herramienta que falla al ejecutarse (p. ej. búsqueda no disponible) también es uso
+        # real: sin ello `search_failed` (US3-AS7) quedaría enmascarado como `tools_not_used`.
+        if not any(r.outcome in ("executed", "failed") for r in self._stage.records):
             return _Problem("tools_not_used", "tools_not_used")
         report = validator(raw)
         self._validation = report

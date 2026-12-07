@@ -1,0 +1,75 @@
+ Image fixture-i2d2-prov-ui-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 605B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 803B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.14-slim-trixie
+#3 ...
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#4 DONE 0.4s
+
+#3 [internal] load metadata for docker.io/library/python:3.14-slim-trixie
+#3 DONE 0.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 182B done
+#5 DONE 0.0s
+
+#6 [base 1/3] FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#6 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 0.0s done
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
+#7 resolve ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 2.81kB done
+#8 DONE 0.0s
+
+#9 [test 2/4] RUN uv sync --frozen --no-install-project
+#9 CACHED
+
+#10 [base 2/3] COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
+#10 CACHED
+
+#11 [base 3/3] WORKDIR /app
+#11 CACHED
+
+#12 [test 1/4] COPY pyproject.toml uv.lock ./
+#12 CACHED
+
+#13 [test 3/4] COPY . .
+#13 CACHED
+
+#14 [test 4/4] RUN uv sync --frozen
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers done
+#15 exporting manifest sha256:500f316c9eedd2ad0ea70704e5f5185989ea7ccff4ad57de162ea75e3db41200 0.0s done
+#15 exporting config sha256:860b233bd453317cc293e32b73fd0fb67683658da0cae22565db47d31d7ac06d 0.0s done
+#15 exporting attestation manifest sha256:8259da2c3dd0aa5147e451aa983d0d034178ee41bbee2ab955afe5aab841243d 0.0s done
+#15 exporting manifest list sha256:3cecd7674b3beca258412be1e1c834f38af7f661b898a7142889f03a22414923 0.0s done
+#15 naming to docker.io/library/fixture-i2d2-prov-ui-test:latest done
+#15 unpacking to docker.io/library/fixture-i2d2-prov-ui-test:latest done
+#15 DONE 0.2s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image fixture-i2d2-prov-ui-test Built 
+ Container fixture-i2d2-prov-ui-test-run-b5263b28b633 Creating 
+ Container fixture-i2d2-prov-ui-test-run-b5263b28b633 Created 
+........................................................................ [ 66%]
+....................................                                     [100%]
+108 passed in 7.66s
+exit=0

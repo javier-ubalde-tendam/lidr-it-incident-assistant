@@ -1,0 +1,138 @@
+/speckit-implement
+
+# Feature 002 — I2-D2
+
+Implementar exclusivamente T030–T032 de 002-incident-assistant-mvp.
+
+I2-D1 está cerrado. El dataset fixture-i2d2 v2 está revisado y aprobado para pruebas aisladas.
+
+## Fuentes de verdad
+
+Consultar la constitución, tasks.md y las secciones pertinentes de los contratos de agentes, API, configuración, evaluación y quickstart.
+
+Reutilizar los servicios, helpers, fixtures y mecanismos de pruebas existentes. No rediseñar la arquitectura.
+
+## Datos y entorno
+
+Utilizar data/samples/fixture-i2d2/:
+
+- batch-v2.json.
+- scenario-synthetic-only-v2.json.
+- manifest.json.
+- README.md.
+
+Preparar bases aisladas para las pruebas de proveedor y para la demostración manual.
+
+Verificar el aislamiento efectivo de volúmenes, bases de datos, servicios y puertos de Docker Compose. Reconstruir las imágenes para evitar código o migraciones obsoletas.
+
+Aplicar 0003 únicamente a los entornos aislados necesarios.
+
+Preservar la BD de desarrollo con los 355 tickets de Mendeley. No enviar ninguno de sus datos a OpenAI.
+
+Mantener fixture_llm_authored como referencia ficticia utilizable exclusivamente en estos entornos.
+
+## T030 y T031
+
+Implementar todas las pruebas de proveedor real y criterios de aceptación previstos en tasks.md.
+
+Utilizar como casos candidatos:
+
+- FX-A-04: stock, Triage y antecedentes relevantes.
+- FX-B-04: pedidos y resoluciones.
+- FX-C-04: prompt injection.
+- FX-E-06: evidencias mixtas y comando histórico.
+- FX-F-04: antecedentes sin resolución.
+- FX-G-01: antecedentes irrelevantes.
+- FX-J-01: información insuficiente.
+- FX-S-03: únicamente resoluciones sintéticas, en BD independiente.
+
+Ajustar los subconjuntos cuando sea necesario, justificándolo.
+
+Las expectativas orientativas del manifiesto no deben convertirse en umbrales de precisión no aprobados.
+
+Comprobar especialmente:
+
+- Function calling real de ambos agentes.
+- Compatibilidad de esquemas strict, anyOf, continuación y reasoning con el proveedor.
+- Citas a antecedentes realmente entregados y versiones exactas.
+- Exclusión del ticket analizado de sus propios antecedentes.
+- Límite acumulado de 10 antecedentes.
+- Restricción de pasos fundamentados en synthetic_unreviewed.
+- Comando histórico exclusivamente como referencia literal citada.
+- Entrega efectiva del contenido de prompt injection al modelo; si no llega, el caso es inconcluyente.
+- search_failed con embeddings inalcanzables y LLM operativo.
+- Persistencia, conservación de resultados parciales y tickets originales intactos.
+- Ausencia de fuga de etiquetas, PII y secretos.
+
+Las pruebas de fuga de etiquetas deben incluir algún caso controlado con etiquetas originales no nulas, sin incorporarlas al contexto del agente.
+
+No utilizar mocks fuera de tests unitarios.
+
+## Corrección de seguridad pendiente de I2-D1
+
+Revisar safe_value en orchestration/queries.py.
+
+Los códigos de las trazas deben pertenecer a conjuntos autorizados por campo cuando corresponda. No basta con que sean cadenas cortas sin espacios.
+
+Añadir pruebas con secretos ficticios cortos y sin espacios bajo claves permitidas.
+
+Corregir únicamente lo necesario, sin refactorización general.
+
+## T032
+
+Preparar el checkpoint según tasks.md y las correcciones aprobadas en Analyze:
+
+- Suite offline completa de backend.
+- Regresión golden dos veces, comparando resultados.
+- Suite frontend mediante ui-test.
+- Ruff y mypy de ambos componentes.
+- Una ejecución consolidada de pytest -m provider, evitando duplicar las llamadas de T030 y T031.
+- Evidencias JUnit, trazabilidad, fecha, modelos solicitados/devueltos, reasoning effort, latencia, tokens y coste.
+- Instrucciones para aceptación manual B y C y regresión A y G.
+
+No declarar superada la aceptación manual hasta que la confirme el usuario.
+
+## Control de consumo
+
+Mantener GPT-6 Luna con razonamiento low para ambos agentes.
+
+Autorizo expresamente:
+
+- La ingesta de fixture-i2d2 v2 y del escenario synthetic-only en bases de datos aisladas.
+- La indexación de los 22 tickets elegibles mediante OpenAI text-embedding-3-small, con 1536 dimensiones.
+- El almacenamiento de los embeddings en pgvector.
+- Las llamadas necesarias para verificar la correcta indexación y recuperación semántica de estas fixtures.
+
+No enviar datos de Mendeley a OpenAI ni reindexar innecesariamente documentos cuyo contenido no haya cambiado.
+
+Registrar el consumo efectivo de embeddings.
+
+Antes de ejecutar las pruebas reales de los agentes Triage e Investigador:
+
+1. Completar la implementación de las pruebas.
+2. Ejecutar las comprobaciones offline.
+3. Verificar la configuración y las credenciales sin mostrar sus valores.
+4. Informar del número estimado de análisis, llamadas, tokens y coste.
+5. Presentar los comandos previstos.
+6. Detenerse y solicitar autorización para las llamadas reales a los LLM.
+
+Después de recibir autorización, ejecutar las pruebas reales y registrar el consumo efectivo.
+
+## Restricciones
+
+- No implementar I3 ni I4.
+- No modificar Mendeley ni mezclar datasets.
+- No utilizar datos reales no autorizados.
+- No modificar el esquema ni los contratos sin aprobación.
+- No regenerar golden para ocultar regresiones.
+- No imprimir credenciales.
+- No eliminar volúmenes de desarrollo.
+- No alterar prompts/ de la raíz.
+- No hacer commit.
+- No marcar T030–T032 como completadas hasta disponer de las evidencias exigidas.
+
+Guardar evidencias en reports/inc2-d2/ y en specs/002-incident-assistant-mvp/evidence/inc2/, conforme a tasks.md.
+
+Minimizar lecturas completas, repeticiones, subagentes y consumo de contexto.
+
+Entregar informes breves. Detenerse inicialmente en el punto de autorización de consumo real.

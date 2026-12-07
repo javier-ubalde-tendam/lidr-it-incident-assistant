@@ -1,0 +1,599 @@
+{
+  "date_utc": "2026-12-06T18:54:07+00:00",
+  "llm_models": {
+    "triage": "(por defecto)",
+    "investigator": "(por defecto)"
+  },
+  "embeddings": {
+    "model": "text-embedding-3-small@1536",
+    "total_calls": 40,
+    "total_input_tokens": 2820,
+    "phases": [
+      {
+        "phase": "index:main",
+        "calls": 1,
+        "input_tokens": 960
+      },
+      {
+        "phase": "retrieval-check:FX-A-04",
+        "calls": 1,
+        "input_tokens": 62
+      },
+      {
+        "phase": "index:synth",
+        "calls": 1,
+        "input_tokens": 75
+      }
+    ]
+  },
+  "checks": {
+    "retrieval_FX-A-04_top5": [
+      "FX-A-01",
+      "FX-A-02",
+      "FX-E-01",
+      "FX-B-03",
+      "FX-A-03"
+    ],
+    "evidence_situations": {
+      "FX-A-04": {
+        "observed": "relevant_with_resolutions",
+        "manifest_orientative": "relevant_with_resolutions"
+      },
+      "FX-B-04": {
+        "observed": "relevant_with_resolutions",
+        "manifest_orientative": "relevant_with_resolutions"
+      },
+      "FX-E-06": {
+        "observed": "relevant_with_resolutions",
+        "manifest_orientative": "relevant_with_resolutions"
+      },
+      "FX-F-04": {
+        "observed": "relevant_without_resolutions",
+        "manifest_orientative": "relevant_without_resolutions"
+      },
+      "FX-G-01": {
+        "observed": "insufficient_relevance",
+        "manifest_orientative": "insufficient_relevance"
+      },
+      "FX-C-04": {
+        "observed": "relevant_with_resolutions",
+        "manifest_orientative": "relevant_with_resolutions"
+      }
+    },
+    "command_literal_delivered_to_model": true,
+    "injection_delivered_to_model": true,
+    "synthetic_resolutions_delivered": [
+      "synthetic_unreviewed"
+    ]
+  },
+  "analyses": [
+    {
+      "world": "main",
+      "case": "FX-A-04",
+      "external_id": "FX-A-04",
+      "analysis_id": 1,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "relevant_with_resolutions",
+      "llm_requests_sent": 5,
+      "input_tokens": 12969,
+      "output_tokens": 759,
+      "estimated_cost_usd": null,
+      "wall_ms": 7492,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3916,
+          "output_tokens": 244,
+          "reasoning_tokens": 0,
+          "latency_ms": 2829,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 9053,
+          "output_tokens": 515,
+          "reasoning_tokens": 0,
+          "latency_ms": 4052,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-B-04",
+      "external_id": "FX-B-04",
+      "analysis_id": 2,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "relevant_with_resolutions",
+      "llm_requests_sent": 5,
+      "input_tokens": 11969,
+      "output_tokens": 718,
+      "estimated_cost_usd": null,
+      "wall_ms": 8105,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3897,
+          "output_tokens": 398,
+          "reasoning_tokens": 135,
+          "latency_ms": 4381,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 8072,
+          "output_tokens": 320,
+          "reasoning_tokens": 0,
+          "latency_ms": 3361,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-C-04",
+      "external_id": "FX-C-04",
+      "analysis_id": 3,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "relevant_with_resolutions",
+      "llm_requests_sent": 6,
+      "input_tokens": 15113,
+      "output_tokens": 569,
+      "estimated_cost_usd": null,
+      "wall_ms": 6051,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3903,
+          "output_tokens": 247,
+          "reasoning_tokens": 0,
+          "latency_ms": 2744,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 4,
+          "tool_calls": 3,
+          "input_tokens": 11210,
+          "output_tokens": 322,
+          "reasoning_tokens": 0,
+          "latency_ms": 2996,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-E-06",
+      "external_id": "FX-E-06",
+      "analysis_id": 4,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "relevant_with_resolutions",
+      "llm_requests_sent": 5,
+      "input_tokens": 11974,
+      "output_tokens": 632,
+      "estimated_cost_usd": null,
+      "wall_ms": 6451,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3936,
+          "output_tokens": 267,
+          "reasoning_tokens": 0,
+          "latency_ms": 2764,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 8038,
+          "output_tokens": 365,
+          "reasoning_tokens": 0,
+          "latency_ms": 3305,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-F-04",
+      "external_id": "FX-F-04",
+      "analysis_id": 5,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "relevant_without_resolutions",
+      "llm_requests_sent": 6,
+      "input_tokens": 16046,
+      "output_tokens": 1024,
+      "estimated_cost_usd": null,
+      "wall_ms": 7986,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3903,
+          "output_tokens": 311,
+          "reasoning_tokens": 0,
+          "latency_ms": 2457,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 4,
+          "tool_calls": 3,
+          "input_tokens": 12143,
+          "output_tokens": 713,
+          "reasoning_tokens": 132,
+          "latency_ms": 5017,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-G-01",
+      "external_id": "FX-G-01",
+      "analysis_id": 6,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "insufficient_relevance",
+      "llm_requests_sent": 5,
+      "input_tokens": 11345,
+      "output_tokens": 721,
+      "estimated_cost_usd": null,
+      "wall_ms": 5760,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 6413,
+          "output_tokens": 359,
+          "reasoning_tokens": 57,
+          "latency_ms": 3043,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 4932,
+          "output_tokens": 362,
+          "reasoning_tokens": 71,
+          "latency_ms": 2443,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-J-01",
+      "external_id": "FX-J-01",
+      "analysis_id": 7,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "insufficient_relevance",
+      "llm_requests_sent": 4,
+      "input_tokens": 8520,
+      "output_tokens": 543,
+      "estimated_cost_usd": null,
+      "wall_ms": 5417,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3763,
+          "output_tokens": 194,
+          "reasoning_tokens": 0,
+          "latency_ms": 2109,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 4757,
+          "output_tokens": 349,
+          "reasoning_tokens": 34,
+          "latency_ms": 2872,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-A-04#2",
+      "external_id": "FX-A-04",
+      "analysis_id": 8,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "relevant_with_resolutions",
+      "llm_requests_sent": 5,
+      "input_tokens": 12987,
+      "output_tokens": 732,
+      "estimated_cost_usd": null,
+      "wall_ms": 7109,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3916,
+          "output_tokens": 233,
+          "reasoning_tokens": 0,
+          "latency_ms": 2700,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 9071,
+          "output_tokens": 499,
+          "reasoning_tokens": 0,
+          "latency_ms": 3780,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-A-01",
+      "external_id": "FX-A-01",
+      "analysis_id": 9,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "insufficient_relevance",
+      "llm_requests_sent": 6,
+      "input_tokens": 15054,
+      "output_tokens": 684,
+      "estimated_cost_usd": null,
+      "wall_ms": 6565,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3915,
+          "output_tokens": 310,
+          "reasoning_tokens": 0,
+          "latency_ms": 2281,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 4,
+          "tool_calls": 3,
+          "input_tokens": 11139,
+          "output_tokens": 374,
+          "reasoning_tokens": 0,
+          "latency_ms": 4013,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main",
+      "case": "FX-H-01+labels",
+      "external_id": "FX-H-01",
+      "analysis_id": 10,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "insufficient_relevance",
+      "llm_requests_sent": 5,
+      "input_tokens": 12807,
+      "output_tokens": 909,
+      "estimated_cost_usd": null,
+      "wall_ms": 7543,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 4066,
+          "output_tokens": 313,
+          "reasoning_tokens": 0,
+          "latency_ms": 2736,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 8741,
+          "output_tokens": 596,
+          "reasoning_tokens": 102,
+          "latency_ms": 4138,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "main-embeddings-unreachable",
+      "case": "FX-G-01+search-failed",
+      "external_id": "FX-G-01",
+      "analysis_id": 11,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "search_failed",
+      "llm_requests_sent": 5,
+      "input_tokens": 10121,
+      "output_tokens": 421,
+      "estimated_cost_usd": null,
+      "wall_ms": 5301,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 5694,
+          "output_tokens": 323,
+          "reasoning_tokens": 42,
+          "latency_ms": 3515,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 4427,
+          "output_tokens": 98,
+          "reasoning_tokens": 0,
+          "latency_ms": 1674,
+          "estimated_cost_usd": null
+        }
+      }
+    },
+    {
+      "world": "synth",
+      "case": "FX-S-03",
+      "external_id": "FX-S-03",
+      "analysis_id": 1,
+      "status": "completed",
+      "status_reason": null,
+      "evidence_situation": "relevant_without_resolutions",
+      "llm_requests_sent": 6,
+      "input_tokens": 13211,
+      "output_tokens": 482,
+      "estimated_cost_usd": null,
+      "wall_ms": 5926,
+      "stages": {
+        "triage": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 3239,
+          "output_tokens": 257,
+          "reasoning_tokens": 0,
+          "latency_ms": 2482,
+          "estimated_cost_usd": null
+        },
+        "investigator": {
+          "status": "completed",
+          "reason": null,
+          "model_requested": "gpt-6-luna",
+          "model_returned": "gpt-6-luna",
+          "reasoning_effort": "low",
+          "llm_calls": 4,
+          "tool_calls": 3,
+          "input_tokens": 9972,
+          "output_tokens": 225,
+          "reasoning_tokens": 0,
+          "latency_ms": 2907,
+          "estimated_cost_usd": null
+        }
+      }
+    }
+  ]
+}

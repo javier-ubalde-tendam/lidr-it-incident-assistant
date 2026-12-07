@@ -11,17 +11,21 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, get_args
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from incident_assistant.agents.spec import STAGE_REASONS
 from incident_assistant.db.models import AgentRun, Analysis, AnalysisSource, Ticket, ToolCall, User
 from incident_assistant.domain.errors import TicketNotFound
+from incident_assistant.llm.base import ReasoningEffort
 from incident_assistant.resolutions.service import ResolutionService
 from incident_assistant.resolutions.views import ResolutionOrigin, resolution_origin
 from incident_assistant.tickets.versions import changed_parts
 from incident_assistant.tickets.views import UserRef
+from incident_assistant.tools.contracts import KNOWN_TOOLS, UNKNOWN_TOOL
+from incident_assistant.tools.executor import ERROR_CODES, ToolOutcome
 
 AGENT_ORDER = ("triage", "investigator")
 LLM_CALL_KEYS = (
@@ -168,12 +172,85 @@ class AnalysisTraceView:
 
 SAFE_CODE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}(@[0-9]{1,5})?$")
 
+# Conjuntos autorizados por campo (FR-029): un código corto sin espacios no basta, porque un
+# secreto ficticio o real podría tener esa forma. Los identificadores abiertos de configuración
+# (modelos, versiones de prompt) no son enumerables y solo exigen la forma de código.
+_LLM_ERROR_CODES = frozenset(
+    {
+        "llm_unavailable",
+        "llm_rejected",
+        "llm_not_configured",
+        "llm_timeout",
+        "llm_connection_error",
+        "llm_quota_exceeded",
+        "llm_rate_limited",
+        "llm_server_error",
+        "llm_auth_error",
+        "llm_bad_request",
+        "llm_refusal",
+        "llm_response_failed",
+        "llm_invalid_response",
+    }
+)
+_EMBEDDING_ERROR_CODES = frozenset(
+    {
+        "embedding_provider_unavailable",
+        "embedding_provider_rejected",
+        "embedding_provider_not_configured",
+        "embedding_invalid_response",
+    }
+)
+AUTHORIZED_CODES: dict[str, frozenset[str]] = {
+    "reason": STAGE_REASONS,
+    "error_code": ERROR_CODES | _LLM_ERROR_CODES | _EMBEDDING_ERROR_CODES,
+    "outcome": frozenset(get_args(ToolOutcome)),
+    "result_status": frozenset(
+        {"found", "results", "no_results", "no_resolutions", "not_found", "unavailable"}
+    ),
+    "tool_name": KNOWN_TOOLS | {UNKNOWN_TOOL},
+    "status": frozenset({"ok", "error", "completed", "limit_reached", "failed"}),
+    "reasoning_effort": frozenset(get_args(ReasoningEffort)),
+    "section": frozenset(
+        {"instrucciones", "herramientas_y_limites", "ticket", "catalogo", "triage"}
+    ),
+    "query_source": frozenset({"analyzed_ticket", "text"}),
+}
+CODE_SHAPED_FIELDS = frozenset(
+    {
+        "model",
+        "model_requested",
+        "model_returned",
+        "embedding_model",
+        "prompt_version",
+        "app_version",
+    }
+)
+NUMERIC_FIELDS = frozenset(
+    {
+        "top_k",
+        "ticket_id",
+        "history_limit",
+        "limit",
+        "truncated",
+        "seq",
+        "attempt",
+        "chars",
+        "items",
+        "latency_ms",
+        "input_tokens",
+        "cached_input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "invalid_citations",
+        "out_of_catalog",
+    }
+)
+
 
 def safe_value(value: Any) -> Any:
-    """Valor de traza publicable: números, booleanos o un código corto sin espacios.
+    """Valor genérico: números, booleanos o un código corto sin espacios.
 
-    Cualquier otro texto (frases, correos, claves, identificadores personales) se sustituye por
-    `None`: la traza no debe depender de que el valor almacenado fuese inocuo (FR-029).
+    Solo para identificadores abiertos; los campos con catálogo cerrado usan `trace_value`.
     """
     if value is None or isinstance(value, bool | int | float):
         return value
@@ -182,8 +259,28 @@ def safe_value(value: Any) -> Any:
     return None
 
 
+def trace_value(field_name: str, value: Any) -> Any:
+    """Valor de traza publicable según el campo: catálogo cerrado, código o número.
+
+    Un campo desconocido o un valor fuera de su conjunto autorizado se sustituye por `None`: la
+    traza no depende de que el valor almacenado fuese inocuo (FR-029, SC-010).
+    """
+    if value is None:
+        return None
+    if field_name in NUMERIC_FIELDS:
+        return value if isinstance(value, bool | int | float) else None
+    if not isinstance(value, str):
+        return None
+    allowed = AUTHORIZED_CODES.get(field_name)
+    if allowed is not None:
+        return value if value in allowed else None
+    if field_name in CODE_SHAPED_FIELDS and SAFE_CODE.match(value):
+        return value
+    return None
+
+
 def _only(source: dict[str, Any] | None, keys: tuple[str, ...]) -> dict[str, Any]:
-    return {key: safe_value((source or {}).get(key)) for key in keys}
+    return {key: trace_value(key, (source or {}).get(key)) for key in keys}
 
 
 class AnalysisQueryService:
@@ -392,16 +489,16 @@ class AnalysisQueryService:
         for agent in AGENT_ORDER:
             entry = snapshot.get(agent) or {}
             agents[agent] = {
-                "model": safe_value(entry.get("model")),
-                "reasoning_effort": safe_value(entry.get("reasoning_effort")),
+                "model": trace_value("model", entry.get("model")),
+                "reasoning_effort": trace_value("reasoning_effort", entry.get("reasoning_effort")),
                 "limits": entry.get("limits") or {},
             }
-            prompt_versions[agent] = safe_value(entry.get("prompt_version"))
+            prompt_versions[agent] = trace_value("prompt_version", entry.get("prompt_version"))
         return TraceConfigView(
             agents=agents,
             prompt_versions=prompt_versions,
-            embedding_model=safe_value(snapshot.get("embedding_model")),
-            app_version=safe_value(snapshot.get("app_version")),
+            embedding_model=trace_value("embedding_model", snapshot.get("embedding_model")),
+            app_version=trace_value("app_version", snapshot.get("app_version")),
         )
 
     @staticmethod
@@ -409,23 +506,23 @@ class AnalysisQueryService:
         return TraceStageView(
             agent=run.agent,
             status=run.status,
-            reason=safe_value(run.reason),
+            reason=trace_value("reason", run.reason),
             duration_ms=run.duration_ms,
             iterations=run.iterations,
             repair_attempts=run.repair_attempts,
-            model_requested=safe_value(run.model_requested) or "",
-            model_returned=safe_value(run.model_returned),
-            reasoning_effort=safe_value(run.reasoning_effort) or "",
+            model_requested=trace_value("model_requested", run.model_requested) or "",
+            model_returned=trace_value("model_returned", run.model_returned),
+            reasoning_effort=trace_value("reasoning_effort", run.reasoning_effort) or "",
             context_composition=[_only(item, CONTEXT_KEYS) for item in run.context_composition],
             llm_calls=[_only(item, LLM_CALL_KEYS) for item in run.llm_calls],
             tool_calls=[
                 {
                     "seq": call.seq,
-                    "tool_name": safe_value(call.tool_name),
-                    "outcome": safe_value(call.outcome),
-                    "result_status": safe_value(call.result_status),
+                    "tool_name": trace_value("tool_name", call.tool_name),
+                    "outcome": trace_value("outcome", call.outcome),
+                    "result_status": trace_value("result_status", call.result_status),
                     "arguments": {
-                        key: safe_value(value)
+                        key: trace_value(key, value)
                         for key, value in (call.arguments or {}).items()
                         if key in ARGUMENT_KEYS
                     },
@@ -433,7 +530,7 @@ class AnalysisQueryService:
                     "cache_hit": call.cache_hit,
                     "embedding_requests": call.embedding_requests,
                     "duration_ms": call.duration_ms,
-                    "error_code": safe_value(call.error_code),
+                    "error_code": trace_value("error_code", call.error_code),
                 }
                 for call in calls
             ],

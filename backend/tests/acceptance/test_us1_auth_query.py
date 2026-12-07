@@ -46,7 +46,9 @@ EXISTING_TABLES = (
     "index_documents",
     "index_chunks",
 )
-LATER_TABLES = ("analyses", "agent_runs", "tool_calls")
+LATER_TABLES = ("agent_runs", "tool_calls")
+# Desde T029 el listado y la ficha leen `analyses` (`has_analysis`, `latest_analysis`): lectura.
+READ_ONLY_TABLES = ("analyses",)
 AI_EVENTS = {"llm_call", "embedding_call"}
 
 
@@ -271,6 +273,8 @@ def test_us1_as5_queries_modify_nothing_and_never_invoke_ai_providers(
     assert statements
     for table in LATER_TABLES:
         assert [s for s in statements if table in s] == []
+    for table in READ_ONLY_TABLES:
+        assert all(s.lstrip().lower().startswith("select") for s in statements if table in s)
 
 
 def test_us1_as6_an_unknown_ticket_is_reported_explicitly(system: TestClient) -> None:
