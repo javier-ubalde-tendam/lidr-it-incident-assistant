@@ -49,3 +49,16 @@ embeddings de indexación ≈ 0,001 USD. No se midió por separado el consumo de
 
 ## Comprobaciones
 `tickets.summary` sin valores (0) e `index_chunks` sin cambios tras los análisis (1.375). Ninguna llamada de red a Mendeley ni datos reales.
+
+## Ronda 2 — exploración de recomendaciones (2026-12-07, tras subir los límites por defecto)
+Límites por defecto del Investigador subidos a 12 iteraciones / 14 llamadas a herramientas (`config.py`, `.env.example`, `configuration.md`); efectivos
+en Compose (el `.env` no los sobrescribe). Dataset regenerado con la misma semilla; solo cambian las resoluciones (nuevas versiones; sin reindexar):
+- **v2** (etiqueta `ops_llm_authored`, notas «REFERENCIA FICTICIA… no confirmada por un técnico»): 12/12 `completed`; solo 2 con pasos. El modelo
+  declaraba las resoluciones «no utilizables» citando el aviso y la etiqueta. Resultados: `exploratory-results-v2-recs.json`.
+- **v3** (etiqueta `ops_llm_authored`, **sin notas** visibles al modelo): 10 `completed` y 2 `partially_completed` por `max_iterations` (casos con 9 resoluciones
+  consultadas); **7 de 12 propusieron pasos citando resoluciones** (2–5 pasos, 1–3 causas). Resultados: `exploratory-results-v3-recs.json`.
+  Consumo v3: 355.323 tokens de entrada, 13.479 de salida (≈ 0,04 USD con tarifas no verificadas).
+- **Hallazgo:** el modelo penaliza cualquier indicación visible de que la resolución es ficticia o no confirmada, aunque su origen derivado sea `imported`. Para
+  explorar recomendaciones se retiró el aviso del texto visible; el carácter ficticio consta en `source_system = synthetic-ops-v1`, en los prefijos
+  `SYN-`/`syn-res-` y en el generador. Nunca son `technician_confirmed`. Las recomendaciones obtenidas **no** son evidencia de calidad con datos reales.
+- Se ajustaron 3 tests unitarios por los nuevos valores por defecto/entorno (`test_investigator_spec`, `test_config_llm`, `test_bootstrap_agents`).

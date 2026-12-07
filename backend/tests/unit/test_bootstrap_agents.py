@@ -106,7 +106,12 @@ def test_an_injected_embedding_provider_replaces_both_for_tests() -> None:
         deps.close()
 
 
-def test_the_default_top_k_of_the_tool_never_exceeds_the_agent_maximum() -> None:
+def test_the_default_top_k_of_the_tool_never_exceeds_the_agent_maximum(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # El valor por defecto se deriva de SEARCH_MAX_TOP_K: un AGENT_SEARCH_MAX_TOP_K propagado
+    # por Compose desde `.env` no debe alterar esta comprobación.
+    monkeypatch.delenv("AGENT_SEARCH_MAX_TOP_K", raising=False)
     deps = deps_for(search_default_top_k=3, search_max_top_k=3)
 
     try:

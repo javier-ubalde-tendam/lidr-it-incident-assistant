@@ -67,8 +67,8 @@ def test_defaults_match_the_approved_contract() -> None:
     assert settings.investigator_llm_reasoning_effort == "low"
     assert (settings.llm_timeout_seconds, settings.llm_max_attempts) == (30, 2)
     assert settings.llm_pricing == {}
-    assert (settings.triage_max_iterations, settings.investigator_max_iterations) == (4, 6)
-    assert (settings.triage_max_tool_calls, settings.investigator_max_tool_calls) == (4, 8)
+    assert (settings.triage_max_iterations, settings.investigator_max_iterations) == (4, 12)
+    assert (settings.triage_max_tool_calls, settings.investigator_max_tool_calls) == (4, 14)
     assert (settings.triage_timeout_seconds, settings.investigator_timeout_seconds) == (45, 75)
     assert (settings.triage_max_output_tokens, settings.investigator_max_output_tokens) == (
         2000,

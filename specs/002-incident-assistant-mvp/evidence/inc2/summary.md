@@ -41,3 +41,8 @@ acumulado estimado < 0,15 USD. Detalle en `provider/provider-consumption.json`.
 - Dataset operativo sintético ampliado a 2.000 tickets (BD aislada `fixture-i2d2-ops`) y exploración: `exploratory-notes.md`
   (hallazgos: límites por defecto del Investigador justos con datos densos; sin recomendaciones con resoluciones sintéticas sin revisar).
 - Sin commit. Proyectos Compose aislados aún levantados (`fixture-i2d2`, `-synth`, `-ops`, `-prov`); limpieza pendiente de petición.
+
+## Verificación final de la suite offline (2026-12-07, tras los cambios posteriores a las evidencias)
+Con los nuevos límites por defecto del Investigador y los ajustes de tests: **1916 passed** (34 `provider` deseleccionados), Ruff, format y mypy limpios
+(`offline/offline-final/`). Una ejecución previa detectó 1 fallo de entorno (`test_configured_top_k_limits_apply`, por `AGENT_SEARCH_MAX_TOP_K=10` heredado de `.env`
+vía Compose); se aisló en la fábrica `make_deps` (`tests/conftest.py`). La suite de proveedor no se repitió (no afectan los cambios).

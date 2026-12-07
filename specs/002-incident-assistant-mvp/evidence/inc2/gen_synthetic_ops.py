@@ -3,7 +3,7 @@
 Datos totalmente ficticios (sin datos reales, sin Mendeley, sin PII). Salida: lote canónico
 `schema_version 1.0`, `source_system = synthetic-ops-v1`. Uso:
     python gen_synthetic_ops.py <salida.json> [n_tickets=2000] [seed=20261207]
-Las resoluciones se marcan `source_validation_status = synthetic_llm_authored` (no `synthetic_unreviewed`):
+Las resoluciones se marcan `source_validation_status = ops_llm_authored` (no `synthetic_unreviewed`):
 solo deben cargarse en bases aisladas de demostración/exploración.
 """
 
@@ -303,10 +303,12 @@ def build(n: int, seed: int) -> dict[str, object]:
                     "external_id": f"syn-res-{i:05d}",
                     "solution": "\n".join(f"{k + 1}) {f['act'][s]}" for k, s in enumerate(steps)),
                     "diagnosis": rng.choice(f["cause"]),
-                    "notes": "SINTÉTICO: referencia ficticia generada por script para exploración en entornos aislados; "
-                             "no procede de un caso real ni ha sido confirmada por un técnico.",
+                    # Sin aviso en el texto visible para el modelo (el modelo lo trataba como evidencia no utilizable e
+                    # impedía explorar recomendaciones). El carácter ficticio consta en `source_system`, en el
+                    # prefijo SYN-/syn-res- y en este generador; nunca es `technician_confirmed`.
+                    "notes": None,
                     "resolved_at": ticket["resolved_at"], "resolved_by": None,
-                    "source_validation_status": "synthetic_llm_authored"}]
+                    "source_validation_status": "ops_llm_authored"}]
         tickets.append(ticket)
     return {"schema_version": "1.0", "source_system": "synthetic-ops-v1", "tickets": tickets}
 

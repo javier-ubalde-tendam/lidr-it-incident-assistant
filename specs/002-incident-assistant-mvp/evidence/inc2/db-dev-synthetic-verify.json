@@ -1,0 +1,337 @@
+[
+ {
+  "external_id": "FX-A-04",
+  "source_system": "fixture-i2d2",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Stock",
+   "priority": "High",
+   "team": "Inventory Apps"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 4,
+   "fixture-i2d2": 1
+  },
+  "resolutions_delivered": 3,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 19254,
+  "output_tokens": 622,
+  "duration_ms": 14006
+ },
+ {
+  "external_id": "FX-B-04",
+  "source_system": "fixture-i2d2",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Pedidos",
+   "priority": "High",
+   "team": "Order Management"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 9,
+   "fixture-i2d2": 1
+  },
+  "resolutions_delivered": 1,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 13444,
+  "output_tokens": 736,
+  "duration_ms": 8176
+ },
+ {
+  "external_id": "FX-C-04",
+  "source_system": "fixture-i2d2",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "TPV",
+   "priority": "High",
+   "team": "Store Systems"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 5
+  },
+  "resolutions_delivered": 4,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 1,
+  "input_tokens": 27756,
+  "output_tokens": 714,
+  "duration_ms": 10711
+ },
+ {
+  "external_id": "FX-E-06",
+  "source_system": "fixture-i2d2",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Red y VPN",
+   "priority": "High",
+   "team": "Infrastructure & Network"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 3,
+   "fixture-i2d2": 2
+  },
+  "resolutions_delivered": 4,
+  "resolutions_cited": 4,
+  "steps": 3,
+  "causes": 2,
+  "input_tokens": 22911,
+  "output_tokens": 1213,
+  "duration_ms": 12557
+ },
+ {
+  "external_id": "FX-F-04",
+  "source_system": "fixture-i2d2",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_without_resolutions",
+  "triage": {
+   "category": "Despliegue",
+   "priority": "High",
+   "team": "Integration Platform"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 3,
+   "fixture-i2d2": 2
+  },
+  "resolutions_delivered": 0,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 1,
+  "input_tokens": 15191,
+  "output_tokens": 635,
+  "duration_ms": 7517
+ },
+ {
+  "external_id": "FX-G-01",
+  "source_system": "fixture-i2d2",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Logística y almacén",
+   "priority": "High",
+   "team": "Warehouse Systems"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 9,
+   "fixture-i2d2": 1
+  },
+  "resolutions_delivered": 1,
+  "resolutions_cited": 1,
+  "steps": 0,
+  "causes": 1,
+  "input_tokens": 16670,
+  "output_tokens": 924,
+  "duration_ms": 10435
+ },
+ {
+  "external_id": "SYN-00006",
+  "source_system": "synthetic-ops-v1",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Correo y colaboración",
+   "priority": "Medium",
+   "team": "Workplace Services"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 5
+  },
+  "resolutions_delivered": 5,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 28541,
+  "output_tokens": 732,
+  "duration_ms": 12725
+ },
+ {
+  "external_id": "SYN-00031",
+  "source_system": "synthetic-ops-v1",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Identidad y accesos",
+   "priority": "High",
+   "team": "Identity & Access"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 5
+  },
+  "resolutions_delivered": 4,
+  "resolutions_cited": 3,
+  "steps": 4,
+  "causes": 3,
+  "input_tokens": 27888,
+  "output_tokens": 1226,
+  "duration_ms": 15311
+ },
+ {
+  "external_id": "SYN-00044",
+  "source_system": "synthetic-ops-v1",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Despliegue",
+   "priority": "High",
+   "team": "Integration Platform"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 5
+  },
+  "resolutions_delivered": 5,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 25549,
+  "output_tokens": 654,
+  "duration_ms": 10460
+ },
+ {
+  "external_id": "SYN-00045",
+  "source_system": "synthetic-ops-v1",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Integración",
+   "priority": "High",
+   "team": "Integration Platform"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 5
+  },
+  "resolutions_delivered": 5,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 28520,
+  "output_tokens": 687,
+  "duration_ms": 11606
+ },
+ {
+  "external_id": "SYN-00010",
+  "source_system": "synthetic-ops-v1",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Logística y almacén",
+   "priority": "High",
+   "team": "Warehouse Systems"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 10
+  },
+  "resolutions_delivered": 9,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 53757,
+  "output_tokens": 1202,
+  "duration_ms": 17818
+ },
+ {
+  "external_id": "SYN-00035",
+  "source_system": "synthetic-ops-v1",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_with_resolutions",
+  "triage": {
+   "category": "Equipos y endpoint",
+   "priority": "Medium",
+   "team": "Workplace Services"
+  },
+  "precedents_by_source_system": {
+   "synthetic-ops-v1": 5
+  },
+  "resolutions_delivered": 5,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 28081,
+  "output_tokens": 643,
+  "duration_ms": 10194
+ },
+ {
+  "external_id": "1004366",
+  "source_system": "mendeley-helpdesk",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_without_resolutions",
+  "triage": {
+   "category": "Ticket",
+   "priority": "Medium",
+   "team": null
+  },
+  "precedents_by_source_system": {
+   "mendeley-helpdesk": 5
+  },
+  "resolutions_delivered": 1,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 21477,
+  "output_tokens": 1036,
+  "duration_ms": 11124
+ },
+ {
+  "external_id": "1004437",
+  "source_system": "mendeley-helpdesk",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_without_resolutions",
+  "triage": {
+   "category": "Deployment",
+   "priority": "Low",
+   "team": null
+  },
+  "precedents_by_source_system": {
+   "mendeley-helpdesk": 5
+  },
+  "resolutions_delivered": 2,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 21542,
+  "output_tokens": 1046,
+  "duration_ms": 11388
+ },
+ {
+  "external_id": "1004476",
+  "source_system": "mendeley-helpdesk",
+  "status": "completed",
+  "reason": null,
+  "evidence_situation": "relevant_without_resolutions",
+  "triage": {
+   "category": "Pagos",
+   "priority": "High",
+   "team": "Payments Platform"
+  },
+  "precedents_by_source_system": {
+   "mendeley-helpdesk": 10
+  },
+  "resolutions_delivered": 1,
+  "resolutions_cited": 0,
+  "steps": 0,
+  "causes": 0,
+  "input_tokens": 21373,
+  "output_tokens": 985,
+  "duration_ms": 11408
+ }
+]

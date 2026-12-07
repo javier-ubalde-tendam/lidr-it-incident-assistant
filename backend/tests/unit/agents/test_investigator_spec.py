@@ -70,7 +70,7 @@ def test_the_spec_takes_model_reasoning_and_limits_from_the_configuration() -> N
     assert spec.name == "investigator"
     assert (spec.model, spec.reasoning_effort) == ("gpt-6-luna", "low")
     limits = spec.limits
-    assert (limits.max_iterations, limits.max_tool_calls, limits.timeout_seconds) == (6, 8, 75)
+    assert (limits.max_iterations, limits.max_tool_calls, limits.timeout_seconds) == (12, 14, 75)
     assert (limits.context_max_chars, limits.stage_max_input_chars) == (16_000, 64_000)
     assert (limits.tool_result_max_chars, limits.max_output_tokens) == (6_000, 3_000)
     assert limits.max_repair_attempts == 1

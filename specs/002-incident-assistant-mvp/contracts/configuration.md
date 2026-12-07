@@ -19,8 +19,8 @@ no umbrales de calidad, y se registran en `analyses.config_snapshot`.
 | `LLM_TIMEOUT_SECONDS` | `30` | Timeout máximo por intento (se reduce al plazo restante). |
 | `LLM_MAX_ATTEMPTS` | `2` | Intentos explícitos del `AgentRunner` ante errores transitorios; el SDK se usa con `max_retries=0`. Cada intento se traza. |
 | `LLM_PRICING_JSON` | vacío | Precios USD/MTok **por modelo**: `{"gpt-6-luna": {"input": 0.1, "cached_input": 0.01, "output": 0.5}, …}`; modelo sin precio ⇒ coste `null`. |
-| `TRIAGE_MAX_ITERATIONS` / `INVESTIGATOR_MAX_ITERATIONS` | `4` / `6` | Iteraciones del modelo por etapa (incluida la reparación). |
-| `TRIAGE_MAX_TOOL_CALLS` / `INVESTIGATOR_MAX_TOOL_CALLS` | `4` / `8` | Invocaciones de herramientas por etapa. |
+| `TRIAGE_MAX_ITERATIONS` / `INVESTIGATOR_MAX_ITERATIONS` | `4` / `12` | Iteraciones del modelo por etapa (incluida la reparación). |
+| `TRIAGE_MAX_TOOL_CALLS` / `INVESTIGATOR_MAX_TOOL_CALLS` | `4` / `14` | Invocaciones de herramientas por etapa. |
 | `TRIAGE_TIMEOUT_SECONDS` / `INVESTIGATOR_TIMEOUT_SECONDS` | `45` / `75` | Plazo por etapa. |
 | `TRIAGE_MAX_OUTPUT_TOKENS` / `INVESTIGATOR_MAX_OUTPUT_TOKENS` | `2000` / `3000` | Por llamada. |
 | `ANALYSIS_TIMEOUT_SECONDS` | `120` | Plazo global del análisis. |

@@ -185,12 +185,16 @@ def fake_provider() -> Any:
 
 
 @pytest.fixture
-def make_deps(db_engine: Engine, migrated_database_url: str) -> Iterator[Callable[..., Any]]:
+def make_deps(
+    db_engine: Engine, migrated_database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Callable[..., Any]]:
     """Fábrica de dependencias con indexación sobre la BD de pruebas (sin llamadas a OpenAI).
 
     `make_deps(provider, **ajustes)` inyecta el proveedor indicado; los ajustes (p. ej.
-    `embedding_batch_size=2`) sobrescriben la configuración.
+    `embedding_batch_size=2`) sobrescriben la configuración. Un `AGENT_SEARCH_MAX_TOP_K` heredado
+    de `.env` vía Compose no debe interferir con los límites de búsqueda que fija cada test.
     """
+    monkeypatch.delenv("AGENT_SEARCH_MAX_TOP_K", raising=False)
     from pydantic import SecretStr
 
     from incident_assistant.bootstrap import build_dependencies

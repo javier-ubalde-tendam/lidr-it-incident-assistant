@@ -77,9 +77,9 @@ class Settings(BaseSettings):
     llm_max_attempts: int = Field(default=2, gt=0)
     llm_pricing_json: str | None = None
     triage_max_iterations: int = Field(default=4, gt=0)
-    investigator_max_iterations: int = Field(default=6, gt=0)
+    investigator_max_iterations: int = Field(default=12, gt=0)
     triage_max_tool_calls: int = Field(default=4, gt=0)
-    investigator_max_tool_calls: int = Field(default=8, gt=0)
+    investigator_max_tool_calls: int = Field(default=14, gt=0)
     triage_timeout_seconds: float = Field(default=45, gt=0)
     investigator_timeout_seconds: float = Field(default=75, gt=0)
     triage_max_output_tokens: int = Field(default=2000, gt=0)
