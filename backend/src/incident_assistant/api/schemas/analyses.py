@@ -8,8 +8,8 @@ identifican las resoluciones sintéticas y qué parte del ticket cambió.
 
 from typing import Any, Literal
 
-from incident_assistant.api.schemas.common import ApiModel, UtcDatetime
-from incident_assistant.api.schemas.tickets import UserRefOut
+from incident_assistant.api.schemas.common import ApiModel, UserRefOut, UtcDatetime
+from incident_assistant.api.schemas.decisions import DecisionOut
 
 
 class AnalysisSummaryOut(ApiModel):
@@ -91,7 +91,7 @@ class AnalysisDetailOut(ApiModel):
     triage: TriageOut
     investigation: InvestigationOut
     sources: list[SourceOut]
-    decision: None = None
+    decision: DecisionOut | None = None
     usage: UsageOut
 
 

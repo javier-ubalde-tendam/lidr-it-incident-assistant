@@ -1,4 +1,5 @@
 from incident_assistant.db.models.analyses import AgentRun, Analysis, AnalysisSource, ToolCall
+from incident_assistant.db.models.approvals import ApprovalDecision
 from incident_assistant.db.models.index import IndexChunk, IndexDocument
 from incident_assistant.db.models.jobs import IngestionJob, IngestionJobIssue
 from incident_assistant.db.models.resolutions import TicketResolution, TicketResolutionVersion
@@ -9,6 +10,7 @@ __all__ = [
     "AgentRun",
     "Analysis",
     "AnalysisSource",
+    "ApprovalDecision",
     "IndexChunk",
     "IndexDocument",
     "IngestionJob",

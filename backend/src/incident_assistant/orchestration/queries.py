@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from incident_assistant.agents.spec import STAGE_REASONS
+from incident_assistant.approvals.views import DecisionView, decision_for_analysis
 from incident_assistant.db.models import AgentRun, Analysis, AnalysisSource, Ticket, ToolCall, User
 from incident_assistant.domain.errors import TicketNotFound
 from incident_assistant.llm.base import ReasoningEffort
@@ -131,7 +132,7 @@ class AnalysisDetailView:
     investigation: InvestigationStageView
     sources: list[SourceView]
     usage: UsageView
-    decision: None = None
+    decision: DecisionView | None = None
 
 
 @dataclass(frozen=True)
@@ -353,8 +354,9 @@ class AnalysisQueryService:
             usage = UsageView(
                 analysis.input_tokens, analysis.output_tokens, analysis.estimated_cost_usd
             )
+            decision = decision_for_analysis(session, analysis_id)
         sources = self._sources(rows, keys)
-        return AnalysisDetailView(summary, triage, investigation, sources, usage)
+        return AnalysisDetailView(summary, triage, investigation, sources, usage, decision)
 
     def get_trace(self, analysis_id: int) -> AnalysisTraceView:
         with self._session_factory() as session:

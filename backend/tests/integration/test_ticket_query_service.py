@@ -229,17 +229,20 @@ def test_has_analysis_true_matches_nothing_and_false_matches_the_rest(
 def test_listing_and_detail_only_read_analyses_among_the_analysis_tables(
     deps: AppDependencies, service: TicketQueryService
 ) -> None:
-    """Desde T028 `has_analysis` y `latest_analysis` leen `analyses`; nada más del análisis."""
+    """`has_analysis` y `latest_analysis` leen `analyses`; el detalle añade `latest_decision`."""
     (ticket_id,) = seed(deps, {"category": "Red"})
 
-    with captured_sql(deps.engine) as statements:
+    with captured_sql(deps.engine) as listing:
         service.list_tickets(TicketFilters(has_analysis=True))
         service.list_tickets(TicketFilters(has_analysis=False))
+    with captured_sql(deps.engine) as detail:
         service.get_detail(ticket_id)
 
-    assert statements
-    for table in ("agent_runs", "tool_calls", "analysis_sources", "approval"):
-        assert [s for s in statements if table in s] == []
+    assert listing and detail
+    for table in ("agent_runs", "tool_calls", "analysis_sources"):
+        assert [s for s in listing + detail if table in s] == []
+    assert [s for s in listing if "approval_decisions" in s] == []
+    assert [s for s in detail if "approval_decisions" in s]
 
 
 def test_the_detail_returns_original_data_and_null_derived_sections(

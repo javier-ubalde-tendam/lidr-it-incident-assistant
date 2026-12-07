@@ -20,6 +20,11 @@ class ApiModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class UserRefOut(ApiModel):
+    id: int
+    display_name: str
+
+
 class ErrorBody(BaseModel):
     code: str
     message: str

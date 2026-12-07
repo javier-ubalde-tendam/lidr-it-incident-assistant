@@ -18,6 +18,11 @@ ENTRY_TYPE_LABELS = {
     "work_note": "Nota de trabajo",
 }
 SYSTEM_EVENT_LABEL = "Evento del sistema"
+DECISION_LABELS = {
+    "approved": "Aprobada",
+    "modified": "Modificada",
+    "rejected": "Rechazada",
+}
 PROVENANCE_LABELS = {
     "imported": "Importada",
     "technician_confirmed": "Confirmada por técnico",

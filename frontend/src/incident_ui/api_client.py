@@ -17,6 +17,7 @@ from incident_ui.models import (
     AnalysisSummary,
     AnalysisTrace,
     Catalog,
+    Decision,
     LoginResult,
     TicketDetail,
     TicketPage,
@@ -160,6 +161,26 @@ class ApiClient:
     def get_trace(self, token: str, analysis_id: int) -> AnalysisTrace:
         response = self._send("GET", f"/analyses/{analysis_id}/trace", token=token)
         return self._parse(response, AnalysisTrace.parse)
+
+    def decide(
+        self,
+        token: str,
+        analysis_id: int,
+        decision: str,
+        *,
+        final_team: str | None = None,
+        comment: str | None = None,
+    ) -> Decision:
+        """Registra la decisión humana; el autor lo fija la API a partir del token."""
+        body: dict[str, str] = {"decision": decision}
+        if final_team is not None:
+            body["final_team"] = final_team
+        if comment is not None:
+            body["comment"] = comment
+        response = self._send(
+            "POST", f"/analyses/{analysis_id}/decision", token=token, json_body=body
+        )
+        return self._parse(response, Decision.parse)
 
     def _send(
         self,

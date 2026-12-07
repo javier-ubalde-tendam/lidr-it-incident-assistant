@@ -318,6 +318,63 @@ def _objects(data: JsonObject, key: str) -> tuple[JsonObject, ...]:
 
 
 @dataclass(frozen=True)
+class Decision:
+    """Decisión humana registrada sobre la propuesta de equipo de un análisis (api-rest §6)."""
+
+    id: int
+    analysis_id: int
+    ticket_id: int
+    decision: str  # approved | modified | rejected
+    proposed_team: str
+    proposed_category: str | None
+    proposed_priority: str | None
+    final_team: str | None
+    comment: str | None
+    decided_by: UserRef
+    decided_at: datetime
+
+    @classmethod
+    def parse(cls, raw: Any) -> Decision:
+        data = _object(raw)
+        proposed = _object(data["proposed"])
+        author = _object(data["decided_by"])
+        return cls(
+            id=_int(data, "id"),
+            analysis_id=_int(data, "analysis_id"),
+            ticket_id=_int(data, "ticket_id"),
+            decision=_str(data, "decision"),
+            proposed_team=_str(proposed, "team"),
+            proposed_category=_opt_str(proposed, "category"),
+            proposed_priority=_opt_str(proposed, "priority"),
+            final_team=_opt_str(data, "final_team"),
+            comment=_opt_str(data, "comment"),
+            decided_by=UserRef(_int(author, "id"), _str(author, "display_name")),
+            decided_at=_datetime(data, "decided_at"),
+        )
+
+
+@dataclass(frozen=True)
+class LatestDecision:
+    """Resumen `latest_decision` que acompaña al detalle del ticket (api-rest §4)."""
+
+    decision: str
+    final_team: str | None
+    decided_at: datetime
+    decided_by: UserRef
+
+    @classmethod
+    def parse(cls, raw: Any) -> LatestDecision:
+        data = _object(raw)
+        author = _object(data["decided_by"])
+        return cls(
+            decision=_str(data, "decision"),
+            final_team=_opt_str(data, "final_team"),
+            decided_at=_datetime(data, "decided_at"),
+            decided_by=UserRef(_int(author, "id"), _str(author, "display_name")),
+        )
+
+
+@dataclass(frozen=True)
 class AnalysisSummary:
     id: int
     ticket_id: int
@@ -457,6 +514,7 @@ class AnalysisDetail:
     investigation: StageOutcome
     sources: tuple[AnalysisSource, ...]
     usage: Usage
+    decision: Decision | None = None
 
     @classmethod
     def parse(cls, raw: Any) -> AnalysisDetail:
@@ -482,6 +540,7 @@ class AnalysisDetail:
                 _int(usage, "output_tokens"),
                 _opt_float(usage, "estimated_cost_usd"),
             ),
+            decision=None if data.get("decision") is None else Decision.parse(data["decision"]),
         )
 
 
@@ -560,8 +619,7 @@ class TicketDetail:
     history_truncated: bool
     resolutions: tuple[Resolution, ...]
     latest_analysis: LatestAnalysis | None
-    # Reservado para el incremento 3: la API lo devuelve `null` en el incremento 2.
-    latest_decision: JsonObject | None
+    latest_decision: LatestDecision | None
 
     @classmethod
     def parse(cls, raw: Any) -> TicketDetail:
@@ -574,5 +632,5 @@ class TicketDetail:
             history_truncated=_bool(data, "history_truncated"),
             resolutions=tuple(Resolution.parse(r) for r in _list(data["resolutions"])),
             latest_analysis=None if analysis is None else LatestAnalysis.parse(analysis),
-            latest_decision=None if decision is None else _object(decision),
+            latest_decision=None if decision is None else LatestDecision.parse(decision),
         )

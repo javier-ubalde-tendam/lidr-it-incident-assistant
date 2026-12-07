@@ -2,7 +2,10 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from incident_assistant.approvals.views import DecisionView
 
 
 @dataclass(frozen=True)
@@ -149,5 +152,4 @@ class TicketDetail:
     history_truncated: bool
     resolutions: list[ResolutionSummary]
     latest_analysis: LatestAnalysis | None = None
-    # Las decisiones llegan en T035: siempre `None` en el incremento 2.
-    latest_decision: None = None
+    latest_decision: DecisionView | None = None

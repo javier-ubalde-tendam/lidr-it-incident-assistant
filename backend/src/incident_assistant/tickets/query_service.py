@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from sqlalchemy import ColumnElement, exists, func, or_, select
 from sqlalchemy.orm import InstrumentedAttribute, Session, sessionmaker
 
+from incident_assistant.approvals.views import latest_decision_for_ticket
 from incident_assistant.db.models import Analysis
 from incident_assistant.db.models.tickets import Ticket, TicketJournalEntry
 from incident_assistant.db.models.users import User
@@ -169,6 +170,7 @@ class TicketQueryService:
             record = _record(ticket)
             entries = self._recent_history(session, ticket_id)
             latest = self._latest_analysis(session, ticket_id)
+            decision = latest_decision_for_ticket(session, ticket_id)
         lookup = self._resolutions.get_ticket_resolutions(ticket_id)
         return TicketDetail(
             ticket=record,
@@ -176,6 +178,7 @@ class TicketQueryService:
             history_truncated=len(entries) > HISTORY_LIMIT,
             resolutions=self._summaries(lookup.resolutions),
             latest_analysis=latest,
+            latest_decision=decision,
         )
 
     @staticmethod

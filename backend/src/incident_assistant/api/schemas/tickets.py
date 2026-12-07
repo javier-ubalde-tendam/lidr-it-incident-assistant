@@ -2,7 +2,8 @@
 
 from typing import Literal
 
-from incident_assistant.api.schemas.common import ApiModel, UtcDatetime
+from incident_assistant.api.schemas.common import ApiModel, UserRefOut, UtcDatetime
+from incident_assistant.api.schemas.decisions import LatestDecisionOut
 
 
 class TicketListItemOut(ApiModel):
@@ -51,11 +52,6 @@ class HistoryEntryOut(ApiModel):
     content: str
 
 
-class UserRefOut(ApiModel):
-    id: int
-    display_name: str
-
-
 class ResolutionOut(ApiModel):
     resolution_id: int
     provenance: Literal["imported", "technician_confirmed"]
@@ -86,5 +82,4 @@ class TicketDetailOut(ApiModel):
     history_truncated: bool
     resolutions: list[ResolutionOut]
     latest_analysis: LatestAnalysisOut | None = None
-    # Las decisiones llegan en T035: siempre `null` en el incremento 2.
-    latest_decision: None = None
+    latest_decision: LatestDecisionOut | None = None

@@ -377,6 +377,32 @@ def trace_json(analysis_id: int = 9) -> dict[str, Any]:
 EMPTY_CATALOG: dict[str, Any] = {"categories": [], "priorities": [], "teams": [], "sha256": "0"}
 
 
+def decision_json(
+    analysis_id: int = 9,
+    ticket_id: int = 1,
+    decision: str = "approved",
+    *,
+    final_team: str | None = "Network Support",
+    comment: str | None = None,
+) -> dict[str, Any]:
+    """Respuesta `201` de `POST /analyses/{id}/decision` (api-rest §6)."""
+    return {
+        "id": 3,
+        "analysis_id": analysis_id,
+        "ticket_id": ticket_id,
+        "decision": decision,
+        "proposed": {"team": "Network Support", "category": "Red", "priority": "2 - High"},
+        "final_team": None if decision == "rejected" else final_team,
+        "comment": comment,
+        "decided_by": {"id": 1, "display_name": DISPLAY_NAME},
+        "decided_at": "2026-12-07T10:30:00Z",
+    }
+
+
+def latest_decision_json(decision: dict[str, Any]) -> dict[str, Any]:
+    return {key: decision[key] for key in ("decision", "final_team", "decided_at", "decided_by")}
+
+
 def error_response(status: int, code: str, message: str) -> httpx.Response:
     return httpx.Response(status, json={"error": {"code": code, "message": message, "details": []}})
 
@@ -406,6 +432,8 @@ class FakeApi:
         self.traces = traces or {}
         # Respuesta de `POST /tickets/{id}/analyze`; por defecto devuelve el análisis semilla.
         self.analyze_handler: Callable[[httpx.Request], httpx.Response] | None = None
+        # Respuesta de `POST /analyses/{id}/decision`; por defecto registra la decisión recibida.
+        self.decision_handler: Callable[[httpx.Request], httpx.Response] | None = None
 
     def client(self) -> ApiClient:
         return ApiClient(TEST_SETTINGS, transport=httpx.MockTransport(self.handle))
@@ -453,6 +481,11 @@ class FakeApi:
             if self.analyze_handler is not None:
                 return self.analyze_handler(request)
             return error_response(503, "llm_not_configured", "Sin modelo de lenguaje configurado.")
+        decided = re.fullmatch(r"/analyses/(\d+)/decision", path)
+        if request.method == "POST" and decided:
+            if self.decision_handler is not None:
+                return self.decision_handler(request)
+            return self._decide(int(decided.group(1)), json.loads(request.content))
         listed = re.fullmatch(r"/tickets/(\d+)/analyses", path)
         if request.method == "GET" and listed:
             ticket_id = int(listed.group(1))
@@ -472,6 +505,33 @@ class FakeApi:
                 return error_response(404, "analysis_not_found", "El análisis no existe.")
             return httpx.Response(200, json=source[analysis_id])
         return None
+
+    def _decide(self, analysis_id: int, body: dict[str, Any]) -> httpx.Response:
+        analysis = self.analyses.get(analysis_id)
+        if analysis is None:
+            return error_response(404, "analysis_not_found", "El análisis no existe.")
+        if analysis.get("decision") is not None:
+            return httpx.Response(
+                409,
+                json={
+                    "error": {
+                        "code": "decision_already_exists",
+                        "message": "El análisis ya tiene una decisión.",
+                        "details": [{"decision_id": analysis["decision"]["id"]}],
+                    }
+                },
+            )
+        team = TRIAGE_RESULT["team"]["value"]
+        created = decision_json(
+            analysis_id,
+            analysis["ticket_id"],
+            body["decision"],
+            final_team=team if body["decision"] == "approved" else body.get("final_team"),
+            comment=body.get("comment"),
+        )
+        analysis["decision"] = created
+        self.details[analysis["ticket_id"]]["latest_decision"] = latest_decision_json(created)
+        return httpx.Response(201, json=created)
 
     def _login(self, request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)

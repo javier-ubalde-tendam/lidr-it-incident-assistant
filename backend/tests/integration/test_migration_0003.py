@@ -17,7 +17,7 @@ from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from incident_assistant.db.migrations import alembic_config, head_revision
+from incident_assistant.db.migrations import alembic_config
 from incident_assistant.db.models import (
     AgentRun,
     Analysis,
@@ -174,7 +174,6 @@ def test_0003_is_the_head_and_follows_0002() -> None:
     ).get_revision("0003")
 
     assert revision is not None and revision.down_revision == "0002"
-    assert head_revision() == "0003"
 
 
 @pytest.mark.req("002:FR-010", "002:FR-042", "MVP-15")

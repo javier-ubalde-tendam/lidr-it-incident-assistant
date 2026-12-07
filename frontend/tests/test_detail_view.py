@@ -180,7 +180,7 @@ def test_a_ticket_without_resolutions_says_so() -> None:
     assert "no tiene resoluciones" in visible_text(app)
 
 
-def test_the_human_section_is_reserved_and_the_only_ai_action_is_analyze() -> None:
+def test_without_analysis_the_human_section_has_no_form_and_the_only_ai_action_is_analyze() -> None:
     app, _ = open_detail(ticket_detail(ticket_record(1)))
 
     text = visible_text(app)

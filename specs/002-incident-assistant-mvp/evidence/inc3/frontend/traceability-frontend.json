@@ -1,0 +1,1454 @@
+{
+  "generated_at": "2026-12-07T18:24:40+00:00",
+  "requirements": {
+    "002:FR-001": [
+      {
+        "test": "tests/test_login.py::test_unauthenticated_visitors_only_see_the_login_form_and_no_data_is_requested",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_the_login_form_states_the_allowed_username_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_wrong_credentials_show_a_generic_error_and_keep_the_login_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_successful_login_shows_the_visible_name_and_the_ticket_list",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_the_token_lives_only_in_the_session_state",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_reload_requires_identifying_again",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_logout_revokes_the_session_and_returns_to_the_login_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_logout_still_ends_the_local_session_if_the_api_is_unreachable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[Ana.Tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ab]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ana tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ana@corp]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_an_empty_password_is_not_sent",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_an_unavailable_api_is_reported_comprehensibly_without_internal_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_401_during_navigation_returns_to_login_with_a_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_session_past_its_expiry_is_dropped_before_any_request",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_state_of_a_previous_session_is_not_inherited_after_logout",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-005": [
+      {
+        "test": "tests/test_tickets_view.py::test_the_list_shows_identification_total_and_analysis_indicator",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_the_default_listing_asks_for_the_first_page_without_filters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_filters_are_fed_by_the_catalog_and_status_uses_the_normalised_values",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_selected_filters_and_text_are_sent_to_the_api_and_reset_the_page",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_filtering_by_analysis_availability_is_supported",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_pagination_shows_the_page_and_total_and_moves_between_pages",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_the_last_page_cannot_advance",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_an_empty_result_explains_it_and_offers_to_clear_the_filters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_an_empty_database_is_explained_differently_from_an_empty_result",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_empty_catalogs_do_not_invent_values_and_the_list_still_works",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_null_fields_are_shown_as_unavailable_never_as_none_or_null",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_english_text_and_anonymisation_markers_are_displayed_literally",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_a_catalog_or_list_failure_is_reported_without_internal_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_selecting_a_ticket_opens_its_detail_and_the_filters_survive_going_back",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-006": [
+      {
+        "test": "tests/test_detail_view.py::test_the_detail_separates_original_data_resolutions_ai_results_and_human_decisions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_original_data_include_identification_dates_and_description",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_missing_summary_assignment_group_and_dates_are_explained_not_invented",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_the_summary_is_shown_when_it_exists",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_anonymisation_markers_and_english_text_are_preserved_and_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_the_history_is_listed_with_author_type_and_truncation_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_an_empty_history_is_stated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_imported_resolutions_are_labelled_as_not_validated_and_not_as_applied",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_technician_confirmed_resolutions_show_author_and_date_and_differ_visually",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_resolution_details_are_listed_when_available_and_omitted_when_null",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_ticket_without_resolutions_says_so",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_without_analysis_the_human_section_has_no_form_and_the_only_ai_action_is_analyze",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_missing_ticket_shows_the_backend_message_and_allows_going_back",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_session_revoked_while_viewing_a_ticket_returns_to_login",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-030": [
+      {
+        "test": "tests/test_decision_view.py::test_the_three_blocks_are_separated_in_order",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_without_analysis_there_is_nothing_to_decide",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_rendering_and_editing_the_form_never_calls_the_mutation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_form_offers_only_the_decision_the_team_and_the_comment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_team_choices_come_from_the_catalog_without_the_proposed_team",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_approving_sends_only_the_decision_and_shows_the_recorded_decision",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_modifying_sends_the_other_team_and_the_comment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_rejecting_sends_no_final_team_even_if_one_was_selected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[None-None--Seleccione una decisi\\xf3n.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[modified-None-Motivo-Seleccione el equipo final.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[modified-Service Desk-   -La observaci\\xf3n es obligatoria.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[rejected-None--La observaci\\xf3n es obligatoria.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_no_valid_proposal_disables_the_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_an_existing_decision_is_shown_and_the_form_is_disabled",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_decision_on_an_earlier_analysis_is_labelled_as_such",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_double_submit_ends_in_a_409_that_shows_the_saved_decision",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_409_without_a_valid_proposal_is_explained_without_a_retry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_422_keeps_the_form_and_shows_the_catalog_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_lost_connection_asks_to_check_before_resending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_comments_are_shown_as_plain_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_session_revoked_while_deciding_returns_to_login",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-032": [
+      {
+        "test": "tests/test_decision_view.py::test_the_three_blocks_are_separated_in_order",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_without_analysis_there_is_nothing_to_decide",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_rendering_and_editing_the_form_never_calls_the_mutation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_form_offers_only_the_decision_the_team_and_the_comment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_team_choices_come_from_the_catalog_without_the_proposed_team",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_approving_sends_only_the_decision_and_shows_the_recorded_decision",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_modifying_sends_the_other_team_and_the_comment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_rejecting_sends_no_final_team_even_if_one_was_selected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[None-None--Seleccione una decisi\\xf3n.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[modified-None-Motivo-Seleccione el equipo final.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[modified-Service Desk-   -La observaci\\xf3n es obligatoria.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[rejected-None--La observaci\\xf3n es obligatoria.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_no_valid_proposal_disables_the_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_an_existing_decision_is_shown_and_the_form_is_disabled",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_decision_on_an_earlier_analysis_is_labelled_as_such",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_double_submit_ends_in_a_409_that_shows_the_saved_decision",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_409_without_a_valid_proposal_is_explained_without_a_retry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_422_keeps_the_form_and_shows_the_catalog_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_lost_connection_asks_to_check_before_resending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_comments_are_shown_as_plain_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_session_revoked_while_deciding_returns_to_login",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-038": [
+      {
+        "test": "tests/test_analysis_view.py::test_a_ticket_without_analysis_offers_the_analyze_button",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_analyze_runs_once_and_shows_the_result_with_the_progress_phase_closed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_ai_results_are_visibly_separated_from_the_original_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_triage_shows_justifications_uncertainties_and_precedents",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_precedents_show_similarity_and_excerpt",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_resolutions_show_version_provenance_and_explicit_synthetic_origin",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_causes_and_steps_carry_their_citations",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_quoted_reference_is_a_historical_reference_never_a_command",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_evidence_situation_is_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_partial_results_explain_the_failed_stage_without_hiding_the_triage",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_insufficient_evidence_is_shown_with_its_explanation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_changed_ticket_is_flagged",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_an_unchanged_ticket_has_no_change_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_running_analysis_disables_the_button_and_can_be_refreshed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_connection_cut_recovers_a_finished_analysis_with_latest_true",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_timeout_while_the_analysis_keeps_running_asks_to_refresh",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_conflict_reports_the_analysis_in_progress",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_an_unconfigured_model_is_reported_as_unavailable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_generated_text_is_displayed_without_markdown_formatting",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_failed_analysis_without_results_is_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_the_detail_separates_original_data_resolutions_ai_results_and_human_decisions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_original_data_include_identification_dates_and_description",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_missing_summary_assignment_group_and_dates_are_explained_not_invented",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_the_summary_is_shown_when_it_exists",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_anonymisation_markers_and_english_text_are_preserved_and_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_the_history_is_listed_with_author_type_and_truncation_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_an_empty_history_is_stated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_imported_resolutions_are_labelled_as_not_validated_and_not_as_applied",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_technician_confirmed_resolutions_show_author_and_date_and_differ_visually",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_resolution_details_are_listed_when_available_and_omitted_when_null",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_ticket_without_resolutions_says_so",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_without_analysis_the_human_section_has_no_form_and_the_only_ai_action_is_analyze",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_missing_ticket_shows_the_backend_message_and_allows_going_back",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_session_revoked_while_viewing_a_ticket_returns_to_login",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_markdown_in_ticket_text_is_neutralised_but_remains_readable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_line_breaks_of_the_original_text_are_preserved",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_list_markers_headings_and_rules_at_line_start_are_not_interpreted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_source_identifiers_and_plain_sentences_are_left_untouched",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_blank_values_are_missing[None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_blank_values_are_missing[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_blank_values_are_missing[   \\n]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_dates_are_shown_in_utc_and_missing_dates_have_a_placeholder",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_anonymisation_markers_are_detected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_unauthenticated_visitors_only_see_the_login_form_and_no_data_is_requested",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_the_login_form_states_the_allowed_username_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_wrong_credentials_show_a_generic_error_and_keep_the_login_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_successful_login_shows_the_visible_name_and_the_ticket_list",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_the_token_lives_only_in_the_session_state",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_reload_requires_identifying_again",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_logout_revokes_the_session_and_returns_to_the_login_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_logout_still_ends_the_local_session_if_the_api_is_unreachable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[Ana.Tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ab]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ana tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ana@corp]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_an_empty_password_is_not_sent",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_an_unavailable_api_is_reported_comprehensibly_without_internal_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_401_during_navigation_returns_to_login_with_a_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_session_past_its_expiry_is_dropped_before_any_request",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_state_of_a_previous_session_is_not_inherited_after_logout",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_skeleton.py::test_the_app_skeleton_renders_without_errors",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_skeleton.py::test_the_frontend_never_imports_the_backend",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_the_list_shows_identification_total_and_analysis_indicator",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_the_default_listing_asks_for_the_first_page_without_filters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_filters_are_fed_by_the_catalog_and_status_uses_the_normalised_values",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_selected_filters_and_text_are_sent_to_the_api_and_reset_the_page",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_filtering_by_analysis_availability_is_supported",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_pagination_shows_the_page_and_total_and_moves_between_pages",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_the_last_page_cannot_advance",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_an_empty_result_explains_it_and_offers_to_clear_the_filters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_an_empty_database_is_explained_differently_from_an_empty_result",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_empty_catalogs_do_not_invent_values_and_the_list_still_works",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_null_fields_are_shown_as_unavailable_never_as_none_or_null",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_english_text_and_anonymisation_markers_are_displayed_literally",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_a_catalog_or_list_failure_is_reported_without_internal_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_selecting_a_ticket_opens_its_detail_and_the_filters_survive_going_back",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_is_offered_in_its_own_section",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_stage_status_models_and_reasons",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_llm_attempts_and_tool_calls",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_metrics_and_consumption_with_unknown_cost_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_never_shows_free_text_from_the_analysis",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_a_missing_trace_is_reported_without_breaking_the_detail",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-039": [
+      {
+        "test": "tests/test_api_client.py::test_empty_configuration_values_fall_back_to_the_defaults",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_configuration_values_are_read_and_normalised",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_invalid_timeouts_are_rejected_naming_the_variable[abc]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_invalid_timeouts_are_rejected_naming_the_variable[0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_invalid_timeouts_are_rejected_naming_the_variable[-3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_invalid_timeouts_are_rejected_naming_the_variable[nan]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_invalid_timeouts_are_rejected_naming_the_variable[inf]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_login_sends_the_credentials_without_authorization_and_parses_the_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_wrong_credentials_are_an_api_error_not_a_session_expiry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_authenticated_calls_send_the_bearer_token",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_any_401_on_an_authenticated_call_means_the_session_is_gone",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_logout_revokes_the_session",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_catalog_is_parsed_with_counts_and_may_be_empty",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_list_tickets_sends_only_the_filters_that_were_set",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_list_tickets_keeps_null_fields_as_none",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_ticket_detail_is_parsed_with_history_and_resolutions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_missing_ticket_is_a_typed_error_with_the_backend_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_server_failures_never_expose_internal_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_non_json_error_bodies_are_handled_without_leaking_them",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_malformed_success_bodies_are_reported_as_unavailable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_network_failures_become_a_comprehensible_unavailable_error[connect]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_network_failures_become_a_comprehensible_unavailable_error[timeout]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_requests_use_the_configured_timeout",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_api_client.py::test_the_token_never_appears_in_error_messages",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_formatting.py::test_shared_caches_are_never_used_by_the_frontend",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_unauthenticated_visitors_only_see_the_login_form_and_no_data_is_requested",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_the_login_form_states_the_allowed_username_format",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_wrong_credentials_show_a_generic_error_and_keep_the_login_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_successful_login_shows_the_visible_name_and_the_ticket_list",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_the_token_lives_only_in_the_session_state",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_reload_requires_identifying_again",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_logout_revokes_the_session_and_returns_to_the_login_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_logout_still_ends_the_local_session_if_the_api_is_unreachable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[Ana.Tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ab]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ana tecnica]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[ana@corp]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_invalid_usernames_are_rejected_explicitly_and_never_normalised[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_an_empty_password_is_not_sent",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_an_unavailable_api_is_reported_comprehensibly_without_internal_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_401_during_navigation_returns_to_login_with_a_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_a_session_past_its_expiry_is_dropped_before_any_request",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_login.py::test_state_of_a_previous_session_is_not_inherited_after_logout",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-040": [
+      {
+        "test": "tests/test_analysis_view.py::test_a_ticket_without_analysis_offers_the_analyze_button",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_analyze_runs_once_and_shows_the_result_with_the_progress_phase_closed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_ai_results_are_visibly_separated_from_the_original_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_triage_shows_justifications_uncertainties_and_precedents",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_precedents_show_similarity_and_excerpt",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_resolutions_show_version_provenance_and_explicit_synthetic_origin",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_causes_and_steps_carry_their_citations",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_quoted_reference_is_a_historical_reference_never_a_command",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_evidence_situation_is_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_partial_results_explain_the_failed_stage_without_hiding_the_triage",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_insufficient_evidence_is_shown_with_its_explanation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_changed_ticket_is_flagged",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_an_unchanged_ticket_has_no_change_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_running_analysis_disables_the_button_and_can_be_refreshed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_connection_cut_recovers_a_finished_analysis_with_latest_true",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_timeout_while_the_analysis_keeps_running_asks_to_refresh",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_conflict_reports_the_analysis_in_progress",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_an_unconfigured_model_is_reported_as_unavailable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_generated_text_is_displayed_without_markdown_formatting",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_failed_analysis_without_results_is_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_three_blocks_are_separated_in_order",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_without_analysis_there_is_nothing_to_decide",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_rendering_and_editing_the_form_never_calls_the_mutation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_form_offers_only_the_decision_the_team_and_the_comment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_team_choices_come_from_the_catalog_without_the_proposed_team",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_approving_sends_only_the_decision_and_shows_the_recorded_decision",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_modifying_sends_the_other_team_and_the_comment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_rejecting_sends_no_final_team_even_if_one_was_selected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[None-None--Seleccione una decisi\\xf3n.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[modified-None-Motivo-Seleccione el equipo final.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[modified-Service Desk-   -La observaci\\xf3n es obligatoria.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[rejected-None--La observaci\\xf3n es obligatoria.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_no_valid_proposal_disables_the_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_an_existing_decision_is_shown_and_the_form_is_disabled",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_decision_on_an_earlier_analysis_is_labelled_as_such",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_double_submit_ends_in_a_409_that_shows_the_saved_decision",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_409_without_a_valid_proposal_is_explained_without_a_retry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_422_keeps_the_form_and_shows_the_catalog_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_lost_connection_asks_to_check_before_resending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_comments_are_shown_as_plain_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_session_revoked_while_deciding_returns_to_login",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_the_detail_separates_original_data_resolutions_ai_results_and_human_decisions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_original_data_include_identification_dates_and_description",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_missing_summary_assignment_group_and_dates_are_explained_not_invented",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_the_summary_is_shown_when_it_exists",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_anonymisation_markers_and_english_text_are_preserved_and_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_the_history_is_listed_with_author_type_and_truncation_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_an_empty_history_is_stated",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_imported_resolutions_are_labelled_as_not_validated_and_not_as_applied",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_technician_confirmed_resolutions_show_author_and_date_and_differ_visually",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_resolution_details_are_listed_when_available_and_omitted_when_null",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_ticket_without_resolutions_says_so",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_without_analysis_the_human_section_has_no_form_and_the_only_ai_action_is_analyze",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_missing_ticket_shows_the_backend_message_and_allows_going_back",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_detail_view.py::test_a_session_revoked_while_viewing_a_ticket_returns_to_login",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_the_list_shows_identification_total_and_analysis_indicator",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_the_default_listing_asks_for_the_first_page_without_filters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_filters_are_fed_by_the_catalog_and_status_uses_the_normalised_values",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_selected_filters_and_text_are_sent_to_the_api_and_reset_the_page",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_filtering_by_analysis_availability_is_supported",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_pagination_shows_the_page_and_total_and_moves_between_pages",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_the_last_page_cannot_advance",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_an_empty_result_explains_it_and_offers_to_clear_the_filters",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_an_empty_database_is_explained_differently_from_an_empty_result",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_empty_catalogs_do_not_invent_values_and_the_list_still_works",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_null_fields_are_shown_as_unavailable_never_as_none_or_null",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_english_text_and_anonymisation_markers_are_displayed_literally",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_a_catalog_or_list_failure_is_reported_without_internal_details",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_tickets_view.py::test_selecting_a_ticket_opens_its_detail_and_the_filters_survive_going_back",
+        "outcome": "passed"
+      }
+    ],
+    "002:FR-042": [
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_is_offered_in_its_own_section",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_stage_status_models_and_reasons",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_llm_attempts_and_tool_calls",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_metrics_and_consumption_with_unknown_cost_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_never_shows_free_text_from_the_analysis",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_a_missing_trace_is_reported_without_breaking_the_detail",
+        "outcome": "passed"
+      }
+    ],
+    "002:MVP-01": [
+      {
+        "test": "tests/test_analysis_view.py::test_a_ticket_without_analysis_offers_the_analyze_button",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_analyze_runs_once_and_shows_the_result_with_the_progress_phase_closed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_ai_results_are_visibly_separated_from_the_original_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_triage_shows_justifications_uncertainties_and_precedents",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_precedents_show_similarity_and_excerpt",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_resolutions_show_version_provenance_and_explicit_synthetic_origin",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_causes_and_steps_carry_their_citations",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_quoted_reference_is_a_historical_reference_never_a_command",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_evidence_situation_is_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_partial_results_explain_the_failed_stage_without_hiding_the_triage",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_insufficient_evidence_is_shown_with_its_explanation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_changed_ticket_is_flagged",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_an_unchanged_ticket_has_no_change_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_running_analysis_disables_the_button_and_can_be_refreshed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_connection_cut_recovers_a_finished_analysis_with_latest_true",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_timeout_while_the_analysis_keeps_running_asks_to_refresh",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_conflict_reports_the_analysis_in_progress",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_an_unconfigured_model_is_reported_as_unavailable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_generated_text_is_displayed_without_markdown_formatting",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_failed_analysis_without_results_is_explained",
+        "outcome": "passed"
+      }
+    ],
+    "MVP-08": [
+      {
+        "test": "tests/test_decision_view.py::test_the_three_blocks_are_separated_in_order",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_without_analysis_there_is_nothing_to_decide",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_rendering_and_editing_the_form_never_calls_the_mutation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_form_offers_only_the_decision_the_team_and_the_comment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_team_choices_come_from_the_catalog_without_the_proposed_team",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_approving_sends_only_the_decision_and_shows_the_recorded_decision",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_modifying_sends_the_other_team_and_the_comment",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_rejecting_sends_no_final_team_even_if_one_was_selected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[None-None--Seleccione una decisi\\xf3n.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[modified-None-Motivo-Seleccione el equipo final.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[modified-Service Desk-   -La observaci\\xf3n es obligatoria.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_invalid_forms_are_not_sent[rejected-None--La observaci\\xf3n es obligatoria.]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_no_valid_proposal_disables_the_form",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_an_existing_decision_is_shown_and_the_form_is_disabled",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_decision_on_an_earlier_analysis_is_labelled_as_such",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_double_submit_ends_in_a_409_that_shows_the_saved_decision",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_409_without_a_valid_proposal_is_explained_without_a_retry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_422_keeps_the_form_and_shows_the_catalog_message",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_lost_connection_asks_to_check_before_resending",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_comments_are_shown_as_plain_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_session_revoked_while_deciding_returns_to_login",
+        "outcome": "passed"
+      }
+    ],
+    "R-17": [
+      {
+        "test": "tests/test_analysis_view.py::test_a_ticket_without_analysis_offers_the_analyze_button",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_analyze_runs_once_and_shows_the_result_with_the_progress_phase_closed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_ai_results_are_visibly_separated_from_the_original_data",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_triage_shows_justifications_uncertainties_and_precedents",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_precedents_show_similarity_and_excerpt",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_resolutions_show_version_provenance_and_explicit_synthetic_origin",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_causes_and_steps_carry_their_citations",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_quoted_reference_is_a_historical_reference_never_a_command",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_evidence_situation_is_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_partial_results_explain_the_failed_stage_without_hiding_the_triage",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_insufficient_evidence_is_shown_with_its_explanation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_changed_ticket_is_flagged",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_an_unchanged_ticket_has_no_change_notice",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_running_analysis_disables_the_button_and_can_be_refreshed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_connection_cut_recovers_a_finished_analysis_with_latest_true",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_timeout_while_the_analysis_keeps_running_asks_to_refresh",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_conflict_reports_the_analysis_in_progress",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_an_unconfigured_model_is_reported_as_unavailable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_generated_text_is_displayed_without_markdown_formatting",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_analysis_view.py::test_a_failed_analysis_without_results_is_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_is_offered_in_its_own_section",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_stage_status_models_and_reasons",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_llm_attempts_and_tool_calls",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_shows_metrics_and_consumption_with_unknown_cost_explained",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_the_trace_never_shows_free_text_from_the_analysis",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_trace_view.py::test_a_missing_trace_is_reported_without_breaking_the_detail",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

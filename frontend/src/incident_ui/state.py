@@ -20,6 +20,7 @@ SELECTED_TICKET_KEY = "selected_ticket_id"
 FILTERS_KEY = "ticket_filters"
 PAGE_KEY = "ticket_page"
 ANALYSIS_NOTICE_KEY = "analysis_notice"
+DECISION_NOTICE_KEY = "decision_notice"
 
 # Todo el estado que pertenece a una sesión autenticada y debe descartarse al cerrarla.
 _SESSION_SCOPED_KEYS = (
@@ -28,6 +29,7 @@ _SESSION_SCOPED_KEYS = (
     FILTERS_KEY,
     PAGE_KEY,
     ANALYSIS_NOTICE_KEY,
+    DECISION_NOTICE_KEY,
 )
 _FILTER_WIDGET_PREFIX = "filter_"
 
@@ -84,6 +86,16 @@ def pop_analysis_notice() -> tuple[str, str] | None:
     return notice
 
 
+def set_decision_notice(kind: str, message: str) -> None:
+    """Aviso (`success`, `info`, `warning` o `error`) que sobrevive al `st.rerun()` tras decidir."""
+    st.session_state[DECISION_NOTICE_KEY] = (kind, message)
+
+
+def pop_decision_notice() -> tuple[str, str] | None:
+    notice: tuple[str, str] | None = st.session_state.pop(DECISION_NOTICE_KEY, None)
+    return notice
+
+
 def selected_ticket() -> int | None:
     selected: int | None = st.session_state.get(SELECTED_TICKET_KEY)
     return selected
@@ -91,6 +103,7 @@ def selected_ticket() -> int | None:
 
 def select_ticket(ticket_id: int) -> None:
     st.session_state.pop(ANALYSIS_NOTICE_KEY, None)
+    st.session_state.pop(DECISION_NOTICE_KEY, None)
     st.session_state[SELECTED_TICKET_KEY] = ticket_id
 
 

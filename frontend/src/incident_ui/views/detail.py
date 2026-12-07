@@ -23,7 +23,7 @@ from incident_ui.formatting import (
 )
 from incident_ui.models import HistoryEntry, Resolution, TicketDetail, TicketRecord
 from incident_ui.state import AuthSession
-from incident_ui.views import analysis
+from incident_ui.views import analysis, decision
 
 HISTORY_EXPANDED_UP_TO = 10
 GENERIC_ENTRY_LABEL = "Registro"
@@ -150,16 +150,6 @@ def _resolutions(detail: TicketDetail) -> None:
             _resolution(resolution)
 
 
-def _reserved_sections(detail: TicketDetail) -> None:
-    with st.container(border=True):
-        st.subheader("Decisión humana")
-        st.caption("Reservado: aquí se mostrará la decisión sobre la asignación y su autor.")
-        if detail.latest_decision is None:
-            st.info("Todavía no hay decisión humana registrada.")
-        else:
-            st.info("Hay una decisión humana registrada para esta incidencia.")
-
-
 def render(client: ApiClient, session: AuthSession, ticket_id: int) -> None:
     if st.button("‹ Volver al listado", key="detail_back"):
         state.clear_selection()
@@ -178,5 +168,5 @@ def render(client: ApiClient, session: AuthSession, ticket_id: int) -> None:
     )
     _original_data(detail)
     _resolutions(detail)
-    analysis.render(client, session, detail)
-    _reserved_sections(detail)
+    shown = analysis.render(client, session, detail)
+    decision.render(client, session, detail, shown)

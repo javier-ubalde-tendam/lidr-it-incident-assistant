@@ -339,7 +339,8 @@ def _show_notice() -> None:
     {"error": st.error, "warning": st.warning}.get(kind, st.info)(message)
 
 
-def render(client: ApiClient, session: AuthSession, detail: TicketDetail) -> None:
+def render(client: ApiClient, session: AuthSession, detail: TicketDetail) -> AnalysisDetail | None:
+    """Pinta los resultados de IA y devuelve el análisis mostrado (para la decisión humana)."""
     ticket_id = detail.ticket.id
     latest = detail.latest_analysis
     running = latest is not None and latest.status == "running"
@@ -351,17 +352,18 @@ def render(client: ApiClient, session: AuthSession, detail: TicketDetail) -> Non
         _show_notice()
         if latest is None:
             st.info(EMPTY_MESSAGE)
-            return
+            return None
         if running:
             st.info(RUNNING_MESSAGE)
             st.button("Actualizar estado", key=REFRESH_KEY)
-            return
+            return None
         try:
             analysis = client.get_analysis(session.token, latest.id)
         except NotAuthenticated:
             raise
         except ApiClientError as exc:
             st.error(exc.user_message)
-            return
+            return None
         _analysis(analysis)
         trace.render(client, session, analysis)
+        return analysis

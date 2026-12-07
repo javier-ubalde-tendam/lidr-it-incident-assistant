@@ -18,6 +18,7 @@ from incident_assistant.api.schemas.analyses import (
     AnalysisTraceOut,
 )
 from incident_assistant.api.schemas.common import UNAUTHENTICATED_OR_MISSING, ErrorResponse
+from incident_assistant.api.schemas.decisions import decision_out
 from incident_assistant.domain.errors import TicketNotFound
 from incident_assistant.orchestration.audit import StaleExecution
 from incident_assistant.orchestration.queries import AnalysisDetailView, AnalysisNotFound
@@ -59,6 +60,7 @@ def _detail_out(view: AnalysisDetailView) -> AnalysisDetailOut:
             "triage": view.triage,
             "investigation": view.investigation,
             "sources": view.sources,
+            "decision": decision_out(view.decision),
             "usage": view.usage,
         }
     )

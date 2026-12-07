@@ -1,0 +1,104 @@
+ Image fixture-i2d2-prov-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 591B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 700B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#3 DONE 0.2s
+
+#4 [internal] load metadata for docker.io/library/python:3.14-slim-trixie
+#4 DONE 0.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 182B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [base 1/3] FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#7 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 0.0s done
+#7 DONE 0.0s
+
+#8 FROM ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
+#8 resolve ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 0.0s done
+#8 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 97.02kB 0.0s done
+#6 DONE 0.0s
+
+#9 [base 2/3] COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
+#9 CACHED
+
+#10 [base 3/3] WORKDIR /app
+#10 CACHED
+
+#11 [test 1/4] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [test 2/4] RUN uv sync --frozen --no-install-project
+#12 CACHED
+
+#13 [test 3/4] COPY . .
+#13 DONE 0.1s
+
+#14 [test 4/4] RUN uv sync --frozen
+#14 0.254    Building incident-assistant @ file:///app
+#14 0.258       Built incident-assistant @ file:///app
+#14 0.263 Prepared 1 package in 10ms
+#14 0.264 Installed 1 package in 1ms
+#14 0.429 Bytecode compiled 3962 files in 164ms
+#14 0.429  + incident-assistant==0.2.0 (from file:///app)
+#14 DONE 0.5s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.2s done
+#15 exporting manifest sha256:be30dbee263c51ef82d1097e00adb454b2f97619e026a79c478dd9c70e9358d2 0.0s done
+#15 exporting config sha256:a053aee045ee3878b33ce0b2895c2bf37835bcc3ff1364567b8439f95abc5578 0.0s done
+#15 exporting attestation manifest sha256:37ce63f67f60f35a7990fd270dded7b189a2e43d70226a8d9379cc7976b3c002 0.0s done
+#15 exporting manifest list sha256:ecb0cdb35ec0db345511a761c7d1a262fa8d67ed4ebdfdd5ef4377b4090c2873 0.0s done
+#15 naming to docker.io/library/fixture-i2d2-prov-test:latest done
+#15 unpacking to docker.io/library/fixture-i2d2-prov-test:latest 0.1s done
+#15 DONE 0.4s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image fixture-i2d2-prov-test Built 
+ Container fixture-i2d2-prov-test-run-1dd164929711 Creating 
+ Container fixture-i2d2-prov-test-run-1dd164929711 Created 
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+.........................................................                [100%]
+2001 passed, 34 deselected in 75.66s (0:01:15)
+exit=0

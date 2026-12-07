@@ -19,6 +19,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from incident_assistant.agents.runner import AgentRunner
+from incident_assistant.approvals.service import ApprovalService
 from incident_assistant.auth.admin import UserAdminService
 from incident_assistant.auth.hashing import ScryptParams
 from incident_assistant.auth.service import AuthService
@@ -89,6 +90,8 @@ class AppDependencies:
     analysis_repository: AnalysisRepository
     analysis_orchestrator: AnalysisOrchestrator | None
     analysis_query_service: AnalysisQueryService
+    # Decisión humana (I3): solo escribe `approval_decisions`; sin LLM ni proveedores (FR-032).
+    approval_service: ApprovalService
 
     def close(self) -> None:
         self.engine.dispose()
@@ -370,4 +373,5 @@ def build_dependencies(
         analysis_repository=analysis_repository,
         analysis_orchestrator=analysis_orchestrator,
         analysis_query_service=AnalysisQueryService(session_factory, resolution_service),
+        approval_service=ApprovalService(session_factory, catalog_service, protector),
     )

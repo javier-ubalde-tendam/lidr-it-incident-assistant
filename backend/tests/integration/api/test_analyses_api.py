@@ -68,7 +68,7 @@ def test_incident_2_routes_are_whitelisted() -> None:
     assert ("GET", "/api/v1/tickets/{ticket_id}/analyses") in ROUTE_WHITELIST
     assert ("GET", "/api/v1/analyses/{analysis_id}") in ROUTE_WHITELIST
     assert ("GET", "/api/v1/analyses/{analysis_id}/trace") in ROUTE_WHITELIST
-    assert not any("decision" in path or "resolution" in path for _, path in ROUTE_WHITELIST)
+    assert not any("resolution" in path for _, path in ROUTE_WHITELIST)
 
 
 @pytest.mark.parametrize(

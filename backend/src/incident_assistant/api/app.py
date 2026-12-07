@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from incident_assistant.api.deps import DependencyProvider
 from incident_assistant.api.errors import register_error_handlers
 from incident_assistant.api.middleware import RequestLoggingMiddleware
-from incident_assistant.api.routers import analyses, auth, catalog, tickets
+from incident_assistant.api.routers import analyses, auth, catalog, decisions, tickets
 from incident_assistant.bootstrap import AppDependencies
 from incident_assistant.config import Settings
 from incident_assistant.db.migrations import head_revision
@@ -112,7 +112,13 @@ def create_app(dependencies: AppDependencies | None = None) -> FastAPI:
     register_error_handlers(application)
     application.add_middleware(RequestLoggingMiddleware)
     application.add_api_route("/health", health, methods=["GET"])
-    for router in (auth.router, catalog.router, tickets.router, analyses.router):
+    for router in (
+        auth.router,
+        catalog.router,
+        tickets.router,
+        analyses.router,
+        decisions.router,
+    ):
         application.include_router(router)
     return application
 
