@@ -1,0 +1,154 @@
+/speckit-implement
+
+# Feature 002 — I3: Human-in-the-Loop
+
+Implementar exclusivamente T033–T038 de `002-incident-assistant-mvp`.
+
+## Prerrequisitos
+
+- Confirmar que T001–T032 están completadas y que no existen bloqueos pendientes de I2-D2.
+- Comprobar de forma focalizada la coherencia de I3 con los cambios aprobados durante I2.
+- No repetir speckit-analyze.
+- Si existe una inconsistencia relevante, informar antes de implementar.
+
+## Fuentes de verdad
+
+- Constitución del proyecto.
+- tasks.md: T033–T038.
+- spec.md: US4, FR-030–FR-032 y SC-007.
+- data-model.md: approval_decisions y reglas de decisión.
+- contracts/api-rest.md: contrato de decisiones.
+- quickstart.md: escenarios de aceptación y regresión.
+
+Consultar únicamente las secciones necesarias. Reutilizar servicios, modelos, componentes y helpers existentes.
+
+## T033 — Persistencia
+
+Implementar migración reversible 0004_approval_decisions.py y modelo ORM conforme al contrato.
+
+Garantizar mediante restricciones de BD:
+
+- Una única decisión por análisis.
+- Combinaciones válidas de decisión y equipo final.
+- Integridad referencial.
+- Inmutabilidad mediante trigger BEFORE UPDATE OR DELETE.
+
+Probar migración, downgrade, restricciones e inmutabilidad con PostgreSQL real.
+
+## T034 — ApprovalService
+
+Implementar aprobación, modificación y rechazo conforme al contrato.
+
+- Requerir has_valid_team_proposal.
+- Validar equipos contra el catálogo vigente, también al aprobar.
+- Normalización btrim, sin introducir equivalencias adicionales.
+- Al modificar, exigir equipo diferente del propuesto.
+- Observación obligatoria al modificar o rechazar.
+- Comentario de hasta 2.000 caracteres y protección de secretos.
+- Autor obtenido del usuario autenticado.
+- Conservar instantánea de la propuesta original.
+- Controlar doble envío y concurrencia mediante la restricción de unicidad.
+
+No modificar el ticket original, el análisis ni sus resultados. No invocar LLM, embeddings ni sistemas externos.
+
+## T035 — API
+
+Implementar POST /api/v1/analyses/{analysis_id}/decision conforme al contrato REST.
+
+Incluir:
+
+- Respuesta 201.
+- 404.
+- 409 no_valid_proposal.
+- 409 decision_already_exists con decision_id.
+- 422 para datos inválidos y equipos fuera del catálogo.
+
+Incorporar decision en AnalysisDetail y latest_decision en el detalle del ticket.
+
+Actualizar la whitelist de rutas y las pruebas correspondientes.
+
+## T036 — Streamlit
+
+Implementar el formulario de decisión humana:
+
+- Aprobar equipo propuesto.
+- Modificar mediante selección de otro equipo del catálogo y observación.
+- Rechazar con observación.
+- Deshabilitar si no hay propuesta válida o ya existe decisión.
+- Ejecutar la mutación únicamente al enviar el formulario.
+- Gestionar doble envío y errores 409/422.
+
+Mostrar claramente separados:
+
+1. Datos originales del ticket.
+2. Propuesta generada por IA.
+3. Decisión humana, autor, fecha y observaciones.
+
+Categoría y prioridad siguen siendo sugerencias informativas, no decisiones editables en este incremento.
+
+Añadir las pruebas AppTest previstas.
+
+## T037 — Aceptación
+
+Cubrir US4-AS1–AS6 y SC-007 mediante API y PostgreSQL real.
+
+Verificar especialmente:
+
+- Aprobación, modificación y rechazo.
+- Decisión única ante concurrencia.
+- Rechazo de equipos no vigentes.
+- Ausencia de propuesta válida.
+- Ticket original y análisis intactos.
+- Ausencia de llamadas a proveedores de IA.
+- Conservación de decisiones tras reimportar mediante la CLI de 001.
+
+Utilizar análisis sembrados para las pruebas deterministas. No consumir OpenAI para preparar datos de prueba.
+
+## T038 — Checkpoint
+
+Ejecutar el checkpoint conforme a tasks.md:
+
+- Suite offline completa de backend.
+- Suite completa de frontend.
+- Ruff y mypy.
+- Regresión de funcionalidades de los incrementos anteriores.
+
+Preparar instrucciones para aceptación manual B → D, parte de decisiones de F y regresión A, B, C y G.
+
+Utilizar el entorno sintético persistente disponible, previa comprobación de su configuración y migraciones.
+
+Reutilizar análisis existentes con propuestas válidas siempre que sea posible. Si se necesitan nuevas llamadas a OpenAI, solicitar autorización.
+
+No marcar T038 como completada hasta que el usuario confirme la aceptación manual.
+
+## Entornos y restricciones
+
+- Respetar la configuración Docker Compose vigente.
+- Pruebas automatizadas sobre bases aisladas.
+- No depender de los datos de desarrollo para las pruebas automatizadas.
+- No modificar ni reindexar Mendeley.
+- No reorganizar entornos Docker durante este incremento.
+- No aplicar 0004 a entornos persistentes sin autorización.
+- No modificar agentes, prompts de agentes, RAG, CAG ni modelos LLM salvo bloqueo justificado y aprobado.
+- No implementar I4 ni el registro de resoluciones.
+- No introducir nuevas dependencias sin aprobación.
+- No modificar contratos o arquitectura sin autorización.
+- No imprimir credenciales ni datos sensibles.
+- No eliminar volúmenes persistentes.
+- No hacer commit.
+
+## Verificación y eficiencia
+
+- Seguir TDD y la constitución.
+- Mocks exclusivamente en tests unitarios.
+- Reutilizar helpers y fixtures.
+- Ejecutar pruebas mediante Docker Compose, reconstruyendo imágenes cuando corresponda.
+- Pruebas focalizadas durante implementación; regresión completa en T038.
+- No regenerar golden para ocultar regresiones.
+- Guardar evidencias separadas en reports/inc3/ y specs/002-incident-assistant-mvp/evidence/inc3/.
+- Actualizar trazabilidad y marcar únicamente las tareas realmente completadas.
+- Minimizar lecturas completas, repeticiones, subagentes y consumo de contexto.
+
+Entregar informe breve con tareas, cambios, pruebas, evidencias, desviaciones, riesgos y pasos necesarios para la aceptación manual.
+
+Detenerse después del informe.

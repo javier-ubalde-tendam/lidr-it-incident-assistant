@@ -1,0 +1,199 @@
+Feature 002 - I4-A: Resoluciones confirmadas y retroalimentación
+
+Implementar exclusivamente T039-T045 de 002-incident-assistant-mvp.
+
+PRERREQUISITOS
+
+- Confirmar que T001-T038 están completadas y no existen bloqueos pendientes de I3.
+- Comprobar de forma focalizada la coherencia de I4-A con la implementación existente.
+- No repetir la fase Analyze.
+- Respetar las correcciones aprobadas durante Analyze, especialmente IN2, CO1, CO6 y CU1.
+
+FUENTES DE VERDAD
+
+- Constitución del proyecto.
+- tasks.md: T039-T045.
+- spec.md: US5, FR-026, FR-033-FR-037, SC-008 y SC-009.
+- data-model.md: resoluciones, versiones y reglas de elegibilidad.
+- contracts/api-rest.md: sección de resoluciones confirmadas.
+- contracts/cli-admin.md: recuperación de indexaciones pendientes.
+- quickstart.md: escenarios E y F.
+
+Consultar únicamente las secciones necesarias. Reutilizar servicios y mecanismos existentes de 001 y 002.
+
+T039 - MIGRACIÓN Y PERSISTENCIA
+
+Implementar migración reversible 0005_confirmed_resolutions.py y actualizar los modelos ORM.
+
+- Añadir steps_text, references_text, created_by_user_id y change_reason a las versiones.
+- Garantizar una única resolución technician_confirmed por ticket mediante índice único parcial.
+- Conservar las resoluciones importadas.
+- Mantener intactos los hashes de las resoluciones importadas.
+- Ampliar las vistas existentes de resoluciones y versiones.
+- Verificar migración, downgrade e integridad mediante PostgreSQL real.
+
+Según la decisión IN2 aprobada durante Analyze, adaptar el test test_most_recently_confirmed_resolution_comes_first de 001 al nuevo comportamiento: no se permiten dos resoluciones confirmadas independientes para el mismo ticket; las correcciones generan versiones.
+
+Si existen datos previos incompatibles con la nueva restricción, informar y detenerse. No eliminar ni fusionar automáticamente resoluciones existentes.
+
+T040 - SERVICIO DE RESOLUCIONES
+
+Implementar get_confirmed, register_confirmed y correct_confirmed en ResolutionService.
+
+- Solución obligatoria, con diagnóstico, pasos y referencias opcionales.
+- Autor obtenido del usuario autenticado.
+- Aplicar mask_secrets a todos los campos correspondientes.
+- Alta de resolución confirmada con versión inicial.
+- Correcciones mediante nuevas versiones, conservando las anteriores.
+- Motivo obligatorio en las correcciones.
+- Control de concurrencia mediante expected_version_no.
+- Bloqueo del ticket y transacción según data-model.md.
+- Recalcular elegibilidad en la misma transacción.
+- Ejecutar indexación selectiva después del commit.
+- Devolver estado indexed, unchanged, pending o disabled.
+
+Un ticket abierto con resolución confirmada puede pasar a ser elegible para búsqueda sin modificar su estado original.
+
+La indexación seguirá incluyendo exclusivamente descripción y resumen originales. Nunca indexar resolución, diagnóstico, pasos, referencias, historial ni resultados de agentes.
+
+Si falla el proveedor de embeddings, conservar la resolución registrada y devolver pending.
+
+No recalcular embeddings si el contenido indexable no ha cambiado.
+
+ResolutionService no debe depender de agentes, tools ni orchestration. No invocar LLM.
+
+Para las pruebas offline, aplicar CO1: comprobar elegibilidad, persistencia, conflictos, proveedor desactivado o inalcanzable y ausencia de recálculo. Se permite sembrar mediante SQL un estado de índice existente, sin simular proveedores en integración.
+
+T041 - CLI DE INDEXACIÓN
+
+Implementar sync_index y su wrapper conforme a cli-admin.md.
+
+- Argumentos pending y limit.
+- Reutilizar EmbeddingService.sync_pending.
+- Informar tickets_indexed, units_indexed, failures y pending_remaining.
+- Respetar códigos de salida 0, 2 y 3.
+- No crear ingestion_jobs.
+- No invocar embeddings si no existen pendientes.
+
+Añadir las pruebas unitarias y de integración previstas.
+
+T042 - API DE RESOLUCIONES
+
+Implementar los endpoints GET, POST y PUT de resolución confirmada de un ticket conforme al contrato REST.
+
+- Consulta de resolución y todas sus versiones.
+- Alta con respuesta 201.
+- Corrección con respuesta 200.
+- Errores 404, 409 confirmed_resolution_exists, 409 version_conflict y 422.
+- Validar límites, motivo de corrección y versión esperada.
+- Autor siempre obtenido del usuario autenticado.
+- Incluir resultado de indexación en las respuestas de escritura.
+- Actualizar el detalle del ticket y la whitelist final de rutas.
+
+Verificar ausencia de llamadas al LLM y llamadas a embeddings únicamente cuando correspondan.
+
+T043 - STREAMLIT
+
+Implementar formulario e historial de resoluciones confirmadas.
+
+- Formulario de alta inicialmente vacío, incluso si existe un análisis de IA.
+- Solución obligatoria.
+- Diagnóstico, pasos y referencias opcionales.
+- Corrección con motivo y versión esperada.
+- Historial de versiones con autor y fecha.
+- Avisos de indexación pending y disabled.
+- Gestión de conflictos, validaciones y doble envío.
+
+Mantener claramente separadas:
+
+- Información original del ticket.
+- Resultados generados por IA.
+- Decisión humana de asignación.
+- Resolución confirmada por el técnico.
+
+No añadir ningún control para copiar automáticamente las recomendaciones del Investigador al formulario de resolución.
+
+Añadir las pruebas AppTest previstas.
+
+T044 - ACEPTACIÓN OFFLINE
+
+Implementar las pruebas de aceptación US5 y SC-009 mediante API y PostgreSQL real.
+
+Cubrir:
+
+- Registro y corrección de resoluciones.
+- Validaciones y conflictos.
+- Historial y procedencia.
+- Elegibilidad de tickets abiertos.
+- Fallos de indexación sin pérdida de la resolución.
+- Ausencia de recálculo cuando el texto original no cambia.
+- Separación entre resultados de IA y resoluciones humanas.
+- Reimportación mediante la CLI de 001 sin alterar resoluciones confirmadas, versiones ni decisiones humanas.
+
+Respetar CO1: la creación efectiva de embeddings y la comprobación de las unidades realmente indexadas requieren proveedor real y se validarán en T045.
+
+T045 - CICLO DE RETROALIMENTACIÓN REAL
+
+Implementar la prueba de proveedor real test_provider_kb_cycle.py.
+
+Escenario:
+
+1. Registrar una resolución confirmada para un ticket X.
+2. Comprobar su elegibilidad e indexación real.
+3. Analizar un ticket Y con descripción similar.
+4. Verificar que X aparece entre los antecedentes.
+5. Verificar que el Investigador cita su resolución confirmada y versión exacta.
+6. Comprobar que el índice contiene exclusivamente descripción y resumen originales.
+
+Incluir la recuperación real de una indexación pendiente mediante sync_index, conforme a CO6.
+
+Utilizar fixtures controladas en una BD aislada. No depender del contenido mutable de dev-synthetic ni de Mendeley.
+
+Preparar la prueba y las comprobaciones offline, pero no realizar llamadas reales a OpenAI sin autorización.
+
+La ejecución focalizada de T045 se realizará tras autorización. Su ejecución como evidencia final se integrará en T059, evitando duplicar suites completas de proveedores.
+
+CHECKPOINT INTERMEDIO
+
+- Ejecutar las pruebas focalizadas durante el desarrollo.
+- Ejecutar la suite offline completa de backend y frontend al cerrar el grupo.
+- Ruff, formato y mypy mediante Docker Compose.
+- Preparar instrucciones para aceptación manual E y F de quickstart.md.
+- Distinguir los pasos de aceptación que pueden realizarse offline de los que necesitan proveedores reales.
+- No marcar como completadas tareas o criterios sin las evidencias exigidas.
+
+ENTORNOS Y RESTRICCIONES
+
+- Respetar la configuración Docker Compose vigente.
+- Pruebas automatizadas sobre bases aisladas.
+- Utilizar el entorno sintético persistente para la aceptación manual.
+- No modificar ni reindexar Mendeley.
+- No aplicar 0005 a entornos persistentes sin autorización.
+- No eliminar volúmenes persistentes.
+- No modificar agentes, RAG, CAG, HITL ni modelos LLM salvo bloqueo justificado y aprobado.
+- No implementar T046-T061.
+- No introducir dependencias nuevas sin autorización.
+- No modificar contratos o arquitectura sin aprobación.
+- No imprimir credenciales ni datos sensibles.
+- No hacer commit.
+
+VERIFICACIÓN Y EFICIENCIA
+
+- Seguir TDD y la constitución.
+- Mocks exclusivamente en tests unitarios.
+- Reutilizar helpers y fixtures.
+- Reconstruir las imágenes de test cuando corresponda.
+- No regenerar golden para ocultar regresiones.
+- Guardar evidencias separadas en reports/inc4-a y specs/002-incident-assistant-mvp/evidence/inc4-a.
+- Actualizar trazabilidad y tasks.md según el avance real.
+- Minimizar lecturas completas, repeticiones, subagentes y consumo de contexto.
+
+PUNTO DE CONTROL
+
+Completar la implementación y las verificaciones offline.
+
+Entregar informe breve con tareas, cambios, pruebas, evidencias, desviaciones y riesgos.
+
+Indicar los comandos para aplicar 0005 al entorno sintético persistente, el procedimiento de aceptación manual y el consumo previsto para la ejecución focalizada de T045.
+
+Detenerse antes de aplicar migraciones a entornos persistentes o realizar llamadas externas a OpenAI.
