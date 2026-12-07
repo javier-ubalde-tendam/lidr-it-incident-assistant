@@ -326,3 +326,30 @@ def test_a_session_revoked_while_deciding_returns_to_login() -> None:
     submit(app, "approved")
 
     assert app.text_input(key="login_username") is not None
+
+
+def test_a_stale_page_is_told_that_someone_else_already_decided() -> None:
+    analysis = analysis_detail_json()
+    app, fake = open_ticket(analysis)
+    assert "ya tenía una decisión registrada" not in visible_text(app)
+
+    # Otra pestaña decide mientras esta página sigue mostrando el formulario.
+    created = decision_json(decision="approved")
+    analysis["decision"] = created
+    fake.details[1]["latest_decision"] = latest_decision_json(created)
+    app.run()
+
+    text = visible_text(app)
+    assert "ya tenía una decisión registrada" in text
+    assert "Decisión registrada: Aprobada" in text
+    assert not decisions(fake)
+
+
+def test_the_own_decision_does_not_trigger_the_stale_page_notice() -> None:
+    app, _ = open_ticket(analysis_detail_json())
+
+    submit(app, "approved")
+
+    text = visible_text(app)
+    assert "Decisión registrada. Ya no puede modificarse." in text
+    assert "ya tenía una decisión registrada" not in text

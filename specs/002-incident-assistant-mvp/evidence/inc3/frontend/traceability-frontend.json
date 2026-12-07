@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T18:24:40+00:00",
+  "generated_at": "2026-12-07T20:00:42+00:00",
   "requirements": {
     "002:FR-001": [
       {
@@ -275,6 +275,14 @@
       {
         "test": "tests/test_decision_view.py::test_a_session_revoked_while_deciding_returns_to_login",
         "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_stale_page_is_told_that_someone_else_already_decided",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_own_decision_does_not_trigger_the_stale_page_notice",
+        "outcome": "passed"
       }
     ],
     "002:FR-032": [
@@ -360,6 +368,14 @@
       },
       {
         "test": "tests/test_decision_view.py::test_a_session_revoked_while_deciding_returns_to_login",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_stale_page_is_told_that_someone_else_already_decided",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_own_decision_does_not_trigger_the_stale_page_notice",
         "outcome": "passed"
       }
     ],
@@ -1037,6 +1053,14 @@
         "outcome": "passed"
       },
       {
+        "test": "tests/test_decision_view.py::test_a_stale_page_is_told_that_someone_else_already_decided",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_own_decision_does_not_trigger_the_stale_page_notice",
+        "outcome": "passed"
+      },
+      {
         "test": "tests/test_detail_view.py::test_the_detail_separates_original_data_resolutions_ai_results_and_human_decisions",
         "outcome": "passed"
       },
@@ -1340,6 +1364,14 @@
       },
       {
         "test": "tests/test_decision_view.py::test_a_session_revoked_while_deciding_returns_to_login",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_a_stale_page_is_told_that_someone_else_already_decided",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/test_decision_view.py::test_the_own_decision_does_not_trigger_the_stale_page_notice",
         "outcome": "passed"
       }
     ],

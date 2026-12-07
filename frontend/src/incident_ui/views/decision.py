@@ -247,12 +247,22 @@ def _form(client: ApiClient, session: AuthSession, analysis: AnalysisDetail) -> 
     _submit(client, session, analysis, choice, team, comment or "")
 
 
-def _notice() -> None:
+def _notice() -> bool:
     notice = state.pop_decision_notice()
     if notice is None:
-        return
+        return False
     kind, message = notice
     {"success": st.success, "error": st.error, "warning": st.warning}.get(kind, st.info)(message)
+    return True
+
+
+def _stale_page_notice(analysis: AnalysisDetail, own_notice_shown: bool) -> None:
+    """Avisa si la decisión apareció desde el último pintado y no la registró esta sesión."""
+    key = f"decision_seen_{analysis.id}"
+    decided = analysis.decision is not None
+    if decided and st.session_state.get(key) is False and not own_notice_shown:
+        st.info(ALREADY_DECIDED_NOTICE)
+    st.session_state[key] = decided
 
 
 def render(
@@ -265,7 +275,7 @@ def render(
     with st.container(border=True):
         st.subheader("Decisión humana")
         st.caption(HUMAN_CAPTION)
-        _notice()
+        notice_shown = _notice()
         if analysis is None:
             if latest is not None and latest.status == "running":
                 st.info(RUNNING_MESSAGE)
@@ -274,6 +284,7 @@ def render(
             if detail.latest_decision is not None:
                 _earlier(detail.latest_decision)
             return
+        _stale_page_notice(analysis, notice_shown)
         if analysis.decision is not None:
             _recorded(analysis.decision)
         else:
