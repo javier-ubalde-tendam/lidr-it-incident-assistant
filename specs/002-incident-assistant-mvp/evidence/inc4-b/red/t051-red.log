@@ -1,0 +1,109 @@
+ Image lidr-it-incident-assistant-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 609B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 700B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/python:3.14-slim-trixie
+#4 DONE 0.7s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#3 DONE 0.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 182B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
+#7 resolve ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 0.0s done
+#7 DONE 0.0s
+
+#8 [base 1/3] FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#8 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#8 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 0.0s done
+#8 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 67.98kB 0.1s done
+#6 DONE 0.1s
+
+#9 [base 2/3] COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
+#9 CACHED
+
+#10 [base 3/3] WORKDIR /app
+#10 CACHED
+
+#11 [test 1/4] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [test 2/4] RUN uv sync --frozen --no-install-project
+#12 CACHED
+
+#13 [test 3/4] COPY . .
+#13 DONE 0.2s
+
+#14 [test 4/4] RUN uv sync --frozen
+#14 0.312    Building incident-assistant @ file:///app
+#14 0.314       Built incident-assistant @ file:///app
+#14 0.319 Prepared 1 package in 7ms
+#14 0.320 Installed 1 package in 1ms
+#14 0.558 Bytecode compiled 3962 files in 237ms
+#14 0.558  + incident-assistant==0.2.0 (from file:///app)
+#14 DONE 0.6s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.3s done
+#15 exporting manifest sha256:f0f88f4efc5e15f239168d8f150a819010e378c6a8e4f583fa6caee5e72b552b 0.0s done
+#15 exporting config sha256:a2c447e877fae14c8e165e51ef010e4b742522965456799cbe7faea39240ce75 0.0s done
+#15 exporting attestation manifest sha256:9edfc2a6eb99c59091aac653b6afdcf7658cf2a7e139a5edc1f92ab95d063b0f 0.1s done
+#15 exporting manifest list sha256:67b9c545652b8272a2bacb1139d277d97ce9b89bda70c413b7fe8e505448c6b4
+#15 exporting manifest list sha256:67b9c545652b8272a2bacb1139d277d97ce9b89bda70c413b7fe8e505448c6b4 0.0s done
+#15 naming to docker.io/library/lidr-it-incident-assistant-test:latest done
+#15 unpacking to docker.io/library/lidr-it-incident-assistant-test:latest
+#15 unpacking to docker.io/library/lidr-it-incident-assistant-test:latest 0.2s done
+#15 DONE 0.7s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image lidr-it-incident-assistant-test Built 
+ Container lidr-it-incident-assistant-test-run-baf53b4006ef Creating 
+ Container lidr-it-incident-assistant-test-run-baf53b4006ef Created 
+
+==================================== ERRORS ====================================
+___________ ERROR collecting tests/unit/evals/test_judge_parsing.py ____________
+ImportError while importing test module '/app/tests/unit/evals/test_judge_parsing.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/evals/test_judge_parsing.py:13: in <module>
+    from evals.assistant.judge import (
+E   ModuleNotFoundError: No module named 'evals.assistant.judge'
+____________ ERROR collecting tests/unit/evals/test_human_review.py ____________
+ImportError while importing test module '/app/tests/unit/evals/test_human_review.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/evals/test_human_review.py:8: in <module>
+    from evals.assistant.human_review import (
+E   ModuleNotFoundError: No module named 'evals.assistant.human_review'
+=========================== short test summary info ============================
+ERROR tests/unit/evals/test_judge_parsing.py
+ERROR tests/unit/evals/test_human_review.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 0.13s
+
+exit=2

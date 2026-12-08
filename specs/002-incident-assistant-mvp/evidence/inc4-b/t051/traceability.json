@@ -1,0 +1,210 @@
+{
+  "generated_at": "2026-12-08T16:53:09+00:00",
+  "requirements": {
+    "FR-045": [
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_valid_judgment[supported]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_valid_judgment[not_supported]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[no es json]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[{\"verdict\": \"maybe\", \"reason\": \"x\"}]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[{\"reason\": \"sin veredicto\"}]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[[\"supported\"]]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_request_uses_the_judge_model_without_tools_and_with_protected_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_provider_failures_and_invalid_responses_are_counted_not_hidden",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_judge_prompt_is_versioned_like_the_agent_prompts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_judge_block_records_model_effort_and_prompt_version",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[0-0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[10-10]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[29-29]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[30-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[100-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[150-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[151-31]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[200-40]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_is_reproducible_with_the_seed_and_stratified",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_small_population_is_reviewed_entirely",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_template_contains_ids_but_no_text_nor_judge_verdict",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_cohen_kappa_and_percent_agreement",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_agreement_uses_annotated_claims_and_reports_exclusions",
+        "outcome": "passed"
+      }
+    ],
+    "RA-05": [
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_valid_judgment[supported]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_valid_judgment[not_supported]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[no es json]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[{\"verdict\": \"maybe\", \"reason\": \"x\"}]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[{\"reason\": \"sin veredicto\"}]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[[\"supported\"]]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_request_uses_the_judge_model_without_tools_and_with_protected_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_provider_failures_and_invalid_responses_are_counted_not_hidden",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_judge_prompt_is_versioned_like_the_agent_prompts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_judge_block_records_model_effort_and_prompt_version",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[0-0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[10-10]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[29-29]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[30-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[100-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[150-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[151-31]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[200-40]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_is_reproducible_with_the_seed_and_stratified",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_small_population_is_reviewed_entirely",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_template_contains_ids_but_no_text_nor_judge_verdict",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_cohen_kappa_and_percent_agreement",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_agreement_uses_annotated_claims_and_reports_exclusions",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

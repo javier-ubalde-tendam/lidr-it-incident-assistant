@@ -1,0 +1,15 @@
+ Container lidr-it-incident-assistant-test-run-a0954c2953d0 Creating 
+ Container lidr-it-incident-assistant-test-run-a0954c2953d0 Created 
+usage: python -m evals.assistant.human_review [-h] {show,agreement} ...
+
+Revisión humana reproducible del juez: consulta de afirmaciones y cálculo de
+acuerdo (porcentaje y κ de Cohen).
+
+positional arguments:
+  {show,agreement}
+    show            Muestra una afirmación y sus evidencias (consola).
+    agreement       Calcula el acuerdo juez-revisor.
+
+options:
+  -h, --help        show this help message and exit
+exit=0

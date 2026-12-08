@@ -1,0 +1,110 @@
+ Image lidr-it-incident-assistant-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 609B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 700B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/python:3.14-slim-trixie
+#4 DONE 0.8s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#3 DONE 0.9s
+
+#5 [internal] load .dockerignore
+#5 transferring context:
+#5 transferring context: 182B done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
+#7 resolve ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 0.0s done
+#7 DONE 0.1s
+
+#8 [base 1/3] FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#8 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#8 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 0.0s done
+#8 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 142.92kB 0.1s done
+#6 DONE 0.1s
+
+#9 [base 2/3] COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
+#9 CACHED
+
+#10 [base 3/3] WORKDIR /app
+#10 CACHED
+
+#11 [test 1/4] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [test 2/4] RUN uv sync --frozen --no-install-project
+#12 CACHED
+
+#13 [test 3/4] COPY . .
+#13 DONE 0.2s
+
+#14 [test 4/4] RUN uv sync --frozen
+#14 0.327    Building incident-assistant @ file:///app
+#14 0.330       Built incident-assistant @ file:///app
+#14 0.334 Prepared 1 package in 8ms
+#14 0.337 Installed 1 package in 2ms
+#14 0.639 Bytecode compiled 3962 files in 302ms
+#14 0.639  + incident-assistant==0.2.0 (from file:///app)
+#14 DONE 0.7s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.2s done
+#15 exporting manifest sha256:6cdb2022ca365532c5912b441efa766d20f74337d0ce66ba58246912586dd2f0 0.0s done
+#15 exporting config sha256:9dcfc8c9748041921a1b644f38b634ebce0bb4394c4871d8ca7d4b57cebe6bd9 0.0s done
+#15 exporting attestation manifest sha256:693fad5ea73ce8c41634b6eeb90da77ba35ffd5eeb941b1dba2bd8b265c4ecee 0.0s done
+#15 exporting manifest list sha256:1bff89b6644d32fd4e12de783911627c11de624935ea50987b276999422ad5f3 0.0s done
+#15 naming to docker.io/library/lidr-it-incident-assistant-test:latest
+#15 naming to docker.io/library/lidr-it-incident-assistant-test:latest done
+#15 unpacking to docker.io/library/lidr-it-incident-assistant-test:latest
+#15 unpacking to docker.io/library/lidr-it-incident-assistant-test:latest 0.2s done
+#15 DONE 0.6s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image lidr-it-incident-assistant-test Built 
+ Container lidr-it-incident-assistant-test-run-c3a6220419ad Creating 
+ Container lidr-it-incident-assistant-test-run-c3a6220419ad Created 
+
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/unit/evals/test_preflight.py ______________
+ImportError while importing test module '/app/tests/unit/evals/test_preflight.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/evals/test_preflight.py:11: in <module>
+    from evals.common.dataset import load_dataset, transform_corpus
+E   ModuleNotFoundError: No module named 'evals.common'
+______________ ERROR collecting tests/unit/evals/test_registry.py ______________
+ImportError while importing test module '/app/tests/unit/evals/test_registry.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/evals/test_registry.py:11: in <module>
+    from evals.common.dataset import DATASET_FILES, load_dataset
+E   ModuleNotFoundError: No module named 'evals.common'
+=========================== short test summary info ============================
+ERROR tests/unit/evals/test_preflight.py
+ERROR tests/unit/evals/test_registry.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 0.16s
+
+exit=2

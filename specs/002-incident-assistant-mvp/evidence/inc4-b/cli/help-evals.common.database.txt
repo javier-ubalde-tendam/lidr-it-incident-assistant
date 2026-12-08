@@ -1,0 +1,11 @@
+ Container lidr-it-incident-assistant-test-run-d18b3572285f Creating 
+ Container lidr-it-incident-assistant-test-run-d18b3572285f Created 
+usage: python -m evals.common.database [-h] (--list | --drop-run RUN_ID)
+
+Lista o elimina bases de evaluación ia_eval_* (nunca otras).
+
+options:
+  -h, --help         show this help message and exit
+  --list             Lista las bases ia_eval_*.
+  --drop-run RUN_ID  Elimina las bases de una ejecución.
+exit=0

@@ -1,0 +1,228 @@
+{
+  "generated_at": "2026-12-08T16:53:16+00:00",
+  "requirements": {
+    "FR-045": [
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_plan_lists_cases_per_scenario",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_plan_uses_main_cases_and_reports_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_maps_ranked_results_to_external_ids",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_failure_is_recorded_as_failed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_without_llm_records_an_error_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_human_review_template_records_the_seed_and_ignores_failed_claims",
+        "outcome": "passed"
+      }
+    ],
+    "FR-047": [
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_plan_lists_cases_per_scenario",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_plan_uses_main_cases_and_reports_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_maps_ranked_results_to_external_ids",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_failure_is_recorded_as_failed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_without_llm_records_an_error_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_human_review_template_records_the_seed_and_ignores_failed_claims",
+        "outcome": "passed"
+      }
+    ],
+    "RA-05": [
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_plan_lists_cases_per_scenario",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_plan_uses_main_cases_and_reports_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_maps_ranked_results_to_external_ids",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_failure_is_recorded_as_failed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_without_llm_records_an_error_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_human_review_template_records_the_seed_and_ignores_failed_claims",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

@@ -40,7 +40,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 python_version = "3.14"
 strict = true
 mypy_path = "src"
-packages = ["incident_assistant"]
+packages = ["incident_assistant", "evals"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

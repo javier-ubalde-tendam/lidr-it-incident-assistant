@@ -1,0 +1,92 @@
+ Container lidr-it-incident-assistant-db-1 Running 
+ Container lidr-it-incident-assistant-db-1 Waiting 
+ Container lidr-it-incident-assistant-db-1 Healthy 
+ Container lidr-it-incident-assistant-test-run-60dba5676d30 Creating 
+ Container lidr-it-incident-assistant-test-run-60dba5676d30 Created 
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+........................................................................ [ 96%]
+................................................F.....                   [100%]
+=================================== FAILURES ===================================
+_____________ test_kb_cycle_write_requires_a_human_reviewed_draft ______________
+
+server = <evals.common.database.EvalDatabaseServer object at 0x7b309282d940>
+eval_settings = Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres_host_port=5432, database...arch_max_top_k=10, agent_embedding_timeout_seconds=10.0, tool_db_timeout_seconds=5.0, eval_judge_model='gpt-6.1-terra')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_kb_cycle_write_requires_a0')
+
+    def test_kb_cycle_write_requires_a_human_reviewed_draft(
+        server: EvalDatabaseServer, eval_settings: Settings, tmp_path: Path
+    ) -> None:
+        world = prepare(server, eval_settings, "kb_cycle")
+        try:
+>           with pytest.raises(DraftNotReviewed):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE DraftNotReviewed
+
+tests/integration/evals/test_eval_database.py:139: Failed
+------------------------------ Captured log call -------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade  -> 0001, Importación, almacenamiento e indexación de incidencias IT (feature 001).
+DEBUG    alembic.runtime.migration:migration.py:773 new branch insert 0001
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0001 -> 0002, Usuarios, sesiones y FK de las resoluciones confirmadas (feature 002, incremento 1).
+DEBUG    alembic.runtime.migration:migration.py:808 update 0001 to 0002
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0002 -> 0003, Análisis, ejecuciones de etapa, herramientas y fuentes (feature 002, incremento 2).
+DEBUG    alembic.runtime.migration:migration.py:808 update 0002 to 0003
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0003 -> 0004, Decisiones de asignación humanas (feature 002, incremento 3).
+DEBUG    alembic.runtime.migration:migration.py:808 update 0003 to 0004
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0004 -> 0005, Resoluciones confirmadas por técnico (feature 002, incremento 4).
+DEBUG    alembic.runtime.migration:migration.py:808 update 0004 to 0005
+INFO     incident_assistant.ingestion.service:service.py:316 import_finished
+INFO     incident_assistant.ingestion.service:service.py:316 import_finished
+DEBUG    openai._base_client:_base_client.py:606 Building HTTP request: method=POST retries_taken=0
+DEBUG    openai._base_client:_base_client.py:1184 Sending HTTP Request: POST
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.started host='127.0.0.1' port=9 local_address=None timeout=30.0 socket_options=None
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.failed exception=ConnectError(ConnectionRefusedError(111, 'Connection refused'))
+DEBUG    openai._base_client:_base_client.py:1211 Encountered exception: ConnectError
+DEBUG    openai._base_client:_base_client.py:1274 3 retries left
+INFO     openai._base_client:_base_client.py:1277 Retrying request in 0.488443 seconds (retry 1 of 3)
+DEBUG    openai._base_client:_base_client.py:606 Building HTTP request: method=POST retries_taken=1
+DEBUG    openai._base_client:_base_client.py:1184 Sending HTTP Request: POST
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.started host='127.0.0.1' port=9 local_address=None timeout=30.0 socket_options=None
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.failed exception=ConnectError(ConnectionRefusedError(111, 'Connection refused'))
+DEBUG    openai._base_client:_base_client.py:1211 Encountered exception: ConnectError
+DEBUG    openai._base_client:_base_client.py:1274 2 retries left
+INFO     openai._base_client:_base_client.py:1277 Retrying request in 0.971164 seconds (retry 2 of 3)
+DEBUG    openai._base_client:_base_client.py:606 Building HTTP request: method=POST retries_taken=2
+DEBUG    openai._base_client:_base_client.py:1184 Sending HTTP Request: POST
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.started host='127.0.0.1' port=9 local_address=None timeout=30.0 socket_options=None
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.failed exception=ConnectError(ConnectionRefusedError(111, 'Connection refused'))
+DEBUG    openai._base_client:_base_client.py:1211 Encountered exception: ConnectError
+DEBUG    openai._base_client:_base_client.py:1272 1 retry left
+INFO     openai._base_client:_base_client.py:1277 Retrying request in 1.723177 seconds (retry 3 of 3)
+DEBUG    openai._base_client:_base_client.py:606 Building HTTP request: method=POST retries_taken=3
+DEBUG    openai._base_client:_base_client.py:1184 Sending HTTP Request: POST
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.started host='127.0.0.1' port=9 local_address=None timeout=30.0 socket_options=None
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.failed exception=ConnectError(ConnectionRefusedError(111, 'Connection refused'))
+DEBUG    openai._base_client:_base_client.py:1211 Encountered exception: ConnectError
+DEBUG    openai._base_client:_base_client.py:1222 Raising connection error
+INFO     incident_assistant.embeddings.providers.openai_provider:openai_provider.py:98 embedding_call
+WARNING  incident_assistant.embeddings.service:service.py:354 embedding_provider_unavailable
+=========================== short test summary info ============================
+FAILED tests/integration/evals/test_eval_database.py::test_kb_cycle_write_requires_a_human_reviewed_draft
+1 failed, 1493 passed in 26.43s
+
+exit=1

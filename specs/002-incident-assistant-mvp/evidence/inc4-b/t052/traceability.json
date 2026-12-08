@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-12-08T16:53:12+00:00",
+  "requirements": {
+    "FR-046": [
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_reports_deltas_with_numerators_and_changed_cases",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_no_pass_or_fail_verdict_is_emitted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_configuration_comparison_lists_model_differences_and_returned_models",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_with_different_configuration_is_not_presented_as_regression",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change0-dataset_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change1-methodology_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change2-kind_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_requires_a_changed_system_to_satisfy_sc_012c",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_unmeasurable_values_have_no_delta",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_cli_writes_json_and_markdown",
+        "outcome": "passed"
+      }
+    ],
+    "RA-05": [
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_reports_deltas_with_numerators_and_changed_cases",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_no_pass_or_fail_verdict_is_emitted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_configuration_comparison_lists_model_differences_and_returned_models",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_with_different_configuration_is_not_presented_as_regression",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change0-dataset_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change1-methodology_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change2-kind_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_requires_a_changed_system_to_satisfy_sc_012c",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_unmeasurable_values_have_no_delta",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_cli_writes_json_and_markdown",
+        "outcome": "passed"
+      }
+    ],
+    "SC-012": [
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_reports_deltas_with_numerators_and_changed_cases",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_no_pass_or_fail_verdict_is_emitted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_configuration_comparison_lists_model_differences_and_returned_models",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_with_different_configuration_is_not_presented_as_regression",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change0-dataset_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change1-methodology_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change2-kind_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_requires_a_changed_system_to_satisfy_sc_012c",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_unmeasurable_values_have_no_delta",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_cli_writes_json_and_markdown",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

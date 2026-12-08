@@ -1,0 +1,20 @@
+ Container lidr-it-incident-assistant-test-run-988e7ade1d2e Creating 
+ Container lidr-it-incident-assistant-test-run-988e7ade1d2e Created 
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/unit/evals/test_compare.py _______________
+ImportError while importing test module '/app/tests/unit/evals/test_compare.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/evals/test_compare.py:14: in <module>
+    from evals.assistant.compare import compare, main, render_markdown
+E   ModuleNotFoundError: No module named 'evals.assistant.compare'
+=========================== short test summary info ============================
+ERROR tests/unit/evals/test_compare.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.14s
+
+exit=2

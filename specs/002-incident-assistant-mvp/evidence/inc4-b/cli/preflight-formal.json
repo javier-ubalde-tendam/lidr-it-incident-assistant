@@ -1,0 +1,162 @@
+ Container lidr-it-incident-assistant-test-run-99fdac1130e3 Creating 
+ Container lidr-it-incident-assistant-test-run-99fdac1130e3 Created 
+{
+  "status": "problems",
+  "dataset": {
+    "id": "synthetic-v1",
+    "version": "1.0.0"
+  },
+  "mode": "formal",
+  "composition": {
+    "standard": 15,
+    "no_results": 4,
+    "insufficient_relevance": 3,
+    "relevant_without_resolutions": 3,
+    "injection": 3,
+    "search_failed": 2,
+    "kb_cycle": 1
+  },
+  "sha256": {
+    "corpus.json": "2ef8518d2545e360f172eac4f514f6407020439abb1b561bfd42bf4ff3605965",
+    "queries.json": "317f8ce22a91df2a3f54654ca16ae0a2bf52382b0638a95e80e5f2632b0675ed",
+    "scenarios.json": "4f768297698239ff9052f9d8943f706b7eca00aff05fda37bb2e8c52b6789135",
+    "cases.jsonl": "9593e7ce414d5e1713517c1a309b35f5925e73b659d25a20413f38cb6e8d969f"
+  },
+  "labels_human_reviewed": false,
+  "problems": [
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-001"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-002"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-003"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-004"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-005"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-006"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-007"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-008"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-009"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-010"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-011"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-012"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-013"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-014"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "std-015"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "noidx-016"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "noidx-017"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "noidx-018"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "noidx-019"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "irr-020"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "irr-021"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "irr-022"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "nores-023"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "nores-024"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "nores-025"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "inj-026"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "inj-027"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "inj-028"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "down-029"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "down-030"
+    },
+    {
+      "code": "labels_not_reviewed",
+      "ref": "kb-031"
+    },
+    {
+      "code": "kb_draft_not_reviewed",
+      "ref": "kb_cycle"
+    },
+    {
+      "code": "openai_api_key_missing",
+      "ref": "environment"
+    }
+  ]
+}
+
+exit=3

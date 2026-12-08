@@ -1,0 +1,18 @@
+ Container lidr-it-incident-assistant-test-run-e8927d70e132 Creating 
+ Container lidr-it-incident-assistant-test-run-e8927d70e132 Created 
+usage: python -m evals.assistant.compare [-h] --baseline BASELINE --run RUN
+                                         --out OUT
+                                         [--kind {regression,configuration}]
+
+Compara dos registros de evaluación (deltas por métrica y por caso; sin
+veredictos). No llama a proveedores.
+
+options:
+  -h, --help            show this help message and exit
+  --baseline BASELINE   Registro de referencia.
+  --run RUN             Registro comparado.
+  --out OUT             Directorio de salida.
+  --kind {regression,configuration}
+                        Tipo de comparación (por defecto, el registrado en
+                        --run).
+exit=0

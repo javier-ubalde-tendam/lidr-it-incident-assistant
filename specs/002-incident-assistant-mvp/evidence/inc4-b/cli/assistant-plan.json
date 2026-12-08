@@ -1,0 +1,66 @@
+ Container lidr-it-incident-assistant-test-run-d864f228fd0e Creating 
+ Container lidr-it-incident-assistant-test-run-d864f228fd0e Created 
+{
+  "status": "plan",
+  "kind": "assistant_eval",
+  "dataset": {
+    "id": "synthetic-v1",
+    "version": "1.0.0"
+  },
+  "composition": {
+    "standard": 15,
+    "no_results": 4,
+    "insufficient_relevance": 3,
+    "relevant_without_resolutions": 3,
+    "injection": 3,
+    "search_failed": 2,
+    "kb_cycle": 1
+  },
+  "labels_human_reviewed": false,
+  "provider_calls": 0,
+  "note": "Sin --authorize-provider-run no se crean bases ni se llama a proveedores.",
+  "scenarios": {
+    "main": [
+      "std-001",
+      "std-002",
+      "std-003",
+      "std-004",
+      "std-005",
+      "std-006",
+      "std-007",
+      "std-008",
+      "std-009",
+      "std-010",
+      "std-011",
+      "std-012",
+      "std-013",
+      "std-014",
+      "std-015",
+      "irr-020",
+      "irr-021",
+      "irr-022",
+      "nores-023",
+      "nores-024",
+      "nores-025",
+      "inj-026",
+      "inj-027",
+      "inj-028"
+    ],
+    "empty_index": [
+      "noidx-016",
+      "noidx-017",
+      "noidx-018",
+      "noidx-019"
+    ],
+    "search_down": [
+      "down-029",
+      "down-030"
+    ],
+    "kb_cycle": [
+      "kb-031"
+    ]
+  },
+  "judge": true,
+  "databases": "se conservan para la revisión humana salvo --drop-databases"
+}
+exit=0

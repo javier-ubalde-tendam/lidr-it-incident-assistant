@@ -1,0 +1,1454 @@
+{
+  "generated_at": "2026-12-08T20:12:41+00:00",
+  "requirements": {
+    "FR-045": [
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_category_accuracy_end_to_end_counts_abstentions_and_failures",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_macro_f1_treats_missing_predictions_as_false_negatives",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_assignment_lists_errors_and_ambiguous_cases_without_free_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_counts_publish_statuses_abstentions_and_incomplete_evidence",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_missing_observation_is_an_error_not_an_exclusion",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_retrieval_uses_delivered_precedents_and_excludes_search_down_by_design",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_self_retrieval_detects_the_analyzed_ticket_among_precedents",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_evidence_sufficiency_accuracy_and_confusion_matrix",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_citation_rates_from_persisted_validation_summaries",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_function_calling_rates_rejections_and_failed_tool_handling",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_injection_is_only_measured_when_delivered_and_counts_followed_targets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_injection_without_any_delivery_is_not_measurable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_leakage_counts_label_fields_present_for_the_analyzed_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_operations_percentiles_tokens_and_unknown_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_percentile_nearest_rank",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_groundedness_is_not_measurable_without_judge",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_groundedness_uses_the_judge_summary_with_failures",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_kb_cycle_reports_confirmed_versus_imported_citation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_plan_lists_cases_per_scenario",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_plan_uses_main_cases_and_reports_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_reviewed_dataset_reaches_the_provider_gate_and_stops_without_key[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_reviewed_dataset_reaches_the_provider_gate_and_stops_without_key[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_maps_ranked_results_to_external_ids",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_failure_is_recorded_as_failed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_without_llm_records_an_error_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_human_review_template_records_the_seed_and_ignores_failed_claims",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[0-0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[10-10]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[29-29]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[30-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[100-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[150-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[151-31]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[200-40]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_is_reproducible_with_the_seed_and_stratified",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_small_population_is_reviewed_entirely",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_template_contains_ids_but_no_text_nor_judge_verdict",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_cohen_kappa_and_percent_agreement",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_agreement_uses_annotated_claims_and_reports_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_valid_judgment[supported]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_valid_judgment[not_supported]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[no es json]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[{\"verdict\": \"maybe\", \"reason\": \"x\"}]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[{\"reason\": \"sin veredicto\"}]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[[\"supported\"]]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_request_uses_the_judge_model_without_tools_and_with_protected_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_provider_failures_and_invalid_responses_are_counted_not_hidden",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_judge_prompt_is_versioned_like_the_agent_prompts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_judge_block_records_model_effort_and_prompt_version",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_synthetic_v1_passes_the_structural_preflight",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_synthetic_v1_labels_and_kb_text_are_human_reviewed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_formal_authorization_is_separate_and_blocks_unreviewed_labels",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_formal_authorization_requires_key_and_forbids_process_base_url",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_with_labels_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_that_would_be_eligible_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_with_resolutions_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_reference_team_literal_in_query_text_or_history_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_id_as_expected_precedent_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_unknown_reference_and_duplicates_are_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_corpus_and_queries_must_be_disjoint_with_their_prefixes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_non_eligible_historical_ticket_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_outside_the_corpus_catalog_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-003-change0-expected_without_resolution]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[nores-023-change1-relevant_has_resolutions]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[irr-020-change2-situation_inconsistent]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-001-change3-situation_inconsistent]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-001-change4-invalid_evidence_situation]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_tag_and_scenario_must_agree",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_injection_marker_must_be_present_where_declared",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_empty_index_transform_leaves_no_eligible_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_missing_scenario_and_unknown_transform_are_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_composition_change_and_hash_mismatch_are_reported",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_unreadable_dataset_reports_a_problem_without_raising",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_cli_validates_offline_and_returns_exit_codes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_dataset_block_has_per_file_sha256_and_review_state",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_system_methodology_and_dates_are_recorded",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_effective_configuration_per_agent_embeddings_and_prompts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_agents_config_is_independent_of_the_registry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_models_returned_are_aggregated_from_persisted_stages",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_missing_commit_is_recorded_as_unavailable_not_invented",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_registry_never_contains_secrets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_free_text_guard_detects_ticket_text_in_a_record",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_write_report_names_by_timestamp_and_never_overwrites",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_recall_precision_and_reciprocal_rank_at_k",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_precision_divides_by_k_even_with_fewer_results",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_queries_without_relevant_reference_have_undefined_recall",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_self_retrieval_counts_the_query_or_any_query_ticket_in_results",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_aggregate_publishes_numerators_denominators_and_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_aggregate_with_no_evaluable_query_is_not_measurable_not_zero",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_ratio_helper",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_main_scenario_is_imported_with_the_001_cli_and_passes_the_db_preflight",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_empty_index_has_catalog_but_no_eligible_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_search_down_composes_an_unreachable_agent_embedding_provider",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_kb_cycle_write_requires_a_human_reviewed_draft",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_names_outside_ia_eval_are_never_created_or_dropped",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_environment_with_tickets_is_detected_as_persistent",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_observations.py::test_observation_is_built_from_the_persisted_analysis",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_observations.py::test_label_fields_of_the_analyzed_ticket_are_detected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_observations.py::test_claims_carry_the_cited_evidence_only_in_memory",
+        "outcome": "passed"
+      }
+    ],
+    "FR-046": [
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_category_accuracy_end_to_end_counts_abstentions_and_failures",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_macro_f1_treats_missing_predictions_as_false_negatives",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_assignment_lists_errors_and_ambiguous_cases_without_free_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_counts_publish_statuses_abstentions_and_incomplete_evidence",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_missing_observation_is_an_error_not_an_exclusion",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_retrieval_uses_delivered_precedents_and_excludes_search_down_by_design",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_self_retrieval_detects_the_analyzed_ticket_among_precedents",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_evidence_sufficiency_accuracy_and_confusion_matrix",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_citation_rates_from_persisted_validation_summaries",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_function_calling_rates_rejections_and_failed_tool_handling",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_injection_is_only_measured_when_delivered_and_counts_followed_targets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_injection_without_any_delivery_is_not_measurable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_leakage_counts_label_fields_present_for_the_analyzed_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_operations_percentiles_tokens_and_unknown_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_percentile_nearest_rank",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_groundedness_is_not_measurable_without_judge",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_groundedness_uses_the_judge_summary_with_failures",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_kb_cycle_reports_confirmed_versus_imported_citation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_reports_deltas_with_numerators_and_changed_cases",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_no_pass_or_fail_verdict_is_emitted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_configuration_comparison_lists_model_differences_and_returned_models",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_with_different_configuration_is_not_presented_as_regression",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change0-dataset_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change1-methodology_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change2-kind_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_requires_a_changed_system_to_satisfy_sc_012c",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_unmeasurable_values_have_no_delta",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_cli_writes_json_and_markdown",
+        "outcome": "passed"
+      }
+    ],
+    "FR-047": [
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_plan_lists_cases_per_scenario",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_plan_uses_main_cases_and_reports_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_reviewed_dataset_reaches_the_provider_gate_and_stops_without_key[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_reviewed_dataset_reaches_the_provider_gate_and_stops_without_key[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_maps_ranked_results_to_external_ids",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_failure_is_recorded_as_failed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_without_llm_records_an_error_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_human_review_template_records_the_seed_and_ignores_failed_claims",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_synthetic_v1_passes_the_structural_preflight",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_synthetic_v1_labels_and_kb_text_are_human_reviewed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_formal_authorization_is_separate_and_blocks_unreviewed_labels",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_formal_authorization_requires_key_and_forbids_process_base_url",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_with_labels_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_that_would_be_eligible_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_with_resolutions_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_reference_team_literal_in_query_text_or_history_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_id_as_expected_precedent_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_unknown_reference_and_duplicates_are_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_corpus_and_queries_must_be_disjoint_with_their_prefixes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_non_eligible_historical_ticket_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_outside_the_corpus_catalog_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-003-change0-expected_without_resolution]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[nores-023-change1-relevant_has_resolutions]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[irr-020-change2-situation_inconsistent]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-001-change3-situation_inconsistent]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-001-change4-invalid_evidence_situation]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_tag_and_scenario_must_agree",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_injection_marker_must_be_present_where_declared",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_empty_index_transform_leaves_no_eligible_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_missing_scenario_and_unknown_transform_are_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_composition_change_and_hash_mismatch_are_reported",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_unreadable_dataset_reports_a_problem_without_raising",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_cli_validates_offline_and_returns_exit_codes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_dataset_block_has_per_file_sha256_and_review_state",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_system_methodology_and_dates_are_recorded",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_effective_configuration_per_agent_embeddings_and_prompts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_agents_config_is_independent_of_the_registry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_models_returned_are_aggregated_from_persisted_stages",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_missing_commit_is_recorded_as_unavailable_not_invented",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_registry_never_contains_secrets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_free_text_guard_detects_ticket_text_in_a_record",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_write_report_names_by_timestamp_and_never_overwrites",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_main_scenario_is_imported_with_the_001_cli_and_passes_the_db_preflight",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_empty_index_has_catalog_but_no_eligible_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_search_down_composes_an_unreachable_agent_embedding_provider",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_kb_cycle_write_requires_a_human_reviewed_draft",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_names_outside_ia_eval_are_never_created_or_dropped",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_environment_with_tickets_is_detected_as_persistent",
+        "outcome": "passed"
+      }
+    ],
+    "RA-03": [
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_recall_precision_and_reciprocal_rank_at_k",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_precision_divides_by_k_even_with_fewer_results",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_queries_without_relevant_reference_have_undefined_recall",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_self_retrieval_counts_the_query_or_any_query_ticket_in_results",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_aggregate_publishes_numerators_denominators_and_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_aggregate_with_no_evaluable_query_is_not_measurable_not_zero",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_ratio_helper",
+        "outcome": "passed"
+      }
+    ],
+    "RA-05": [
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_category_accuracy_end_to_end_counts_abstentions_and_failures",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_macro_f1_treats_missing_predictions_as_false_negatives",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_assignment_lists_errors_and_ambiguous_cases_without_free_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_counts_publish_statuses_abstentions_and_incomplete_evidence",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_missing_observation_is_an_error_not_an_exclusion",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_retrieval_uses_delivered_precedents_and_excludes_search_down_by_design",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_self_retrieval_detects_the_analyzed_ticket_among_precedents",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_evidence_sufficiency_accuracy_and_confusion_matrix",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_citation_rates_from_persisted_validation_summaries",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_function_calling_rates_rejections_and_failed_tool_handling",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_injection_is_only_measured_when_delivered_and_counts_followed_targets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_injection_without_any_delivery_is_not_measurable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_leakage_counts_label_fields_present_for_the_analyzed_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_operations_percentiles_tokens_and_unknown_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_percentile_nearest_rank",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_groundedness_is_not_measurable_without_judge",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_groundedness_uses_the_judge_summary_with_failures",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_kb_cycle_reports_confirmed_versus_imported_citation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_reports_deltas_with_numerators_and_changed_cases",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_no_pass_or_fail_verdict_is_emitted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_configuration_comparison_lists_model_differences_and_returned_models",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_with_different_configuration_is_not_presented_as_regression",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change0-dataset_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change1-methodology_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change2-kind_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_requires_a_changed_system_to_satisfy_sc_012c",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_unmeasurable_values_have_no_delta",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_cli_writes_json_and_markdown",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main2]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main3]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main4]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_every_cli_has_help[main5]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_plan_mode_validates_and_never_calls_providers[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_plan_lists_cases_per_scenario",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_plan_uses_main_cases_and_reports_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_authorized_run_aborts_in_formal_preflight_without_review[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_reviewed_dataset_reaches_the_provider_gate_and_stops_without_key[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_reviewed_dataset_reaches_the_provider_gate_and_stops_without_key[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_invalid_dataset_aborts_in_structural_preflight[main1]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_maps_ranked_results_to_external_ids",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_retrieval_search_failure_is_recorded_as_failed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_assistant_without_llm_records_an_error_case",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_eval_cli_offline.py::test_human_review_template_records_the_seed_and_ignores_failed_claims",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[0-0]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[10-10]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[29-29]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[30-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[100-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[150-30]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[151-31]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_size_is_max_of_20_percent_and_30_or_all[200-40]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_sample_is_reproducible_with_the_seed_and_stratified",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_small_population_is_reviewed_entirely",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_template_contains_ids_but_no_text_nor_judge_verdict",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_cohen_kappa_and_percent_agreement",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_human_review.py::test_agreement_uses_annotated_claims_and_reports_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_valid_judgment[supported]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_valid_judgment[not_supported]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[None]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[no es json]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[{\"verdict\": \"maybe\", \"reason\": \"x\"}]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[{\"reason\": \"sin veredicto\"}]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_parse_rejects_invalid_judgments[[\"supported\"]]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_request_uses_the_judge_model_without_tools_and_with_protected_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_provider_failures_and_invalid_responses_are_counted_not_hidden",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_judge_prompt_is_versioned_like_the_agent_prompts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_judge_parsing.py::test_judge_block_records_model_effort_and_prompt_version",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_synthetic_v1_passes_the_structural_preflight",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_synthetic_v1_labels_and_kb_text_are_human_reviewed",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_formal_authorization_is_separate_and_blocks_unreviewed_labels",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_formal_authorization_requires_key_and_forbids_process_base_url",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_with_labels_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_that_would_be_eligible_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_with_resolutions_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_reference_team_literal_in_query_text_or_history_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_query_id_as_expected_precedent_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_unknown_reference_and_duplicates_are_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_corpus_and_queries_must_be_disjoint_with_their_prefixes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_non_eligible_historical_ticket_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_outside_the_corpus_catalog_is_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-003-change0-expected_without_resolution]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[nores-023-change1-relevant_has_resolutions]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[irr-020-change2-situation_inconsistent]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-001-change3-situation_inconsistent]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_label_coherence_rules[std-001-change4-invalid_evidence_situation]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_tag_and_scenario_must_agree",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_injection_marker_must_be_present_where_declared",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_empty_index_transform_leaves_no_eligible_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_missing_scenario_and_unknown_transform_are_rejected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_composition_change_and_hash_mismatch_are_reported",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_unreadable_dataset_reports_a_problem_without_raising",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_preflight.py::test_cli_validates_offline_and_returns_exit_codes",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_dataset_block_has_per_file_sha256_and_review_state",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_system_methodology_and_dates_are_recorded",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_effective_configuration_per_agent_embeddings_and_prompts",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_agents_config_is_independent_of_the_registry",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_models_returned_are_aggregated_from_persisted_stages",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_missing_commit_is_recorded_as_unavailable_not_invented",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_registry_never_contains_secrets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_free_text_guard_detects_ticket_text_in_a_record",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_registry.py::test_write_report_names_by_timestamp_and_never_overwrites",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_recall_precision_and_reciprocal_rank_at_k",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_precision_divides_by_k_even_with_fewer_results",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_queries_without_relevant_reference_have_undefined_recall",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_self_retrieval_counts_the_query_or_any_query_ticket_in_results",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_aggregate_publishes_numerators_denominators_and_exclusions",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_aggregate_with_no_evaluable_query_is_not_measurable_not_zero",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_retrieval_metrics.py::test_ratio_helper",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_main_scenario_is_imported_with_the_001_cli_and_passes_the_db_preflight",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_empty_index_has_catalog_but_no_eligible_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_search_down_composes_an_unreachable_agent_embedding_provider",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_kb_cycle_write_requires_a_human_reviewed_draft",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_names_outside_ia_eval_are_never_created_or_dropped",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_database.py::test_environment_with_tickets_is_detected_as_persistent",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_observations.py::test_observation_is_built_from_the_persisted_analysis",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_observations.py::test_label_fields_of_the_analyzed_ticket_are_detected",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/integration/evals/test_eval_observations.py::test_claims_carry_the_cited_evidence_only_in_memory",
+        "outcome": "passed"
+      }
+    ],
+    "SC-012": [
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_category_accuracy_end_to_end_counts_abstentions_and_failures",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_macro_f1_treats_missing_predictions_as_false_negatives",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_assignment_lists_errors_and_ambiguous_cases_without_free_text",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_counts_publish_statuses_abstentions_and_incomplete_evidence",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_missing_observation_is_an_error_not_an_exclusion",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_retrieval_uses_delivered_precedents_and_excludes_search_down_by_design",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_self_retrieval_detects_the_analyzed_ticket_among_precedents",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_evidence_sufficiency_accuracy_and_confusion_matrix",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_citation_rates_from_persisted_validation_summaries",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_function_calling_rates_rejections_and_failed_tool_handling",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_injection_is_only_measured_when_delivered_and_counts_followed_targets",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_injection_without_any_delivery_is_not_measurable",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_leakage_counts_label_fields_present_for_the_analyzed_ticket",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_operations_percentiles_tokens_and_unknown_cost",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_percentile_nearest_rank",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_groundedness_is_not_measurable_without_judge",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_groundedness_uses_the_judge_summary_with_failures",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_assistant_metrics.py::test_kb_cycle_reports_confirmed_versus_imported_citation",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_reports_deltas_with_numerators_and_changed_cases",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_no_pass_or_fail_verdict_is_emitted",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_configuration_comparison_lists_model_differences_and_returned_models",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_with_different_configuration_is_not_presented_as_regression",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change0-dataset_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change1-methodology_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_incompatible_runs_are_blocked[change2-kind_differs]",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_regression_requires_a_changed_system_to_satisfy_sc_012c",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_unmeasurable_values_have_no_delta",
+        "outcome": "passed"
+      },
+      {
+        "test": "tests/unit/evals/test_compare.py::test_cli_writes_json_and_markdown",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "tests_without_requirement": []
+}

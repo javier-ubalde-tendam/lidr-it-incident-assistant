@@ -1,0 +1,28 @@
+ Container lidr-it-incident-assistant-test-run-c9eede75419d Creating 
+ Container lidr-it-incident-assistant-test-run-c9eede75419d Created 
+usage: python -m evals.retrieval.run [-h] --dataset DATASET --out OUT
+                                     [--comparison-kind {baseline,regression,configuration}]
+                                     [--git-commit GIT_COMMIT]
+                                     [--authorize-provider-run]
+                                     [--keep-databases]
+
+Evaluación de recuperación (Recall@K, Precision@K, MRR, autorrecuperación)
+sobre el escenario main con embeddings reales; compartida con T135 de 001.
+
+options:
+  -h, --help            show this help message and exit
+  --dataset DATASET     Directorio del dataset.
+  --out OUT             Directorio de los informes.
+  --comparison-kind {baseline,regression,configuration}
+                        Tipo de ejecución registrado (baseline, regression o
+                        configuration).
+  --git-commit GIT_COMMIT
+                        Commit del código evaluado (p. ej. `git rev-parse
+                        HEAD`); sin él se registra como no disponible.
+  --authorize-provider-run
+                        Autorización explícita del responsable: ejecuta con
+                        proveedores reales (coste). Sin ella solo se valida el
+                        dataset y se muestra el plan.
+  --keep-databases      Conserva la BD ia_eval_* del escenario (por defecto se
+                        elimina al terminar).
+exit=0

@@ -1,0 +1,59 @@
+{
+  "dataset_id": "synthetic-v1",
+  "version": "1.0.0",
+  "scenarios": {
+    "main": {
+      "description": "Corpus principal indexado y tickets de consulta.",
+      "corpus": "corpus.json",
+      "corpus_transform": null,
+      "queries": "queries.json",
+      "index": true,
+      "agent_embeddings": "configured",
+      "writes": []
+    },
+    "empty_index": {
+      "description": "Mismo catálogo sin antecedentes elegibles: los HIST-* se importan abiertos y sin resoluciones (transformación determinista), por lo que nada es recuperable.",
+      "corpus": "corpus.json",
+      "corpus_transform": "all_open_without_resolutions",
+      "queries": "queries.json",
+      "index": false,
+      "agent_embeddings": "configured",
+      "writes": []
+    },
+    "search_down": {
+      "description": "Corpus principal con el proveedor de embeddings de agentes aislado e inalcanzable (cliente OpenAI real con base_url a un puerto cerrado); el LLM sigue operativo.",
+      "corpus": "corpus.json",
+      "corpus_transform": null,
+      "queries": "queries.json",
+      "index": true,
+      "agent_embeddings": "unreachable",
+      "writes": []
+    },
+    "kb_cycle": {
+      "description": "Corpus principal en BD propia: registro controlado de una resolución confirmada en X (HIST-032) con los servicios de I4-A y análisis posterior de Y (EVAL-Q-031).",
+      "corpus": "corpus.json",
+      "corpus_transform": null,
+      "queries": "queries.json",
+      "index": true,
+      "agent_embeddings": "configured",
+      "writes": [
+        {
+          "action": "register_confirmed_resolution",
+          "ticket_external_id": "HIST-032",
+          "draft": {
+            "solution_text": "1) Comprobar en la consola de cartelería que el reproductor de la tienda figura como desconectado.\n2) Reiniciar el reproductor desde el interruptor del armario técnico y esperar a que arranque el servicio de reproducción.\n3) Si sigue en negro, forzar desde la consola la descarga de la última lista de reproducción.\n4) Activar en la configuración del reproductor el encendido automático tras la pérdida de alimentación.",
+            "diagnosis": "El reproductor no arrancó tras el corte eléctrico porque el encendido automático tras pérdida de alimentación estaba desactivado.",
+            "steps_text": null,
+            "references_text": null
+          },
+          "draft_review": {
+            "status": "approved",
+            "reviewed_by": "Javier Ubalde",
+            "reviewed_at": "2026-12-08",
+            "note": "Texto propuesto por IA y adoptado sin cambios por el responsable en T047 (FR-037)."
+          }
+        }
+      ]
+    }
+  }
+}

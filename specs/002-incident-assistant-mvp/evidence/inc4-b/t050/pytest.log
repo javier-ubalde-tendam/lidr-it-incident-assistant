@@ -1,0 +1,8 @@
+ Container lidr-it-incident-assistant-db-1 Running 
+ Container lidr-it-incident-assistant-db-1 Waiting 
+ Container lidr-it-incident-assistant-db-1 Healthy 
+ Container lidr-it-incident-assistant-test-run-9e10493a7392 Creating 
+ Container lidr-it-incident-assistant-test-run-9e10493a7392 Created 
+.....................                                                    [100%]
+21 passed in 1.29s
+exit=0

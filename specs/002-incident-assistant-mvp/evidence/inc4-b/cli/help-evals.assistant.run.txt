@@ -1,0 +1,34 @@
+ Container lidr-it-incident-assistant-test-run-b44fd4c49177 Creating 
+ Container lidr-it-incident-assistant-test-run-b44fd4c49177 Created 
+usage: python -m evals.assistant.run [-h] --dataset DATASET --out OUT
+                                     [--comparison-kind {baseline,regression,configuration}]
+                                     [--git-commit GIT_COMMIT]
+                                     [--authorize-provider-run] [--no-judge]
+                                     [--review-seed REVIEW_SEED]
+                                     [--drop-databases]
+
+Evaluación del asistente por escenarios aislados con proveedores reales
+(AnalysisOrchestrator real); métricas desde análisis y trazas persistidos.
+
+options:
+  -h, --help            show this help message and exit
+  --dataset DATASET     Directorio del dataset.
+  --out OUT             Directorio de los informes.
+  --comparison-kind {baseline,regression,configuration}
+                        Tipo de ejecución registrado (baseline, regression o
+                        configuration).
+  --git-commit GIT_COMMIT
+                        Commit del código evaluado (p. ej. `git rev-parse
+                        HEAD`); sin él se registra como no disponible.
+  --authorize-provider-run
+                        Autorización explícita del responsable: ejecuta con
+                        proveedores reales (coste). Sin ella solo se valida el
+                        dataset y se muestra el plan.
+  --no-judge            No ejecuta el juez de fundamentación (la métrica queda
+                        no medida).
+  --review-seed REVIEW_SEED
+                        Semilla de la muestra de revisión humana (por defecto,
+                        aleatoria y registrada).
+  --drop-databases      Elimina las BD ia_eval_* al terminar (impide la
+                        revisión humana).
+exit=0

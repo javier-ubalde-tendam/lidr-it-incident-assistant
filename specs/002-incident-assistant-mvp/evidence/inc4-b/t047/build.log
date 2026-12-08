@@ -1,0 +1,76 @@
+ Image lidr-it-incident-assistant-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 609B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 700B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#3 DONE 0.9s
+
+#4 [internal] load metadata for docker.io/library/python:3.14-slim-trixie
+#4 DONE 1.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 182B 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
+#7 resolve ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 0.1s done
+#7 DONE 0.1s
+
+#8 [base 1/3] FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#8 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#8 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 0.1s done
+#8 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 138.50kB 0.1s done
+#6 DONE 0.2s
+
+#9 [base 2/3] COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
+#9 CACHED
+
+#10 [base 3/3] WORKDIR /app
+#10 CACHED
+
+#11 [test 1/4] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [test 2/4] RUN uv sync --frozen --no-install-project
+#12 CACHED
+
+#13 [test 3/4] COPY . .
+#13 DONE 0.3s
+
+#14 [test 4/4] RUN uv sync --frozen
+#14 0.469    Building incident-assistant @ file:///app
+#14 0.474       Built incident-assistant @ file:///app
+#14 0.488 Prepared 1 package in 20ms
+#14 0.494 Installed 1 package in 5ms
+#14 0.789 Bytecode compiled 3962 files in 294ms
+#14 0.789  + incident-assistant==0.2.0 (from file:///app)
+#14 DONE 0.8s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.4s done
+#15 exporting manifest sha256:65d102083dab4f0d1895260e46ac6f3fb61926b9562e899e313535c35c7c9d5e 0.0s done
+#15 exporting config sha256:9f91b1f4352bd040fdfbaba0abbff948f01db2c7530a12ee687ab0322e4dbc62 0.0s done
+#15 exporting attestation manifest sha256:b19ba03c630ebfae68be4413f0c6cbb6133bf96215ab9abb1c1e627a102326b5 0.0s done
+#15 exporting manifest list sha256:91a0020494db1bad1eca853280466c81d5f97e78ba73cfe6c4835f039fe25619 0.0s done
+#15 naming to docker.io/library/lidr-it-incident-assistant-test:latest
+#15 naming to docker.io/library/lidr-it-incident-assistant-test:latest done
+#15 unpacking to docker.io/library/lidr-it-incident-assistant-test:latest
+#15 unpacking to docker.io/library/lidr-it-incident-assistant-test:latest 0.2s done
+#15 DONE 0.8s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image lidr-it-incident-assistant-test Built 
+exit=0

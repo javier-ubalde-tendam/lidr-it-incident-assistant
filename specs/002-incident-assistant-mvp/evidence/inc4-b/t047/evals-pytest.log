@@ -1,0 +1,31 @@
+ Container lidr-it-incident-assistant-db-1 Running 
+ Container lidr-it-incident-assistant-db-1 Waiting 
+ Container lidr-it-incident-assistant-db-1 Healthy 
+ Container lidr-it-incident-assistant-test-run-6d8ae6145a9f Creating 
+ Container lidr-it-incident-assistant-test-run-6d8ae6145a9f Created 
+........................................................................ [ 58%]
+.............................................F.....                      [100%]
+=================================== FAILURES ===================================
+_____________ test_kb_cycle_write_requires_a_human_reviewed_draft ______________
+
+server = <evals.common.database.EvalDatabaseServer object at 0x737b5edbcd60>
+eval_settings = Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres_host_port=5432, database...arch_max_top_k=10, agent_embedding_timeout_seconds=10.0, tool_db_timeout_seconds=5.0, eval_judge_model='gpt-6.1-terra')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_kb_cycle_write_requires_a0')
+
+    def test_kb_cycle_write_requires_a_human_reviewed_draft(
+        server: EvalDatabaseServer, eval_settings: Settings, tmp_path: Path
+    ) -> None:
+        world = prepare(server, eval_settings, "kb_cycle")
+        try:
+>           with pytest.raises(DraftNotReviewed):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE DraftNotReviewed
+
+tests/integration/evals/test_eval_database.py:139: Failed
+------------------------------ Captured log call -------------------------------
+WARNING  incident_assistant.embeddings.service:service.py:354 embedding_provider_unavailable
+=========================== short test summary info ============================
+FAILED tests/integration/evals/test_eval_database.py::test_kb_cycle_write_requires_a_human_reviewed_draft
+1 failed, 122 passed in 14.17s
+
+exit=1

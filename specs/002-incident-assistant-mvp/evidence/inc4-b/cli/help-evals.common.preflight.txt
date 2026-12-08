@@ -1,0 +1,13 @@
+ Container lidr-it-incident-assistant-test-run-ec686f537cf2 Creating 
+ Container lidr-it-incident-assistant-test-run-ec686f537cf2 Created 
+usage: python -m evals.common.preflight [-h] --dataset DATASET [--formal]
+
+Valida el dataset de evaluación sin BD ni proveedores (offline). Con --formal
+comprueba además las condiciones de una ejecución formal (no la autoriza).
+
+options:
+  -h, --help         show this help message and exit
+  --dataset DATASET  Directorio del dataset.
+  --formal           Exige etiquetas revisadas por una persona, clave presente
+                     y sin OPENAI_BASE_URL.
+exit=0

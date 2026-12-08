@@ -1,0 +1,28 @@
+ Container lidr-it-incident-assistant-test-run-dc19611829c0 Creating 
+ Container lidr-it-incident-assistant-test-run-dc19611829c0 Created 
+{
+  "status": "ok",
+  "dataset": {
+    "id": "synthetic-v1",
+    "version": "1.0.0"
+  },
+  "mode": "structural",
+  "composition": {
+    "standard": 15,
+    "no_results": 4,
+    "insufficient_relevance": 3,
+    "relevant_without_resolutions": 3,
+    "injection": 3,
+    "search_failed": 2,
+    "kb_cycle": 1
+  },
+  "sha256": {
+    "corpus.json": "2ef8518d2545e360f172eac4f514f6407020439abb1b561bfd42bf4ff3605965",
+    "queries.json": "317f8ce22a91df2a3f54654ca16ae0a2bf52382b0638a95e80e5f2632b0675ed",
+    "scenarios.json": "d33c03d105f44a63b3d605d915549d71d37b35eb6e1b033a4138717216354197",
+    "cases.jsonl": "6753dfcdddbdb9139e6ea70596874dbf8ee92701c7e653f20fa29394f02c280c"
+  },
+  "labels_human_reviewed": true,
+  "problems": []
+}
+exit=0
