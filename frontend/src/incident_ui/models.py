@@ -263,6 +263,96 @@ class Resolution:
         )
 
 
+def _opt_user(data: JsonObject, key: str) -> UserRef | None:
+    raw = data.get(key)
+    if raw is None:
+        return None
+    user = _object(raw)
+    return UserRef(_int(user, "id"), _str(user, "display_name"))
+
+
+@dataclass(frozen=True)
+class ConfirmedVersion:
+    """Versión de la resolución confirmada por técnico (api-rest §7)."""
+
+    version_no: int
+    is_current: bool
+    solution_text: str
+    diagnosis: str | None
+    steps_text: str | None
+    references_text: str | None
+    change_reason: str | None
+    created_by: UserRef | None
+    created_at: datetime
+    superseded_at: datetime | None
+
+    @classmethod
+    def parse(cls, raw: Any) -> ConfirmedVersion:
+        data = _object(raw)
+        return cls(
+            version_no=_int(data, "version_no"),
+            is_current=_bool(data, "is_current"),
+            solution_text=_str(data, "solution_text"),
+            diagnosis=_opt_str(data, "diagnosis"),
+            steps_text=_opt_str(data, "steps_text"),
+            references_text=_opt_str(data, "references_text"),
+            change_reason=_opt_str(data, "change_reason"),
+            created_by=_opt_user(data, "created_by"),
+            created_at=_datetime(data, "created_at"),
+            superseded_at=_opt_datetime(data, "superseded_at"),
+        )
+
+
+@dataclass(frozen=True)
+class ConfirmedResolution:
+    """Resolución confirmada con todas sus versiones, vigente primero (api-rest §7)."""
+
+    resolution_id: int
+    ticket_id: int
+    current_version_no: int
+    versions: tuple[ConfirmedVersion, ...]
+
+    @property
+    def current(self) -> ConfirmedVersion:
+        return next(v for v in self.versions if v.is_current)
+
+    @classmethod
+    def parse(cls, raw: Any) -> ConfirmedResolution:
+        data = _object(raw)
+        if _str(data, "provenance") != "technician_confirmed":
+            raise MalformedResponse("procedencia inesperada")
+        versions = tuple(ConfirmedVersion.parse(v) for v in _list(data["versions"]))
+        current = _int(data, "current_version_no")
+        if not any(v.is_current and v.version_no == current for v in versions):
+            raise MalformedResponse("sin versión vigente")
+        return cls(_int(data, "resolution_id"), _int(data, "ticket_id"), current, versions)
+
+
+@dataclass(frozen=True)
+class IndexingResult:
+    status: str  # indexed | unchanged | pending | disabled
+    eligible: bool
+    code: str | None
+
+    @classmethod
+    def parse(cls, raw: Any) -> IndexingResult:
+        data = _object(raw)
+        return cls(_str(data, "status"), _bool(data, "eligible"), _opt_str(data, "code"))
+
+
+@dataclass(frozen=True)
+class ResolutionWrite:
+    resolution: ConfirmedResolution
+    indexing: IndexingResult
+
+    @classmethod
+    def parse(cls, raw: Any) -> ResolutionWrite:
+        data = _object(raw)
+        return cls(
+            ConfirmedResolution.parse(data["resolution"]), IndexingResult.parse(data["indexing"])
+        )
+
+
 @dataclass(frozen=True)
 class LatestAnalysis:
     """Resumen del análisis más reciente que acompaña al detalle del ticket (api-rest §4)."""

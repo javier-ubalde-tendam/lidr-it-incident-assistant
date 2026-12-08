@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
+from incident_assistant.tickets.views import UserRef
+
 Provenance = Literal["imported", "technician_confirmed"]
 ValidationStatus = Literal["not_validated_by_technician", "technician_confirmed"]
 # Origen de una resolución para quien la lee: la procedencia (`imported` / `technician_confirmed`)
@@ -45,8 +47,9 @@ class ResolutionView:
     ingestion_job_id: uuid.UUID | None  # lote de origen de la versión vigente
     confirmed_by_user_id: int | None
     confirmed_at: datetime | None
-    # Campos finales con defecto: la migración 0005 (incremento 4) los rellenará; hasta entonces
-    # solo `version_id` tiene valor (identifica la versión citada por el Investigador).
+    # Campos finales con defecto (compatibles con los consumidores de 001): `version_id` identifica
+    # la versión citada por el Investigador; el resto los rellena la migración 0005 (nulos en las
+    # importadas).
     version_id: int | None = None
     steps_text: str | None = None
     references_text: str | None = None
@@ -82,3 +85,49 @@ class ResolutionLookup:
     ticket_id: int | None
     source_key: str | None
     resolutions: list[ResolutionView]
+
+
+# --- Resoluciones confirmadas por técnico (incremento 4; api-rest.md §7) --------------------------
+
+IndexingStatus = Literal["indexed", "unchanged", "pending", "disabled"]
+
+
+@dataclass(frozen=True)
+class ConfirmedVersionView:
+    version_no: int
+    is_current: bool
+    solution_text: str
+    diagnosis: str | None
+    steps_text: str | None
+    references_text: str | None
+    change_reason: str | None
+    created_by: UserRef | None
+    created_at: datetime
+    superseded_at: datetime | None
+
+
+@dataclass(frozen=True)
+class ConfirmedResolutionView:
+    resolution_id: int
+    ticket_id: int
+    provenance: Literal["technician_confirmed"]
+    validation_status: Literal["technician_confirmed"]
+    current_version_no: int
+    confirmed_by: UserRef
+    confirmed_at: datetime
+    versions: list[ConfirmedVersionView]  # vigente primero
+
+
+@dataclass(frozen=True)
+class IndexingResult:
+    """Resultado de la indexación selectiva posterior al commit (FR-036); sin textos."""
+
+    status: IndexingStatus
+    eligible: bool
+    code: str | None = None
+
+
+@dataclass(frozen=True)
+class ConfirmedResolutionWrite:
+    resolution: ConfirmedResolutionView
+    indexing: IndexingResult

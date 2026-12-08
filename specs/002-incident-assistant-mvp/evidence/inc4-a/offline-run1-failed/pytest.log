@@ -1,0 +1,141 @@
+ Container lidr-it-incident-assistant-db-1 Running 
+ Image lidr-it-incident-assistant-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 609B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 700B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/python:3.14-slim-trixie
+#4 DONE 0.8s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#3 DONE 0.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 182B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
+#7 resolve ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 0.0s done
+#7 DONE 0.0s
+
+#8 [base 1/3] FROM docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+#8 resolve docker.io/library/python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 0.0s done
+#8 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 44.44kB 0.1s done
+#6 DONE 0.1s
+
+#9 [base 2/3] COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
+#9 CACHED
+
+#10 [base 3/3] WORKDIR /app
+#10 CACHED
+
+#11 [test 1/4] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [test 2/4] RUN uv sync --frozen --no-install-project
+#12 CACHED
+
+#13 [test 3/4] COPY . .
+#13 DONE 0.1s
+
+#14 [test 4/4] RUN uv sync --frozen
+#14 0.379    Building incident-assistant @ file:///app
+#14 0.380       Built incident-assistant @ file:///app
+#14 0.385 Prepared 1 package in 7ms
+#14 0.387 Installed 1 package in 1ms
+#14 0.571 Bytecode compiled 3962 files in 184ms
+#14 0.571  + incident-assistant==0.2.0 (from file:///app)
+#14 DONE 0.6s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.2s done
+#15 exporting manifest sha256:23345cde54b1ee7586a66359773201cfb2a4465a3b4b61b25b65373d2fa0cf2d 0.0s done
+#15 exporting config sha256:2cbd1bb80a5d4d7f2ec04f0c0231337c618088070724c4ef50f1576050d2d428 0.0s done
+#15 exporting attestation manifest sha256:0da3ed2e7b9d96a625b24db254fd4644ef69f14a167f8d5105a838114989bf4d 0.0s done
+#15 exporting manifest list sha256:148f524e4509383ec81fbb04db471aadbd62706294881e0c8f34adc8f2bcfcef 0.0s done
+#15 naming to docker.io/library/lidr-it-incident-assistant-test:latest done
+#15 unpacking to docker.io/library/lidr-it-incident-assistant-test:latest 0.1s done
+#15 DONE 0.5s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image lidr-it-incident-assistant-test Built 
+ Container lidr-it-incident-assistant-db-1 Waiting 
+ Container lidr-it-incident-assistant-db-1 Healthy 
+ Container lidr-it-incident-assistant-test-run-2eea424c33df Creating 
+ Container lidr-it-incident-assistant-test-run-2eea424c33df Created 
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+..F..................................................................... [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_the_lookup_is_read_only_and_does_not_touch_columns_of_migration_0005 ___
+
+deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...t at 0x77134c805250>, approval_service=<incident_assistant.approvals.service.ApprovalService object at 0x77134c805a90>)
+seeded = <tests.integration.test_resolution_version_lookup.Seeded object at 0x77134c960650>
+
+    def test_the_lookup_is_read_only_and_does_not_touch_columns_of_migration_0005(
+        deps: AppDependencies, seeded: Seeded
+    ) -> None:
+        with captured_sql(deps.engine) as statements:
+            deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
+    
+        assert statements
+        assert all(statement.lstrip().startswith("select") for statement in statements)
+        sql = " ".join(statements)
+        for column in ("steps_text", "references_text", "created_by_user_id", "change_reason"):
+>           assert column not in sql
+E           AssertionError: assert 'steps_text' not in 'select tick...1)s::integer'
+E             
+E             'steps_text' is contained here:
+E               _versions.steps_text, ticket_resolution_versions.references_text, ticket_resolution_versions.created_by_user_id, ticket_resolution_versions.change_reason 
+E             ?           ++++++++++
+E               from ticket_resolution_versions 
+E               where ticket_resolution_versions.resolution_id = %(resolution_id_1)s::bigint and ticket_resolution_versions.version_no = %(version_no_1)s::integer
+
+tests/integration/test_resolution_version_lookup.py:190: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_resolution_version_lookup.py::test_the_lookup_is_read_only_and_does_not_touch_columns_of_migration_0005
+1 failed, 2089 passed, 39 deselected in 86.93s (0:01:26)
+
+exit=1

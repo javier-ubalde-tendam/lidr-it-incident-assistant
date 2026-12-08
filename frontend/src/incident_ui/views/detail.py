@@ -1,4 +1,4 @@
-"""Detalle de una incidencia (FR-006): datos originales, resoluciones, IA y decisión humana.
+"""Detalle de una incidencia (FR-006): datos originales, resoluciones, IA y decisiones humanas.
 
 Cada bloque va en su propio recuadro para separar visualmente lo que viene del origen, lo que
 son resoluciones históricas, lo que generará la IA y lo que decidirán las personas.
@@ -23,7 +23,7 @@ from incident_ui.formatting import (
 )
 from incident_ui.models import HistoryEntry, Resolution, TicketDetail, TicketRecord
 from incident_ui.state import AuthSession
-from incident_ui.views import analysis, decision
+from incident_ui.views import analysis, decision, resolution
 
 HISTORY_EXPANDED_UP_TO = 10
 GENERIC_ENTRY_LABEL = "Registro"
@@ -170,3 +170,4 @@ def render(client: ApiClient, session: AuthSession, ticket_id: int) -> None:
     _resolutions(detail)
     shown = analysis.render(client, session, detail)
     decision.render(client, session, detail, shown)
+    resolution.render(client, session, detail)

@@ -308,7 +308,14 @@ def build_dependencies(
         repository=index_repository,
     )
     ticket_lookup = TicketLookup(session_factory)
-    resolution_service = ResolutionService(session_factory, ticket_lookup)
+    # Flujo D (I4): alta y corrección de resoluciones confirmadas; sin LLM ni capas de IA.
+    resolution_service = ResolutionService(
+        session_factory,
+        ticket_lookup,
+        eligibility=TicketRepository(session_factory),
+        indexer=embedding_service,
+        protector=protector,
+    )
     catalog_service = CatalogService(session_factory)
     ticket_query_service = TicketQueryService(session_factory, resolution_service)
     agent_retrieval_service = build_retrieval_service(

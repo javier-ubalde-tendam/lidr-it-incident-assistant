@@ -350,8 +350,8 @@ class TicketQueryService:
                 version_no=view.version_no,
                 solution_text=view.solution_text,
                 diagnosis=view.diagnosis,
-                steps_text=None,
-                references_text=None,
+                steps_text=view.steps_text,
+                references_text=view.references_text,
                 confirmed_by=authors.get(view.confirmed_by_user_id)
                 if view.confirmed_by_user_id is not None
                 else None,

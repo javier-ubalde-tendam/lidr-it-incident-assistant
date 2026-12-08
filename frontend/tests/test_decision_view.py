@@ -88,6 +88,7 @@ def test_the_three_blocks_are_separated_in_order() -> None:
         "Resoluciones históricas",
         "Resultados de IA",
         "Decisión humana",
+        "Resolución confirmada por el técnico",
     ]
 
 
@@ -120,7 +121,8 @@ def test_the_form_offers_only_the_decision_the_team_and_the_comment() -> None:
         "Modificar el equipo",
         "Rechazar la propuesta",
     ]
-    assert len(app.selectbox) == 1 and len(app.text_area) == 1
+    decision_areas = [t for t in app.text_area if str(t.key).startswith("decision_")]
+    assert len(app.selectbox) == 1 and len(decision_areas) == 1
     assert "sugerencias informativas" in visible_text(app)
 
 

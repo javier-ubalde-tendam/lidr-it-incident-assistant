@@ -21,6 +21,7 @@ FILTERS_KEY = "ticket_filters"
 PAGE_KEY = "ticket_page"
 ANALYSIS_NOTICE_KEY = "analysis_notice"
 DECISION_NOTICE_KEY = "decision_notice"
+RESOLUTION_NOTICE_KEY = "resolution_notice"
 
 # Todo el estado que pertenece a una sesión autenticada y debe descartarse al cerrarla.
 _SESSION_SCOPED_KEYS = (
@@ -93,6 +94,16 @@ def set_decision_notice(kind: str, message: str) -> None:
 
 def pop_decision_notice() -> tuple[str, str] | None:
     notice: tuple[str, str] | None = st.session_state.pop(DECISION_NOTICE_KEY, None)
+    return notice
+
+
+def set_resolution_notice(kind: str, message: str) -> None:
+    """Aviso que sobrevive al `st.rerun()` tras registrar o corregir una resolución."""
+    st.session_state[RESOLUTION_NOTICE_KEY] = (kind, message)
+
+
+def pop_resolution_notice() -> tuple[str, str] | None:
+    notice: tuple[str, str] | None = st.session_state.pop(RESOLUTION_NOTICE_KEY, None)
     return notice
 
 

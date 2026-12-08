@@ -1,0 +1,9 @@
+ Container lidr-it-incident-assistant-db-1 Running 
+ Container lidr-it-incident-assistant-db-1 Waiting 
+ Container lidr-it-incident-assistant-db-1 Healthy 
+ Container lidr-it-incident-assistant-test-run-a4b2f438e23a Creating 
+ Container lidr-it-incident-assistant-test-run-a4b2f438e23a Created 
+All checks passed!
+336 files already formatted
+Success: no issues found in 138 source files
+exit=0

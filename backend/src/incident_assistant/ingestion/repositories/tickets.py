@@ -83,37 +83,48 @@ class TicketRepository:
         with self._session_factory() as session:
             return self._resolutions.has_technician_confirmed(session, ticket_id)
 
-    def refresh_eligibility(self, ticket_id: int, policy: EligibilityPolicy) -> bool | None:
+    def refresh_eligibility(
+        self, ticket_id: int, policy: EligibilityPolicy, *, session: Session | None = None
+    ) -> bool | None:
         """Recalcula y persiste la elegibilidad de un ticket ya almacenado (Flujo D).
 
-        Devuelve `None` si el ticket no existe; en otro caso, la elegibilidad resultante.
+        Devuelve `None` si el ticket no existe; en otro caso, la elegibilidad resultante. Con
+        `session` se ejecuta dentro de esa transacción (alta o corrección de una resolución
+        confirmada, que ya bloquea el ticket); sin ella, en una transacción propia.
         """
-        with self._session_factory.begin() as session:
-            row = session.execute(
-                select(Ticket.status, Ticket.description, Ticket.is_search_eligible)
+        if session is not None:
+            return self._refresh_eligibility(session, ticket_id, policy)
+        with self._session_factory.begin() as own_session:
+            return self._refresh_eligibility(own_session, ticket_id, policy)
+
+    def _refresh_eligibility(
+        self, session: Session, ticket_id: int, policy: EligibilityPolicy
+    ) -> bool | None:
+        row = session.execute(
+            select(Ticket.status, Ticket.description, Ticket.is_search_eligible)
+            .where(Ticket.id == ticket_id)
+            .with_for_update()
+        ).one_or_none()
+        if row is None:
+            return None
+        eligible = policy.is_eligible(
+            status=TicketStatus(row.status),
+            description=row.description,
+            has_technician_confirmed_resolution=self._resolutions.has_technician_confirmed(
+                session, ticket_id
+            ),
+        )
+        if eligible != row.is_search_eligible:
+            session.execute(
+                update(Ticket)
                 .where(Ticket.id == ticket_id)
-                .with_for_update()
-            ).one_or_none()
-            if row is None:
-                return None
-            eligible = policy.is_eligible(
-                status=TicketStatus(row.status),
-                description=row.description,
-                has_technician_confirmed_resolution=self._resolutions.has_technician_confirmed(
-                    session, ticket_id
-                ),
-            )
-            if eligible != row.is_search_eligible:
-                session.execute(
-                    update(Ticket)
-                    .where(Ticket.id == ticket_id)
-                    .values(
-                        is_search_eligible=eligible,
-                        eligibility_changed_at=func.now(),
-                        updated_at=func.now(),
-                    )
+                .values(
+                    is_search_eligible=eligible,
+                    eligibility_changed_at=func.now(),
+                    updated_at=func.now(),
                 )
-            return eligible
+            )
+        return eligible
 
     # --- Escritura dentro de la transacción del ticket ------------------------------------------
 

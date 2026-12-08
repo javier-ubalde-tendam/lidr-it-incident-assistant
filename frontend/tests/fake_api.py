@@ -403,6 +403,35 @@ def latest_decision_json(decision: dict[str, Any]) -> dict[str, Any]:
     return {key: decision[key] for key in ("decision", "final_team", "decided_at", "decided_by")}
 
 
+def confirmed_resolution_json(ticket_id: int, bodies: list[dict[str, Any]]) -> dict[str, Any]:
+    """`GET /tickets/{id}/resolution` a partir de los cuerpos enviados, de la v1 a la vigente."""
+    versions = []
+    for number, body in enumerate(bodies, start=1):
+        current = number == len(bodies)
+        versions.append(
+            {
+                "version_no": number,
+                "is_current": current,
+                "solution_text": body["solution_text"],
+                "diagnosis": body.get("diagnosis"),
+                "steps_text": body.get("steps_text"),
+                "references_text": body.get("references_text"),
+                "change_reason": body.get("change_reason"),
+                "created_by": body.get("created_by") or {"id": 1, "display_name": DISPLAY_NAME},
+                "created_at": body.get("created_at") or f"2026-12-08T10:0{number}:00Z",
+                "superseded_at": None if current else f"2026-12-08T10:0{number + 1}:00Z",
+            }
+        )
+    return {
+        "resolution_id": 12,
+        "ticket_id": ticket_id,
+        "provenance": "technician_confirmed",
+        "validation_status": "technician_confirmed",
+        "current_version_no": len(bodies),
+        "versions": list(reversed(versions)),
+    }
+
+
 def error_response(status: int, code: str, message: str) -> httpx.Response:
     return httpx.Response(status, json={"error": {"code": code, "message": message, "details": []}})
 
@@ -434,6 +463,12 @@ class FakeApi:
         self.analyze_handler: Callable[[httpx.Request], httpx.Response] | None = None
         # Respuesta de `POST /analyses/{id}/decision`; por defecto registra la decisión recibida.
         self.decision_handler: Callable[[httpx.Request], httpx.Response] | None = None
+        # Resoluciones confirmadas por ticket (api-rest §7) y estado de indexación devuelto.
+        self.confirmed: dict[int, dict[str, Any]] = {}
+        self.indexing_status = "disabled"
+        # Respuesta de `POST`/`PUT /tickets/{id}/resolution`; por defecto la registra.
+        self.resolution_handler: Callable[[httpx.Request], httpx.Response] | None = None
+        self.resolution_get_handler: Callable[[httpx.Request], httpx.Response] | None = None
 
     def client(self) -> ApiClient:
         return ApiClient(TEST_SETTINGS, transport=httpx.MockTransport(self.handle))
@@ -466,6 +501,8 @@ class FakeApi:
         if request.method == "GET" and path == "/tickets":
             return self._list(request)
         routed = self._analysis_route(request, path)
+        if routed is None:
+            routed = self._resolution_route(request, path)
         if routed is not None:
             return routed
         match = re.fullmatch(r"/tickets/(\d+)", path)
@@ -505,6 +542,53 @@ class FakeApi:
                 return error_response(404, "analysis_not_found", "El análisis no existe.")
             return httpx.Response(200, json=source[analysis_id])
         return None
+
+    def _resolution_route(self, request: httpx.Request, path: str) -> httpx.Response | None:
+        match = re.fullmatch(r"/tickets/(\d+)/resolution", path)
+        if match is None:
+            return None
+        ticket_id = int(match.group(1))
+        if ticket_id not in self.details:
+            return error_response(404, "ticket_not_found", "El ticket no existe.")
+        if request.method == "GET":
+            if self.resolution_get_handler is not None:
+                return self.resolution_get_handler(request)
+            if ticket_id not in self.confirmed:
+                return error_response(404, "resolution_not_found", "Sin resolución confirmada.")
+            return httpx.Response(200, json=self.confirmed[ticket_id])
+        if self.resolution_handler is not None:
+            return self.resolution_handler(request)
+        body = json.loads(request.content)
+        existing = self.confirmed.get(ticket_id)
+        if request.method == "POST":
+            if existing is not None:
+                return httpx.Response(
+                    409,
+                    json={
+                        "error": {
+                            "code": "confirmed_resolution_exists",
+                            "message": "El ticket ya tiene una resolución confirmada.",
+                            "details": [{"resolution_id": existing["resolution_id"]}],
+                        }
+                    },
+                )
+            self.confirmed[ticket_id] = confirmed_resolution_json(ticket_id, [body])
+            return self._written(ticket_id, 201)
+        if existing is None:
+            return error_response(404, "resolution_not_found", "Sin resolución confirmada.")
+        if body["expected_version_no"] != existing["current_version_no"]:
+            return error_response(409, "version_conflict", "La resolución ha cambiado.")
+        versions = [*reversed(existing["versions"]), body]
+        self.confirmed[ticket_id] = confirmed_resolution_json(ticket_id, versions)
+        return self._written(ticket_id, 200)
+
+    def _written(self, ticket_id: int, status: int) -> httpx.Response:
+        indexing = {"status": self.indexing_status, "eligible": True, "code": None}
+        if self.indexing_status == "pending":
+            indexing["code"] = "embedding_provider_unavailable"
+        return httpx.Response(
+            status, json={"resolution": self.confirmed[ticket_id], "indexing": indexing}
+        )
 
     def _decide(self, analysis_id: int, body: dict[str, Any]) -> httpx.Response:
         analysis = self.analyses.get(analysis_id)

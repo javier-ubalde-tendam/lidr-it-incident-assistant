@@ -10,9 +10,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from incident_assistant.bootstrap import AppDependencies
 from incident_assistant.db.models.tickets import Ticket
+from incident_assistant.resolutions.service import ResolutionDraft
+from incident_assistant.tickets.views import UserRef
+from tests.support.auth import create_user
 from tests.support.builders import (
     build_resolution,
     build_ticket,
@@ -119,7 +123,13 @@ def test_confirmed_resolution_is_distinct_and_listed_first(
     assert all(view.validation_status == IMPORTED_STATE for view in views[1:])
 
 
-def test_most_recently_confirmed_resolution_comes_first(
+# Adaptación autorizada A-01 (T039; 2026-12-02): el antiguo
+# `test_most_recently_confirmed_resolution_comes_first` sembraba dos resoluciones confirmadas
+# independientes en el mismo ticket, incompatible con FR-035 (una confirmada vigente por ticket; las
+# correcciones son versiones). Se sustituye solo esa expectativa por las tres pruebas siguientes.
+
+
+def test_a_second_independent_confirmed_resolution_is_rejected(
     deps: AppDependencies, db_engine: Any, tmp_path: Path
 ) -> None:
     import_json(deps, tmp_path, [build_ticket("INC-1")])
@@ -127,14 +137,73 @@ def test_most_recently_confirmed_resolution_comes_first(
         ticket = session.get(Ticket, ticket_id_of(db_engine, "INC-1"))
         assert ticket is not None
         seed_confirmed_resolution(session, ticket, solution_text="Primera confirmación")
+
+    with pytest.raises(IntegrityError), deps.session_factory.begin() as session:
+        ticket = session.get(Ticket, ticket_id_of(db_engine, "INC-1"))
+        assert ticket is not None
         seed_confirmed_resolution(session, ticket, solution_text="Segunda confirmación")
 
     views = resolutions_of(deps, db_engine, "INC-1").resolutions
+    assert [view.solution_text for view in views] == ["Primera confirmación"]
 
-    assert [view.solution_text for view in views] == [
-        "Segunda confirmación",
-        "Primera confirmación",
+
+def test_a_correction_is_the_current_confirmed_version_and_still_comes_first(
+    deps: AppDependencies, db_engine: Any, tmp_path: Path
+) -> None:
+    import_json(
+        deps,
+        tmp_path,
+        [build_ticket("INC-1", resolutions=[build_resolution("RES-A", solution="Importada A")])],
+    )
+    ticket_id = ticket_id_of(db_engine, "INC-1")
+    author = UserRef(create_user(deps), "Ana Técnica")
+    deps.resolution_service.register_confirmed(
+        ticket_id, ResolutionDraft("Primera confirmación"), author=author
+    )
+    deps.resolution_service.correct_confirmed(
+        ticket_id,
+        ResolutionDraft("Segunda confirmación"),
+        expected_version_no=1,
+        change_reason="Corrección del técnico",
+        author=author,
+    )
+
+    views = resolutions_of(deps, db_engine, "INC-1").resolutions
+
+    assert [(view.provenance, view.solution_text, view.version_no) for view in views] == [
+        ("technician_confirmed", "Segunda confirmación", 2),
+        ("imported", "Importada A", 1),
     ]
+    assert views[1].validation_status == IMPORTED_STATE
+
+
+def test_previous_confirmed_versions_remain_available_for_history_and_citations(
+    deps: AppDependencies, db_engine: Any, tmp_path: Path
+) -> None:
+    import_json(deps, tmp_path, [build_ticket("INC-1")])
+    ticket_id = ticket_id_of(db_engine, "INC-1")
+    author = UserRef(create_user(deps), "Ana Técnica")
+    written = deps.resolution_service.register_confirmed(
+        ticket_id, ResolutionDraft("Primera confirmación"), author=author
+    )
+    deps.resolution_service.correct_confirmed(
+        ticket_id,
+        ResolutionDraft("Segunda confirmación"),
+        expected_version_no=1,
+        change_reason="Corrección del técnico",
+        author=author,
+    )
+    resolution_id = written.resolution.resolution_id
+
+    history = deps.resolution_service.get_resolution_history(resolution_id)
+    first = deps.resolution_service.get_resolution_version(resolution_id, 1)
+
+    assert [(v.version_no, v.is_current, v.solution_text) for v in history] == [
+        (1, False, "Primera confirmación"),
+        (2, True, "Segunda confirmación"),
+    ]
+    assert first is not None and first.superseded_at is not None
+    assert first.solution_text == "Primera confirmación"
 
 
 def test_ticket_without_resolutions_reports_explicit_absence(

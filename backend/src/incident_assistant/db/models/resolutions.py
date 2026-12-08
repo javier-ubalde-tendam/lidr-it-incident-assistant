@@ -41,6 +41,11 @@ PROVENANCE_VALIDATION_CHECK = f"""(
     AND confirmed_at IS NOT NULL
 )"""
 
+# FR-035: como máximo una resolución confirmada por técnico por ticket (migración 0005); las
+# correcciones son nuevas versiones de esa misma resolución.
+ONE_CONFIRMED_INDEX = "uq_ticket_resolutions_one_confirmed"
+CHANGE_REASON_MAX_LENGTH = 500
+
 VERSION_CURRENT_CHECK = (
     "(is_current AND superseded_at IS NULL) OR (NOT is_current AND superseded_at IS NOT NULL)"
 )
@@ -67,6 +72,12 @@ class TicketResolution(Base):
             "source_ordinal",
             unique=True,
             postgresql_where=text("provenance = 'imported' AND external_id IS NULL"),
+        ),
+        Index(
+            ONE_CONFIRMED_INDEX,
+            "ticket_id",
+            unique=True,
+            postgresql_where=text("provenance = 'technician_confirmed'"),
         ),
     )
 
@@ -128,3 +139,10 @@ class TicketResolutionVersion(Base):
     superseded_by_job_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("ingestion_jobs.id", ondelete="RESTRICT")
     )
+    # Migración 0005 (feature 002): campos de las versiones técnicas; nulos en las importadas.
+    steps_text: Mapped[str | None] = mapped_column(Text)
+    references_text: Mapped[str | None] = mapped_column(Text)
+    created_by_user_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("users.id", ondelete="RESTRICT")
+    )
+    change_reason: Mapped[str | None] = mapped_column(String(CHANGE_REASON_MAX_LENGTH))

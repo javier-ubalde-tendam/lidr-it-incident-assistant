@@ -38,6 +38,7 @@ def test_the_detail_separates_original_data_resolutions_ai_results_and_human_dec
         "Resoluciones históricas",
         "Resultados de IA",
         "Decisión humana",
+        "Resolución confirmada por el técnico",
     ]
 
 
@@ -170,7 +171,7 @@ def test_resolution_details_are_listed_when_available_and_omitted_when_null() ->
 
     text = visible_text(app)
     assert "Root cause X" in text and "Restart" in text
-    assert "Referencias" not in text
+    assert "**Referencias**" not in text
     assert "None" not in text
 
 
@@ -185,8 +186,16 @@ def test_without_analysis_the_human_section_has_no_form_and_the_only_ai_action_i
 
     text = visible_text(app)
     assert "análisis automático" in text and "decisión humana" in text.lower()
-    assert {b.key for b in app.button} == {"detail_back", "logout", "analyze_ticket"}
-    assert not app.text_area and not app.chat_input
+    # La sección de resolución confirmada (I4, T043) es independiente del análisis: su alta está
+    # disponible siempre; la decisión de asignación sigue sin formulario.
+    assert {b.key for b in app.button} == {
+        "detail_back",
+        "logout",
+        "analyze_ticket",
+        "resolution_register_1",
+    }
+    assert not [t for t in app.text_area if str(t.key).startswith("decision_")]
+    assert not app.chat_input
 
 
 def test_a_missing_ticket_shows_the_backend_message_and_allows_going_back() -> None:

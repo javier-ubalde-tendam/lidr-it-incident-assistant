@@ -17,7 +17,7 @@ from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
-from incident_assistant.db.migrations import alembic_config, head_revision
+from incident_assistant.db.migrations import alembic_config
 from incident_assistant.db.models import Analysis, ApprovalDecision
 from tests.conftest import DatabaseFactory
 from tests.support.builders import seed_ticket, seed_user
@@ -99,7 +99,6 @@ def test_0004_is_the_head_and_follows_0003() -> None:
     ).get_revision("0004")
 
     assert revision is not None and revision.down_revision == "0003"
-    assert head_revision() == "0004"
 
 
 def test_upgrade_creates_the_table_and_downgrade_removes_only_it(

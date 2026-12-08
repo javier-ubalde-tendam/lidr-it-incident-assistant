@@ -27,7 +27,7 @@ from tests.support.analysis_api_seed import (
 )
 from tests.support.auth import API, bearer, create_user, error_body, login, make_client
 from tests.support.builders import seed_ticket
-from tests.support.route_whitelist import ROUTE_WHITELIST
+from tests.support.route_whitelist import INCREMENT_4, ROUTE_WHITELIST
 
 pytestmark = pytest.mark.req(
     "002:FR-008",
@@ -68,7 +68,8 @@ def test_incident_2_routes_are_whitelisted() -> None:
     assert ("GET", "/api/v1/tickets/{ticket_id}/analyses") in ROUTE_WHITELIST
     assert ("GET", "/api/v1/analyses/{analysis_id}") in ROUTE_WHITELIST
     assert ("GET", "/api/v1/analyses/{analysis_id}/trace") in ROUTE_WHITELIST
-    assert not any("resolution" in path for _, path in ROUTE_WHITELIST)
+    # Las rutas de resolución solo las añade el incremento 4 (api-rest.md §9).
+    assert {pair for pair in ROUTE_WHITELIST if "resolution" in pair[1]} == INCREMENT_4
 
 
 @pytest.mark.parametrize(

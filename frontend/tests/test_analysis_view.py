@@ -86,6 +86,7 @@ def test_ai_results_are_visibly_separated_from_the_original_data() -> None:
         "Resoluciones históricas",
         "Resultados de IA",
         "Decisión humana",
+        "Resolución confirmada por el técnico",
     ]
     assert "Triage" in text and "Investigador" in text
 

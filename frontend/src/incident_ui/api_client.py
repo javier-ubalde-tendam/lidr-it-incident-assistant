@@ -17,8 +17,10 @@ from incident_ui.models import (
     AnalysisSummary,
     AnalysisTrace,
     Catalog,
+    ConfirmedResolution,
     Decision,
     LoginResult,
+    ResolutionWrite,
     TicketDetail,
     TicketPage,
 )
@@ -182,6 +184,64 @@ class ApiClient:
         )
         return self._parse(response, Decision.parse)
 
+    def get_resolution(self, token: str, ticket_id: int) -> ConfirmedResolution | None:
+        """Resolución confirmada del ticket con su historial; `None` si aún no existe."""
+        try:
+            response = self._send("GET", f"/tickets/{ticket_id}/resolution", token=token)
+        except ApiError as exc:
+            if exc.code == "resolution_not_found":
+                return None
+            raise
+        return self._parse(response, ConfirmedResolution.parse)
+
+    def register_resolution(
+        self,
+        token: str,
+        ticket_id: int,
+        *,
+        solution_text: str,
+        diagnosis: str | None = None,
+        steps_text: str | None = None,
+        references_text: str | None = None,
+    ) -> ResolutionWrite:
+        """Alta de la resolución confirmada; el autor lo fija la API a partir del token."""
+        body = {
+            "solution_text": solution_text,
+            "diagnosis": diagnosis,
+            "steps_text": steps_text,
+            "references_text": references_text,
+        }
+        response = self._send(
+            "POST", f"/tickets/{ticket_id}/resolution", token=token, json_body=body
+        )
+        return self._parse(response, ResolutionWrite.parse)
+
+    def correct_resolution(
+        self,
+        token: str,
+        ticket_id: int,
+        *,
+        expected_version_no: int,
+        change_reason: str,
+        solution_text: str,
+        diagnosis: str | None = None,
+        steps_text: str | None = None,
+        references_text: str | None = None,
+    ) -> ResolutionWrite:
+        """Corrección: nueva versión sobre `expected_version_no` (409 si ya no es la vigente)."""
+        body = {
+            "expected_version_no": expected_version_no,
+            "change_reason": change_reason,
+            "solution_text": solution_text,
+            "diagnosis": diagnosis,
+            "steps_text": steps_text,
+            "references_text": references_text,
+        }
+        response = self._send(
+            "PUT", f"/tickets/{ticket_id}/resolution", token=token, json_body=body
+        )
+        return self._parse(response, ResolutionWrite.parse)
+
     def _send(
         self,
         method: str,
@@ -189,7 +249,7 @@ class ApiClient:
         *,
         token: str | None = None,
         params: Mapping[str, str] | None = None,
-        json_body: Mapping[str, str] | None = None,
+        json_body: Mapping[str, Any] | None = None,
         timeout: float | None = None,
     ) -> httpx.Response:
         headers = {"Accept": "application/json"}

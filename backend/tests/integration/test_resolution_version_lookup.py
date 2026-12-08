@@ -1,7 +1,8 @@
 """Lectura de una versión exacta de una resolución, vigente o histórica (T023; FR-021, KB-06).
 
 Garantiza la trazabilidad de las citas del Investigador: se muestra la versión citada aunque la
-vigente haya cambiado. Los campos que añadirá la migración 0005 permanecen en su valor por defecto.
+vigente haya cambiado. Desde la migración 0005 (T039) las vistas leen sus campos nuevos, que en
+las resoluciones importadas son nulos.
 """
 
 from datetime import UTC, datetime
@@ -177,17 +178,19 @@ def test_synthetic_origin_stays_recoverable_from_the_existing_mechanisms(
     assert historical.source_validation_status == "synthetic_unreviewed"
 
 
-def test_the_lookup_is_read_only_and_does_not_touch_columns_of_migration_0005(
+def test_the_lookup_is_read_only_and_reads_the_columns_of_migration_0005(
     deps: AppDependencies, seeded: Seeded
 ) -> None:
+    # T039: las vistas ampliadas en T023 pasan a rellenar los campos de 0005 (antes no se leían).
     with captured_sql(deps.engine) as statements:
-        deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
+        version = deps.resolution_service.get_resolution_version(seeded.resolution_id, 1)
 
     assert statements
     assert all(statement.lstrip().startswith("select") for statement in statements)
     sql = " ".join(statements)
     for column in ("steps_text", "references_text", "created_by_user_id", "change_reason"):
-        assert column not in sql
+        assert column in sql
+        assert version is not None and getattr(version, column) is None  # importada
 
 
 def test_the_resolution_content_and_provenance_are_not_modified(
