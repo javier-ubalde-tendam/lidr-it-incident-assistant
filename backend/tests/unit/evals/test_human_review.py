@@ -104,13 +104,18 @@ def test_agreement_uses_annotated_claims_and_reports_exclusions() -> None:
         "reviewer": "responsable",
         "reviewed_at": "2026-12-10",
         "claims": [
-            {"claim_id": "a", "human_verdict": "supported"},
-            {"claim_id": "b", "human_verdict": "not_supported"},
-            {"claim_id": "c", "human_verdict": None},  # sin anotar
-            {"claim_id": "d", "human_verdict": "supported"},  # el juez falló en d
+            {"case_id": "k", "claim_id": "a", "human_verdict": "supported"},
+            {"case_id": "k", "claim_id": "b", "human_verdict": "not_supported"},
+            {"case_id": "k", "claim_id": "c", "human_verdict": None},  # sin anotar
+            {"case_id": "k", "claim_id": "d", "human_verdict": "supported"},  # el juez falló en d
         ],
     }
-    judge = {"a": "supported", "b": "supported", "c": "supported", "d": None}
+    judge = {
+        ("k", "a"): "supported",
+        ("k", "b"): "supported",
+        ("k", "c"): "supported",
+        ("k", "d"): None,
+    }
 
     result = agreement(template, judge)
 
@@ -121,6 +126,22 @@ def test_agreement_uses_annotated_claims_and_reports_exclusions() -> None:
     assert result["seed"] == 3
 
 
+def test_agreement_keys_claims_by_case_because_claim_ids_repeat_across_scenarios() -> None:
+    template = {
+        "run_id": "r",
+        "claims": [
+            {"case_id": "std-001", "claim_id": "1:cause:0", "human_verdict": "supported"},
+            {"case_id": "kb-031", "claim_id": "1:cause:0", "human_verdict": "supported"},
+        ],
+    }
+    judge = {("std-001", "1:cause:0"): "not_supported", ("kb-031", "1:cause:0"): "supported"}
+
+    result = agreement(template, judge)
+
+    assert result["compared"] == 2
+    assert result["percent_agreement"] == 0.5
+
+
 def _report() -> dict[str, object]:
     return {
         "cases": [
@@ -128,7 +149,13 @@ def _report() -> dict[str, object]:
             {"case_id": "kb-031", "scenario": "kb_cycle", "analysis_id": 1},
             {"case_id": "std-002", "scenario": "main", "analysis_id": 2},
         ],
-        "judge": {"claims": [{"claim_id": "1:step:0", "case_id": "kb-031"}]},
+        "judge": {
+            "claims": [
+                {"claim_id": "1:step:0", "case_id": "kb-031"},
+                {"claim_id": "1:cause:0", "case_id": "std-001"},
+                {"claim_id": "1:cause:0", "case_id": "kb-031"},
+            ]
+        },
     }
 
 
@@ -141,7 +168,7 @@ def test_resolve_case_row_explicit_case_and_ambiguity() -> None:
     row, _ = resolve_case_row(_report(), "1:cause:0", "std-001")
     assert row is not None and row["scenario"] == "main"
     row, problem = resolve_case_row(_report(), "1:cause:0")
-    assert row is None and problem is not None and "std-001, kb-031" in problem
+    assert row is None and problem is not None and "kb-031, std-001" in problem
     row, _ = resolve_case_row(_report(), "2:step:0")
     assert row is not None and row["case_id"] == "std-002"
     row, problem = resolve_case_row(_report(), "9:step:0")

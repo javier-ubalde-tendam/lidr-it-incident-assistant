@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "dataset": {
+    "id": "synthetic-v2",
+    "version": "2.0.0"
+  },
+  "mode": "formal",
+  "composition": {
+    "standard": 15,
+    "no_results": 4,
+    "insufficient_relevance": 3,
+    "relevant_without_resolutions": 3,
+    "injection": 3,
+    "search_failed": 2,
+    "kb_cycle": 13
+  },
+  "sha256": {
+    "corpus.json": "4b248e1186771265f6ad1018f0c0a9a2af969650ee6cf6342c74b63aef14225a",
+    "queries.json": "32a62f756e2af8ffa35edb2a36ef917bbb9fa0877803dddae0460517611f0704",
+    "scenarios.json": "a1886ba0b2bca3afa28ebdab536a2237c7ab9aa10a3d05479d455b79f0889b92",
+    "cases.jsonl": "4ef8cc510262cd1ed32221ae2132855456507247ea8efd118edc07f9db310f9d"
+  },
+  "labels_human_reviewed": true,
+  "problems": []
+}

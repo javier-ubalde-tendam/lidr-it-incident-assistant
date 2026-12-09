@@ -1,0 +1,5 @@
+# Solo para las ejecuciones autorizadas de -m provider: propaga la clave desde .env sin mostrarla.
+services:
+  test:
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}

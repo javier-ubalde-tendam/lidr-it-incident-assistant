@@ -68,7 +68,7 @@ def _allocation(strata: Mapping[str, int], size: int) -> dict[str, int]:
 
 
 def stratified_sample(claims: Sequence[PopulationClaim], seed: int) -> list[PopulationClaim]:
-    ordered = sorted(claims, key=lambda c: c.claim_id)
+    ordered = sorted(claims, key=lambda c: (c.case_id, c.claim_id))
     size = sample_size(len(ordered))
     if size >= len(ordered):
         return ordered
@@ -80,7 +80,7 @@ def stratified_sample(claims: Sequence[PopulationClaim], seed: int) -> list[Popu
     chosen: list[PopulationClaim] = []
     for key in sorted(groups):
         chosen.extend(rng.sample(groups[key], allocation[key]))
-    return sorted(chosen, key=lambda c: c.claim_id)
+    return sorted(chosen, key=lambda c: (c.case_id, c.claim_id))
 
 
 def build_template(
@@ -140,13 +140,15 @@ def cohen_kappa(judge: Sequence[str], human: Sequence[str]) -> float | None:
 
 
 def agreement(
-    template: Mapping[str, Any], judge_verdicts: Mapping[str, str | None]
+    template: Mapping[str, Any], judge_verdicts: Mapping[tuple[str, str], str | None]
 ) -> dict[str, Any]:
     pairs: list[tuple[str, str]] = []
     excluded = {"not_annotated": 0, "judge_without_verdict": 0}
     for claim in template.get("claims") or []:
         human = claim.get("human_verdict")
-        judge = judge_verdicts.get(str(claim.get("claim_id")))
+        # `claim_id` se repite entre escenarios (cada BD numera sus análisis desde 1): la clave
+        # de una afirmación es (case_id, claim_id).
+        judge = judge_verdicts.get((str(claim.get("case_id")), str(claim.get("claim_id"))))
         if human not in VERDICTS:
             excluded["not_annotated"] += 1
         elif judge not in VERDICTS:
@@ -182,10 +184,10 @@ def _load(path: Path) -> dict[str, Any]:
     return data
 
 
-def _judge_verdicts(report: Mapping[str, Any]) -> dict[str, str | None]:
+def _judge_verdicts(report: Mapping[str, Any]) -> dict[tuple[str, str], str | None]:
     judge = (report.get("metrics") or {}).get("groundedness") or {}
     claims = (report.get("judge") or {}).get("claims") or judge.get("claims") or []
-    return {str(c["claim_id"]): c.get("verdict") for c in claims}
+    return {(str(c.get("case_id")), str(c["claim_id"])): c.get("verdict") for c in claims}
 
 
 def resolve_case_row(
@@ -197,7 +199,10 @@ def resolve_case_row(
     rows = [c for c in report.get("cases") or [] if c.get("analysis_id") == analysis_id]
     if case_id is None:
         judged = (report.get("judge") or {}).get("claims") or []
-        case_id = next((c.get("case_id") for c in judged if c.get("claim_id") == claim_id), None)
+        owners = sorted({str(c.get("case_id")) for c in judged if c.get("claim_id") == claim_id})
+        if len(owners) > 1:
+            return None, f"claim_id ambiguo entre escenarios; indica --case ({', '.join(owners)})."
+        case_id = owners[0] if owners else None
     if case_id is not None:
         rows = [c for c in rows if c.get("case_id") == case_id]
     if len(rows) == 1:
