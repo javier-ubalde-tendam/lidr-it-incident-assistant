@@ -9,6 +9,7 @@ from evals.assistant.human_review import (
     agreement,
     build_template,
     cohen_kappa,
+    resolve_case_row,
     sample_size,
     stratified_sample,
     write_template,
@@ -118,3 +119,30 @@ def test_agreement_uses_annotated_claims_and_reports_exclusions() -> None:
     assert result["percent_agreement"] == 0.5
     assert result["reviewer"] == "responsable"
     assert result["seed"] == 3
+
+
+def _report() -> dict[str, object]:
+    return {
+        "cases": [
+            {"case_id": "std-001", "scenario": "main", "analysis_id": 1},
+            {"case_id": "kb-031", "scenario": "kb_cycle", "analysis_id": 1},
+            {"case_id": "std-002", "scenario": "main", "analysis_id": 2},
+        ],
+        "judge": {"claims": [{"claim_id": "1:step:0", "case_id": "kb-031"}]},
+    }
+
+
+def test_resolve_case_row_uses_judged_case_when_analysis_id_repeats() -> None:
+    row, problem = resolve_case_row(_report(), "1:step:0")
+    assert problem is None and row is not None and row["case_id"] == "kb-031"
+
+
+def test_resolve_case_row_explicit_case_and_ambiguity() -> None:
+    row, _ = resolve_case_row(_report(), "1:cause:0", "std-001")
+    assert row is not None and row["scenario"] == "main"
+    row, problem = resolve_case_row(_report(), "1:cause:0")
+    assert row is None and problem is not None and "std-001, kb-031" in problem
+    row, _ = resolve_case_row(_report(), "2:step:0")
+    assert row is not None and row["case_id"] == "std-002"
+    row, problem = resolve_case_row(_report(), "9:step:0")
+    assert row is None and problem is not None

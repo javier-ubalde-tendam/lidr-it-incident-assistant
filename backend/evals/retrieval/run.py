@@ -159,6 +159,7 @@ def run(
 def t135_metadata(record: dict[str, Any]) -> dict[str, Any]:
     """Metadatos exigidos por T135 de 001 y equivalencia de rutas documentada."""
     config = record["config"]
+    base = f"evals/datasets/{record['dataset']['id']}"
     return {
         "embedding_model": config["embedding_model"],
         "embedding_dimensions": config["embedding_dimensions"],
@@ -166,10 +167,8 @@ def t135_metadata(record: dict[str, Any]) -> dict[str, Any]:
         "dataset_sha256": record["dataset"]["sha256"],
         "git_commit": record["system"]["git_commit"],
         "path_equivalence": {
-            "evals/retrieval/corpus.json": "evals/datasets/synthetic-v1/corpus.json",
-            "evals/retrieval/queries.jsonl": (
-                "evals/datasets/synthetic-v1/queries.json + cases.jsonl"
-            ),
+            "evals/retrieval/corpus.json": f"{base}/corpus.json",
+            "evals/retrieval/queries.jsonl": f"{base}/queries.json + cases.jsonl",
             "evals/retrieval/run_retrieval_eval.py": "python -m evals.retrieval.run",
         },
     }

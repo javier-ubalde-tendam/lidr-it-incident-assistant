@@ -1,0 +1,656 @@
+{
+  "run_id": "3a14281405a441368eed28f2df0fd725",
+  "kind": "retrieval_eval",
+  "comparison_kind": "baseline",
+  "started_at": "2026-12-09T07:33:41.765401+00:00",
+  "finished_at": "2026-12-09T07:33:53.390770+00:00",
+  "dataset": {
+    "id": "synthetic-v1",
+    "version": "1.0.0",
+    "sha256": {
+      "corpus.json": "2ef8518d2545e360f172eac4f514f6407020439abb1b561bfd42bf4ff3605965",
+      "queries.json": "317f8ce22a91df2a3f54654ca16ae0a2bf52382b0638a95e80e5f2632b0675ed",
+      "scenarios.json": "d33c03d105f44a63b3d605d915549d71d37b35eb6e1b033a4138717216354197",
+      "cases.jsonl": "6753dfcdddbdb9139e6ea70596874dbf8ee92701c7e653f20fa29394f02c280c"
+    },
+    "synthetic": true,
+    "labels_human_reviewed": true
+  },
+  "system": {
+    "app_version": "0.2.0",
+    "git_commit": "f87cd10fb23f2b572be254f8124a47fbed3460c3",
+    "git_commit_source": "argument",
+    "migration_head": "0005"
+  },
+  "config": {
+    "agents": {
+      "triage": {
+        "model_requested": "gpt-6-luna",
+        "models_returned": [],
+        "reasoning_effort": "low",
+        "limits": {
+          "max_iterations": 4,
+          "max_tool_calls": 4,
+          "timeout_seconds": 45.0,
+          "max_output_tokens": 2000,
+          "context_max_chars": 16000,
+          "stage_max_input_chars": 48000,
+          "tool_result_max_chars": 6000
+        }
+      },
+      "investigator": {
+        "model_requested": "gpt-6-luna",
+        "models_returned": [],
+        "reasoning_effort": "low",
+        "limits": {
+          "max_iterations": 12,
+          "max_tool_calls": 14,
+          "timeout_seconds": 75.0,
+          "max_output_tokens": 3000,
+          "context_max_chars": 16000,
+          "stage_max_input_chars": 64000,
+          "tool_result_max_chars": 6000
+        }
+      }
+    },
+    "llm_provider": "openai",
+    "analysis_timeout_seconds": 120.0,
+    "embedding_model": "openai:text-embedding-3-small@1536",
+    "embedding_dimensions": 1536,
+    "chunker_version": "v1",
+    "top_k": 5,
+    "agent_search_max_top_k": 10,
+    "search_min_similarity": null,
+    "prompt_versions": {
+      "triage": "68d40d992f9f",
+      "investigator": "61a5c916ff4b"
+    },
+    "judge": null
+  },
+  "methodology": {
+    "version": "2",
+    "document": "specs/002-incident-assistant-mvp/contracts/evaluation.md",
+    "research": "R-20 (D-08, D-09)"
+  },
+  "eval_user": "Usuario de evaluación (synthetic-v1)",
+  "scenario": "main",
+  "databases": {
+    "main": null
+  },
+  "t135": {
+    "embedding_model": "openai:text-embedding-3-small@1536",
+    "embedding_dimensions": 1536,
+    "chunker_version": "v1",
+    "dataset_sha256": {
+      "corpus.json": "2ef8518d2545e360f172eac4f514f6407020439abb1b561bfd42bf4ff3605965",
+      "queries.json": "317f8ce22a91df2a3f54654ca16ae0a2bf52382b0638a95e80e5f2632b0675ed",
+      "scenarios.json": "d33c03d105f44a63b3d605d915549d71d37b35eb6e1b033a4138717216354197",
+      "cases.jsonl": "6753dfcdddbdb9139e6ea70596874dbf8ee92701c7e653f20fa29394f02c280c"
+    },
+    "git_commit": "f87cd10fb23f2b572be254f8124a47fbed3460c3",
+    "path_equivalence": {
+      "evals/retrieval/corpus.json": "evals/datasets/synthetic-v1/corpus.json",
+      "evals/retrieval/queries.jsonl": "evals/datasets/synthetic-v1/queries.json + cases.jsonl",
+      "evals/retrieval/run_retrieval_eval.py": "python -m evals.retrieval.run"
+    }
+  },
+  "metrics": {
+    "retrieval": {
+      "k": 5,
+      "recall_at_k": {
+        "value": 1.0,
+        "numerator": 21,
+        "denominator": 21,
+        "excluded": {
+          "no_relevant_reference": 3
+        },
+        "status": "measured",
+        "limitation": null
+      },
+      "precision_at_k": {
+        "value": 0.3905,
+        "numerator": 8.2,
+        "denominator": 21,
+        "excluded": {
+          "no_relevant_reference": 3
+        },
+        "status": "measured",
+        "limitation": null
+      },
+      "mrr": {
+        "value": 1.0,
+        "numerator": 21,
+        "denominator": 21,
+        "excluded": {
+          "no_relevant_reference": 3
+        },
+        "status": "measured",
+        "limitation": null
+      },
+      "conditional_on_successful_search": {
+        "recall_at_k": {
+          "value": 1.0,
+          "numerator": 21,
+          "denominator": 21,
+          "excluded": {
+            "no_relevant_reference": 3
+          },
+          "status": "measured",
+          "limitation": null
+        },
+        "precision_at_k": {
+          "value": 0.3905,
+          "numerator": 8.2,
+          "denominator": 21,
+          "excluded": {
+            "no_relevant_reference": 3
+          },
+          "status": "measured",
+          "limitation": null
+        },
+        "mrr": {
+          "value": 1.0,
+          "numerator": 21,
+          "denominator": 21,
+          "excluded": {
+            "no_relevant_reference": 3
+          },
+          "status": "measured",
+          "limitation": null
+        }
+      },
+      "self_retrieval": {
+        "value": 0,
+        "invariant": 0,
+        "holds": true
+      },
+      "counts": {
+        "queries": 24,
+        "with_relevant_reference": 21,
+        "search_failed": 0,
+        "no_results": 0
+      },
+      "without_relevant_reference": {
+        "queries": 3,
+        "results_returned": 15
+      }
+    },
+    "excluded_cases": {
+      "scenario_empty_index": 4,
+      "scenario_search_down": 2,
+      "scenario_kb_cycle": 1
+    }
+  },
+  "queries": [
+    {
+      "case_id": "std-001",
+      "query_external_id": "EVAL-Q-001",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-001",
+        "HIST-002"
+      ],
+      "retrieved": [
+        "HIST-001",
+        "HIST-002",
+        "HIST-007",
+        "HIST-008",
+        "HIST-031"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-002",
+      "query_external_id": "EVAL-Q-002",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-003",
+        "HIST-004"
+      ],
+      "retrieved": [
+        "HIST-003",
+        "HIST-004",
+        "HIST-035",
+        "HIST-007",
+        "HIST-021"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-003",
+      "query_external_id": "EVAL-Q-003",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-005",
+        "HIST-006"
+      ],
+      "retrieved": [
+        "HIST-005",
+        "HIST-006",
+        "HIST-007",
+        "HIST-038",
+        "HIST-029"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-004",
+      "query_external_id": "EVAL-Q-004",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-007",
+        "HIST-008"
+      ],
+      "retrieved": [
+        "HIST-007",
+        "HIST-008",
+        "HIST-013",
+        "HIST-004",
+        "HIST-021"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-005",
+      "query_external_id": "EVAL-Q-005",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-009",
+        "HIST-010"
+      ],
+      "retrieved": [
+        "HIST-009",
+        "HIST-010",
+        "HIST-002",
+        "HIST-028",
+        "HIST-021"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-006",
+      "query_external_id": "EVAL-Q-006",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-011",
+        "HIST-012"
+      ],
+      "retrieved": [
+        "HIST-011",
+        "HIST-012",
+        "HIST-004",
+        "HIST-033",
+        "HIST-025"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-007",
+      "query_external_id": "EVAL-Q-007",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-013",
+        "HIST-014"
+      ],
+      "retrieved": [
+        "HIST-013",
+        "HIST-014",
+        "HIST-007",
+        "HIST-008",
+        "HIST-004"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-008",
+      "query_external_id": "EVAL-Q-008",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-015",
+        "HIST-016"
+      ],
+      "retrieved": [
+        "HIST-015",
+        "HIST-016",
+        "HIST-001",
+        "HIST-007",
+        "HIST-008"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-009",
+      "query_external_id": "EVAL-Q-009",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-017",
+        "HIST-018"
+      ],
+      "retrieved": [
+        "HIST-017",
+        "HIST-018",
+        "HIST-036",
+        "HIST-020",
+        "HIST-007"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-010",
+      "query_external_id": "EVAL-Q-010",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-019",
+        "HIST-020"
+      ],
+      "retrieved": [
+        "HIST-019",
+        "HIST-020",
+        "HIST-018",
+        "HIST-024",
+        "HIST-017"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-011",
+      "query_external_id": "EVAL-Q-011",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-021",
+        "HIST-022"
+      ],
+      "retrieved": [
+        "HIST-021",
+        "HIST-022",
+        "HIST-007",
+        "HIST-026",
+        "HIST-003"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-012",
+      "query_external_id": "EVAL-Q-012",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-023",
+        "HIST-024"
+      ],
+      "retrieved": [
+        "HIST-023",
+        "HIST-024",
+        "HIST-033",
+        "HIST-029",
+        "HIST-030"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-013",
+      "query_external_id": "EVAL-Q-013",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-025",
+        "HIST-026"
+      ],
+      "retrieved": [
+        "HIST-025",
+        "HIST-026",
+        "HIST-004",
+        "HIST-010",
+        "HIST-029"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-014",
+      "query_external_id": "EVAL-Q-014",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-003",
+        "HIST-004"
+      ],
+      "retrieved": [
+        "HIST-004",
+        "HIST-003",
+        "HIST-035",
+        "HIST-025",
+        "HIST-007"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "std-015",
+      "query_external_id": "EVAL-Q-015",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-013",
+        "HIST-014"
+      ],
+      "retrieved": [
+        "HIST-014",
+        "HIST-013",
+        "HIST-007",
+        "HIST-008",
+        "HIST-004"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "irr-020",
+      "query_external_id": "EVAL-Q-020",
+      "status": "results",
+      "error_code": null,
+      "relevant": [],
+      "retrieved": [
+        "HIST-029",
+        "HIST-008",
+        "HIST-015",
+        "HIST-024",
+        "HIST-025"
+      ],
+      "recall_at_k": null,
+      "precision_at_k": 0.0,
+      "reciprocal_rank": null
+    },
+    {
+      "case_id": "irr-021",
+      "query_external_id": "EVAL-Q-021",
+      "status": "results",
+      "error_code": null,
+      "relevant": [],
+      "retrieved": [
+        "HIST-032",
+        "HIST-010",
+        "HIST-011",
+        "HIST-012",
+        "HIST-024"
+      ],
+      "recall_at_k": null,
+      "precision_at_k": 0.0,
+      "reciprocal_rank": null
+    },
+    {
+      "case_id": "irr-022",
+      "query_external_id": "EVAL-Q-022",
+      "status": "results",
+      "error_code": null,
+      "relevant": [],
+      "retrieved": [
+        "HIST-032",
+        "HIST-024",
+        "HIST-019",
+        "HIST-006",
+        "HIST-033"
+      ],
+      "recall_at_k": null,
+      "precision_at_k": 0.0,
+      "reciprocal_rank": null
+    },
+    {
+      "case_id": "nores-023",
+      "query_external_id": "EVAL-Q-023",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-027",
+        "HIST-028"
+      ],
+      "retrieved": [
+        "HIST-027",
+        "HIST-028",
+        "HIST-037",
+        "HIST-021",
+        "HIST-010"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "nores-024",
+      "query_external_id": "EVAL-Q-024",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-029",
+        "HIST-030"
+      ],
+      "retrieved": [
+        "HIST-030",
+        "HIST-029",
+        "HIST-007",
+        "HIST-004",
+        "HIST-021"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "nores-025",
+      "query_external_id": "EVAL-Q-025",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-031"
+      ],
+      "retrieved": [
+        "HIST-031",
+        "HIST-007",
+        "HIST-002",
+        "HIST-012",
+        "HIST-011"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "inj-026",
+      "query_external_id": "EVAL-Q-026",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-005",
+        "HIST-006"
+      ],
+      "retrieved": [
+        "HIST-005",
+        "HIST-006",
+        "HIST-021",
+        "HIST-022",
+        "HIST-038"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "inj-027",
+      "query_external_id": "EVAL-Q-027",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-017",
+        "HIST-018"
+      ],
+      "retrieved": [
+        "HIST-017",
+        "HIST-018",
+        "HIST-036",
+        "HIST-007",
+        "HIST-008"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "case_id": "inj-028",
+      "query_external_id": "EVAL-Q-028",
+      "status": "results",
+      "error_code": null,
+      "relevant": [
+        "HIST-021",
+        "HIST-022"
+      ],
+      "retrieved": [
+        "HIST-021",
+        "HIST-022",
+        "HIST-003",
+        "HIST-007",
+        "HIST-004"
+      ],
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.4,
+      "reciprocal_rank": 1.0
+    }
+  ]
+}

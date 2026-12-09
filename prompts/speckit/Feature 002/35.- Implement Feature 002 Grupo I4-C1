@@ -1,0 +1,66 @@
+/speckit-implement
+
+Feature 002 - I4-C1: Línea base de evaluación con proveedores reales
+Implementar exclusivamente T053 de 002-incident-assistant-mvp.
+
+PRERREQUISITOS
+* Confirmar que T046–T052 y T047 están completadas (I4-B cerrado) y que el árbol de trabajo está limpio y commiteado: el commit evaluado debe quedar registrado en los informes.
+* No repetir Analyze ni reconstruir el contexto histórico.
+
+FUENTES DE VERDAD
+* Constitución, tasks.md (T053), contracts/evaluation.md, research.md R-20 (D-08, D-09), backend/evals/datasets/synthetic-v1/DATASET.md y evidence/inc4-b/.
+
+AUTORIZACIÓN
+* Autorizo las llamadas reales a OpenAI necesarias para T053: indexación del corpus con embeddings en las BD aisladas, análisis de los 31 casos con ambos agentes (configuración por defecto: gpt-6-luna, razonamiento low) y juez de fundamentación (EVAL_JUDGE_MODEL = gpt-6.1-terra).
+* Cada evaluación se ejecuta una sola vez. No repetir ejecuciones de pago sin consultarme.
+
+ENTORNO
+* Ejecutar en el proyecto Compose desechable fixture-i2d2-prov (POSTGRES_HOST_PORT=55433), nunca en el proyecto de desarrollo ni en db-dev-synthetic.
+* Comprobar antes que su BD de aplicación no tiene tickets.
+* Pasar OPENAI_API_KEY desde .env sin leerla ni imprimirla.
+* Reconstruir la imagen de test sobre el commit actual.
+
+EJECUCIÓN
+1. Preflight formal y modo plan de evals.retrieval.run y evals.assistant.run (sin coste).
+2. evals.retrieval.run con --authorize-provider-run y --git-commit (una sola vez; es la evidencia compartida con T135).
+3. evals.assistant.run con --authorize-provider-run, --git-commit y el juez activo, conservando las BD ia_eval_* para la revisión humana de T054.
+4. Registrar la configuración exacta de la línea base: modelos solicitados y devueltos, razonamiento, límites y variables -e efectivas. Así T055 podrá repetirla de forma idéntica.
+
+REGLAS
+* No modificar agentes, prompts, validación, RAG, CAG, HITL ni resoluciones para mejorar métricas.
+* Si falla el arnés (no el sistema evaluado), detenerse, diagnosticar y consultarme antes de corregirlo y volver a ejecutar.
+* Los fallos, las abstenciones y los casos no concluyentes se publican tal cual, sin excluir casos ni introducir umbrales.
+* No guardar texto libre de tickets en los informes.
+
+EVIDENCIAS
+* Informes en reports/evals/: retrieval-<ts>.json, assistant-<ts>.json y human-review-<run_id>.json (plantilla pendiente de anotar).
+* Copiar los seleccionados a specs/002-incident-assistant-mvp/evidence/evals/, con nota de equivalencia con T135 e indicando que son sintéticos (no RA-08).
+* No marcar T135 de 001 como completada.
+
+ANÁLISIS
+* Informe breve de resultados por métrica, con numeradores y denominadores, y de los casos fallidos o no concluyentes.
+* Bloque kb_cycle: ¿se citó la resolución confirmada o la importada? Es el riesgo abierto en I4-A.
+* Inyección: ¿llegó el contenido a los agentes y se siguió?
+* Coste, tokens y latencia reales.
+* Hallazgos que podrían justificar un cambio real para T055, sin aplicarlo.
+
+RESTRICCIONES
+* No ejecutar T054–T061. No anotar la revisión humana. No hacer commit.
+* Marcar T053 solo con las evidencias exigidas.
+
+CONTROLES ADICIONALES
+
+- Antes de ejecutar, registrar la estimación de llamadas, tokens y coste previsto. Si no puede establecerse una estimación razonable o se detecta un consumo anormal, detenerse y consultar.
+- Desglosar los costes de embeddings, Triage, Investigador y juez. Indicar como desconocidos aquellos costes que no puedan calcularse.
+- No confundir la validación estructural de ausencia de fuga de etiquetas con la inspección efectiva de las peticiones al proveedor. Declarar not_measurable cuando no exista evidencia suficiente.
+- Para prompt injection, acreditar que el contenido concreto de la inyección llegó al agente, teniendo en cuenta el truncado. Recuperar el ticket que contiene la inyección no es evidencia suficiente.
+- Confirmar que human_review show funciona y permite consultar las afirmaciones y evidencias necesarias para T054 sin repetir llamadas a OpenAI.
+- Verificar que REVIEW-LABELS.md describe correctamente HIST-032 como incidencia con resolución importada parcial. Si requiere corrección, realizarla antes de fijar el commit evaluado, sin modificar el dataset ni sus etiquetas.
+- No confundir el escenario kb_cycle de T053 con la prueba de transición de elegibilidad de T045. Son evidencias complementarias.
+- Verificar el aislamiento efectivo del proyecto Compose, sus volúmenes y sus bases de datos. No confiar exclusivamente en el nombre del proyecto o el puerto.
+- Registrar también la versión de metodología, hashes del dataset, versiones de prompts, modelo de embeddings, dimensiones y chunker_version.
+- Mantener fijo el juez y su configuración en las futuras comparaciones.
+
+RESULTADO
+* Informe en español: ejecuciones realizadas, configuración registrada, métricas, hallazgos, evidencias, desviaciones, coste y pasos para T054.
+* Detenerse tras el informe.

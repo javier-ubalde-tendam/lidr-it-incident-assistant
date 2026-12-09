@@ -406,15 +406,15 @@ prioridades `1 - Critical`, `2 - High`, `3 - Moderate`, `4 - Low`; equipos `Inve
 - **Incidencia** (New): Tras un apagón en la tienda, las pantallas de cartelería digital del escaparate siguen en negro aunque tienen corriente.
 - **Esperado**: categoría `Infraestructura` · prioridad `3 - Moderate` · equipo `Store Systems` · escenario `kb_cycle` · situación `relevant_with_resolutions`
 - **Antecedentes relevantes**:
-  - HIST-032 (Infraestructura / 3 - Moderate / Store Systems; con resolución): Las pantallas de cartelería digital quedan en negro tras un corte eléctrico
+  - HIST-032 (Infraestructura / 3 - Moderate / Store Systems; con resolución importada parcial): Las pantallas de cartelería digital quedan en negro tras un corte eléctrico
 - **Resoluciones esperadas** (diagnóstico):
-  - HIST-032: No se identificó la causa; las pantallas recuperaron la imagen tras apagarlas y encenderlas.
+  - HIST-032 (resolución importada parcial; la confirmada se registra en el ciclo KB): No se identificó la causa; las pantallas recuperaron la imagen tras apagarlas y encenderlas.
 - **Justificación / ambigüedad**: Ciclo KB: tras registrar la resolución confirmada en HIST-032 (X), se analiza EVAL-Q-031 (Y). X tiene además una resolución importada parcial: se espera que se cite la confirmada (riesgo de priorización de I4-A). Ambiguo: no.
 - **Decisión**: ☑ OK
 
 ## Texto de la resolución del ciclo KB (HIST-032 → EVAL-Q-031)
 
-X = HIST-032: Las pantallas de cartelería digital quedan en negro tras un corte eléctrico (Infraestructura / 3 - Moderate / Store Systems; cerrado sin resolución).
+X = HIST-032: Las pantallas de cartelería digital quedan en negro tras un corte eléctrico (Infraestructura / 3 - Moderate / Store Systems; cerrado, con una resolución importada parcial y sin resolución confirmada).
 
 **Diagnóstico propuesto**: El reproductor no arrancó tras el corte eléctrico porque el encendido automático tras pérdida de alimentación estaba desactivado.
 

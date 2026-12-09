@@ -188,13 +188,33 @@ def _judge_verdicts(report: Mapping[str, Any]) -> dict[str, str | None]:
     return {str(c["claim_id"]): c.get("verdict") for c in claims}
 
 
-def show(report: Mapping[str, Any], claim_id: str) -> int:
+def resolve_case_row(
+    report: Mapping[str, Any], claim_id: str, case_id: str | None = None
+) -> tuple[Mapping[str, Any] | None, str | None]:
+    """Caso del `claim_id`; `analysis_id` se repite entre BD de escenarios, así que se desambigua
+    por `--case`, por el `case_id` registrado de la afirmación del juez o por unicidad."""
+    analysis_id = int(claim_id.split(":", 1)[0])
+    rows = [c for c in report.get("cases") or [] if c.get("analysis_id") == analysis_id]
+    if case_id is None:
+        judged = (report.get("judge") or {}).get("claims") or []
+        case_id = next((c.get("case_id") for c in judged if c.get("claim_id") == claim_id), None)
+    if case_id is not None:
+        rows = [c for c in rows if c.get("case_id") == case_id]
+    if len(rows) == 1:
+        return rows[0], None
+    if not rows:
+        return None, "Análisis o BD aislada no disponibles (¿se eliminó la BD de la ejecución?)."
+    names = ", ".join(str(c.get("case_id")) for c in rows)
+    return None, f"claim_id ambiguo entre escenarios; indica --case ({names})."
+
+
+def show(report: Mapping[str, Any], claim_id: str, case_id: str | None = None) -> int:
     """Muestra por consola la afirmación y sus evidencias desde la BD aislada conservada."""
     analysis_id = int(claim_id.split(":", 1)[0])
-    row = next((c for c in report.get("cases") or [] if c.get("analysis_id") == analysis_id), None)
+    row, problem = resolve_case_row(report, claim_id, case_id)
     database = (report.get("databases") or {}).get(row["scenario"]) if row else None
     if row is None or not database:
-        print("Análisis o BD aislada no disponibles (¿se eliminó la BD de la ejecución?).")
+        print(problem or "Análisis o BD aislada no disponibles.")
         return 1
     dataset = load_dataset(Path(str(report.get("dataset_path"))))
     case = next(c for c in dataset.cases() if c.case_id == row["case_id"])
@@ -240,6 +260,9 @@ def build_parser() -> argparse.ArgumentParser:
     show_cmd = sub.add_parser("show", help="Muestra una afirmación y sus evidencias (consola).")
     show_cmd.add_argument("--report", type=Path, required=True, help="assistant-<ts>.json")
     show_cmd.add_argument("--claim", required=True, help="claim_id de la plantilla.")
+    show_cmd.add_argument(
+        "--case", default=None, help="case_id (opcional; desambigua si el análisis se repite)."
+    )
     agree = sub.add_parser("agreement", help="Calcula el acuerdo juez-revisor.")
     agree.add_argument("--report", type=Path, required=True, help="assistant-<ts>.json")
     agree.add_argument("--review", type=Path, required=True, help="human-review-<run_id>.json")
@@ -254,7 +277,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return usage.code if isinstance(usage.code, int) else 2
     report = _load(args.report)
     if args.command == "show":
-        return show(report, args.claim)
+        return show(report, args.claim, args.case)
     result = agreement(_load(args.review), _judge_verdicts(report))
     result["computed_at"] = datetime.now(UTC).isoformat()
     args.out.mkdir(parents=True, exist_ok=True)

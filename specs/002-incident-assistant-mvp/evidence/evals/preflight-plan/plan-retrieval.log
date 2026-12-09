@@ -1,0 +1,27 @@
+{
+  "status": "plan",
+  "kind": "retrieval_eval",
+  "dataset": {
+    "id": "synthetic-v1",
+    "version": "1.0.0"
+  },
+  "composition": {
+    "standard": 15,
+    "no_results": 4,
+    "insufficient_relevance": 3,
+    "relevant_without_resolutions": 3,
+    "injection": 3,
+    "search_failed": 2,
+    "kb_cycle": 1
+  },
+  "labels_human_reviewed": true,
+  "provider_calls": 0,
+  "note": "Sin --authorize-provider-run no se crean bases ni se llama a proveedores.",
+  "scenario": "main",
+  "queries": 24,
+  "excluded": {
+    "scenario_empty_index": 4,
+    "scenario_search_down": 2,
+    "scenario_kb_cycle": 1
+  }
+}

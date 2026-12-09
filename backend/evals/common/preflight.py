@@ -61,6 +61,11 @@ D09_COMPOSITION: dict[str, int] = {
     "search_failed": 2,
     "kb_cycle": 1,
 }
+# synthetic-v2 conserva los 31 casos de v1 y añade 12 casos `kb_cycle` con resolución confirmada.
+COMPOSITIONS: dict[str, dict[str, int]] = {
+    "synthetic-v1": D09_COMPOSITION,
+    "synthetic-v2": {**D09_COMPOSITION, "kb_cycle": 13},
+}
 # Etiqueta principal ⇒ escenario y situación de evidencia exigidos.
 TAG_RULES: dict[str, tuple[str | None, str | None]] = {
     "standard": ("main", "relevant_with_resolutions"),
@@ -143,7 +148,8 @@ def check_dataset(dataset: Dataset) -> list[Problem]:
     problems += _check_scenarios(dataset, corpus)
     problems += _check_cases(dataset, corpus, queries)
     problems += _check_hashes(dataset)
-    if dataset.dataset_id == "synthetic-v1" and composition(dataset) != D09_COMPOSITION:
+    expected_composition = COMPOSITIONS.get(dataset.dataset_id)
+    if expected_composition is not None and composition(dataset) != expected_composition:
         problems.append(Problem("composition_mismatch", "cases.jsonl"))
     return problems
 
@@ -232,8 +238,13 @@ def _check_scenarios(dataset: Dataset, corpus: list[dict[str, Any]]) -> list[Pro
                 problems.append(Problem("empty_index_has_eligible", name))
         if name == "search_down" and scenario.get("agent_embeddings") != "unreachable":
             problems.append(Problem("search_down_reachable", name))
-        for write in scenario.get("writes") or []:
+        writes = scenario.get("writes") or []
+        for write in writes:
             problems += _check_write(name, write, corpus_ids)
+        targets = Counter(str(w.get("ticket_external_id")) for w in writes)
+        problems += [
+            Problem("duplicate_write_target", t) for t, n in sorted(targets.items()) if n > 1
+        ]
     return problems
 
 

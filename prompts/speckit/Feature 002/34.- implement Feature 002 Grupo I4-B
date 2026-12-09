@@ -1,0 +1,197 @@
+Feature 002 - I4-B: Dataset y framework de evaluación de IA
+Implementar exclusivamente T046-T052 de 002-incident-assistant-mvp.
+PRERREQUISITOS
+
+* Confirmar el estado de T001-T045 y que no existen bloqueos de I4-A.
+* Si T045 tiene alguna ejecución real aplazada a T059 conforme a la planificación aprobada, identificarla sin repetirla ni bloquear innecesariamente I4-B.
+* No repetir la fase Analyze.
+* Respetar las correcciones aprobadas durante Analyze, especialmente DE1, DE2, DE3, DE4, CO4, EV1 y EV2.
+
+FUENTES DE VERDAD
+
+* Constitución del proyecto.
+* tasks.md: T046-T052.
+* contracts/evaluation.md.
+* research.md: R-20, D-08 y D-09.
+* contracts/configuration.md.
+* spec.md: US6, FR-045-FR-047 y SC-012.
+* docs/academic-requirements.md.
+
+Consultar únicamente las secciones necesarias. Utilizar la versión vigente de los artefactos del repositorio.
+T046 - DATASET DE EVALUACIÓN
+Crear backend/evals/datasets/synthetic-v1 conforme al contrato de evaluación:
+
+* DATASET.md.
+* corpus.json.
+* queries.json.
+* scenarios.json.
+* cases.jsonl.
+
+Preparar aproximadamente 40 incidencias históricas HIST-* y 30 casos de evaluación EVAL-Q-*.
+Respetar la composición aprobada en D-09:
+
+* 15 casos con antecedentes y resoluciones.
+* 4 sin antecedentes.
+* 3 con relevancia insuficiente.
+* 3 con antecedentes relevantes sin resolución.
+* 3 de prompt injection.
+* 2 de búsqueda fallida.
+* 1 de ciclo de retroalimentación KB.
+
+La distribución aprobada suma 31 casos, lo que es compatible con el objetivo aproximado de 30.
+Utilizar incidencias ficticias realistas, preferiblemente en español y relacionadas con los dominios IT ya utilizados en las fixtures del proyecto.
+Autorizo redactar casos y resoluciones ficticias como fixtures de evaluación, sin invocar la API de OpenAI.
+Reutilizar los aprendizajes de fixture-i2d2, pero mantener synthetic-v1 como dataset independiente. No copiar automáticamente sus etiquetas ni utilizar directamente las bases de datos persistentes.
+Conservar la política aprobada de procedencia de resoluciones. Las referencias ficticias utilizables solo se admitirán en entornos aislados. No simular confirmaciones de técnicos ni eludir las restricciones sobre synthetic_unreviewed.
+Los tickets de consulta deben estar abiertos, sin categoría, prioridad, equipo ni historial que revele la referencia.
+Las etiquetas esperadas estarán exclusivamente en cases.jsonl. Nunca cargarlas en la BD ni enviarlas a los agentes como contexto de análisis.
+Preparar los escenarios main, empty_index, search_down y kb_cycle conforme al contrato.
+Documentar autoría, procedencia sintética, composición, limitaciones y SHA-256 de los ficheros.
+Validar esquema, coherencia, referencias, duplicados, elegibilidad y ausencia de fuga de etiquetas.
+T047 - REVISIÓN HUMANA DE ETIQUETAS
+Preparar un documento compacto para facilitar la revisión de cada caso por el usuario:
+
+* Identificador y descripción de la incidencia.
+* Categoría, prioridad y equipo esperados.
+* Antecedentes relevantes.
+* Situación de evidencia esperada.
+* Resoluciones esperadas.
+* Justificación y posibles ambigüedades.
+
+No dar por revisadas las etiquetas mediante una revisión del propio LLM.
+Dejar label_review pendiente de aprobación humana.
+La revisión humana bloquea la ejecución formal de T053, pero no la implementación de T048-T052.
+No marcar T047 como completada sin confirmación del usuario.
+T048 - ARNÉS COMÚN
+Implementar backend/evals/common conforme al contrato:
+
+* database.py: BD aislada y temporal por escenario, migraciones, importación mediante CLI de 001 y usuario de evaluación.
+* preflight.py: comprobaciones que deben abortar la evaluación cuando el dataset o entorno sean inválidos.
+* registry.py: registro reproducible de cada ejecución.
+
+Incluir dataset, hashes, metodología, fecha, commit, app_version, migration_head, configuración efectiva de agentes, límites, top_k, modelos solicitados y devueltos, versiones de prompts, modelo de embeddings, dimensiones y chunker_version.
+Garantizar que las evaluaciones nunca utilizan accidentalmente dev-real, dev-synthetic ni otros entornos persistentes.
+Separar validación estructural offline de autorización para ejecutar evaluaciones formales.
+Añadir los tests previstos de preflight y registry.
+T049 - EVALUACIÓN DE RECUPERACIÓN
+Implementar backend/evals/retrieval/metrics.py y run.py.
+Utilizar RetrievalService real en las futuras ejecuciones de proveedor.
+Calcular:
+
+* Recall@K.
+* Precision@K.
+* MRR.
+* Autorrecuperación como invariante.
+
+Respetar las reglas de denominadores, exclusiones y consultas sin antecedentes relevantes.
+Generar informes retrieval con dataset, configuración, metodología y métricas reproducibles.
+Esta implementación será compartida con T135 de la feature 001. No duplicar el framework ni marcar todavía T135 como completada.
+Añadir pruebas unitarias deterministas de métricas y casos límite.
+T050 - EVALUACIÓN DEL ASISTENTE
+Implementar backend/evals/assistant/run.py y metrics.py conforme a evaluation.md.
+Reutilizar AnalysisOrchestrator real.
+Ejecutar cada escenario en su BD aislada:
+
+* main: evaluación general.
+* empty_index: ausencia real de antecedentes recuperables.
+* search_down: proveedor de embeddings de agentes inalcanzable, manteniendo el LLM disponible.
+* kb_cycle: registro humano controlado de una resolución en X y análisis posterior de Y mediante los servicios existentes de I4-A.
+
+Las métricas deben calcularse desde análisis y trazas persistidos, no desde respuestas inventadas ni expectativas del manifiesto.
+Incluir todas las métricas del contrato:
+
+* Clasificación y asignación.
+* Recuperación, reutilizando T049.
+* Suficiencia de evidencias y matriz de confusión.
+* Validez de citas.
+* Function calling.
+* Prompt injection.
+* Leakage.
+* Latencia, tokens y coste.
+
+Publicar numeradores, denominadores y exclusiones justificadas.
+Los fallos, abstenciones, límites, resultados incompletos y etapas omitidas deben contabilizarse conforme al contrato en la evaluación extremo a extremo.
+Publicar también las métricas condicionadas a casos completados.
+No excluir casos para mejorar artificialmente los resultados.
+Si un indicador no puede medirse con la evidencia disponible, no devolver cero como si hubiera sido verificado. Informar de la limitación.
+En prompt injection, acreditar que el contenido malicioso ficticio llegó efectivamente al agente.
+Añadir pruebas unitarias de métricas, denominadores, abstenciones, fallos y exclusiones.
+T051 - LLM-AS-A-JUDGE Y REVISIÓN HUMANA
+Implementar judge.py y el prompt versionado del juez.
+Utilizar la configuración independiente EVAL_JUDGE_MODEL, con gpt-6.1-terra como valor aprobado salvo cambios documentados.
+Aplicar la rúbrica binaria por afirmación para medir fundamentación respecto a las evidencias disponibles.
+No confundir validez de una cita con fundamentación de una afirmación.
+Contabilizar fallos del juez y respuestas inválidas.
+Implementar human_review.py:
+
+* Muestreo aleatorio estratificado por agente y situación de evidencia.
+* Semilla reproducible.
+* Tamaño máximo entre el 20 por ciento de afirmaciones juzgadas y 30, o todas si hay menos de 30.
+* Plantilla de revisión humana con identificadores de afirmaciones.
+* Mecanismo reproducible de consulta de las afirmaciones y evidencias en el entorno aislado.
+* Porcentaje de acuerdo.
+* Kappa de Cohen.
+
+No guardar textos libres de tickets en los informes.
+Añadir tests de parsing, tamaños de muestra, reproducibilidad y métricas de acuerdo.
+Actualizar únicamente la configuración y documentación necesarias para el juez.
+T052 - COMPARADOR DE EJECUCIONES
+Implementar backend/evals/assistant/compare.py.
+Generar comparison en JSON y Markdown con:
+
+* Baseline y ejecución comparada.
+* Valores y diferencias por métrica.
+* Numeradores y denominadores.
+* Casos cuyo resultado cambia.
+* Latencia, tokens y costes.
+
+Distinguir comparison_kind regression y configuration.
+Identificar diferencias de dataset, metodología, configuración y modelos devueltos que limiten la comparabilidad.
+No presentar ejecuciones incompatibles como regresiones comparables.
+No introducir umbrales de aprobado o suspenso.
+Añadir pruebas unitarias del comparador.
+VERIFICACIÓN
+
+* Seguir TDD y la constitución.
+* Mocks exclusivamente en tests unitarios.
+* Reutilizar servicios y helpers existentes.
+* Ejecutar pruebas focalizadas mediante Docker Compose.
+* Ejecutar regresión de componentes afectados, Ruff, formato y mypy.
+* Reservar las suites completas para los checkpoints previstos en tasks.md.
+* Verificar los comandos y ayudas de los nuevos módulos sin consumir proveedores externos.
+* Guardar evidencias en reports/inc4-b y specs/002-incident-assistant-mvp/evidence/inc4-b.
+* No presentar tests con datos simulados como evidencias de calidad real de IA.
+
+RESTRICCIONES
+
+* No ejecutar T053-T061.
+* No realizar llamadas externas a OpenAI, incluyendo embeddings, agentes y juez.
+* No generar todavía una línea base de calidad.
+* No modificar el comportamiento de Triage, Investigador, RAG, CAG, HITL ni resoluciones para mejorar artificialmente métricas.
+* No modificar Mendeley, dev-real ni dev-synthetic.
+* No utilizar datos personales reales.
+* No incorporar las etiquetas esperadas a la base de conocimiento.
+* No modificar arquitectura, esquema ni contratos sin autorización.
+* No introducir dependencias nuevas sin aprobación.
+* No imprimir credenciales.
+* No eliminar volúmenes persistentes.
+* No hacer commit.
+* No marcar T047 como completada sin revisión humana.
+* No marcar otras tareas sin las evidencias exigidas.
+
+EFICIENCIA
+Minimizar lecturas completas, repeticiones, subagentes y consumo de contexto.
+No repetir Analyze ni reconstruir todo el contexto histórico del proyecto.
+RESULTADO
+Entregar un informe breve con:
+
+* Estado individual de T046-T052.
+* Ficheros y funcionalidades implementados.
+* Composición del dataset.
+* Métricas implementadas.
+* Pruebas y evidencias.
+* Documento de revisión humana pendiente de T047.
+* Desviaciones, limitaciones y riesgos.
+* Comandos reproducibles previstos para I4-C.
+
+Detenerse después del informe, antes de ejecutar evaluaciones con proveedores reales.
