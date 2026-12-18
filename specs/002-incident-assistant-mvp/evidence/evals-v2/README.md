@@ -55,3 +55,28 @@ y el muestreo ordena por `(case_id, claim_id)` (las plantillas ya generadas no c
 Verificado sobre las BD conservadas: `1:cause:0` sin `--case` indica `kb-031, std-001`; con `--case` muestra cada afirmación; `agreement` con la plantilla sin anotar enlaza las 30 afirmaciones (0 «judge_without_verdict»).
 Sin llamadas a OpenAI. El informe y la plantilla no se modificaron. Los cambios de código siguen sin commit.
 
+
+## T054 — revisión humana del juez de fundamentación (2026-12-18)
+
+Revisor: Javier Ubalde (único revisor). Muestra: **30 de 92** afirmaciones, método `stratified_random` (agente × situación de evidencia; una sola estrata, `investigator|relevant_with_resolutions`), **semilla 66820469**.
+Anotación ciega respecto al juez, con el volcado de consulta (sin veredictos del juez). Claves de afirmación: pareja `(case_id, claim_id)`.
+**Criterio B** (decidido por el responsable antes de anotar): se juzga solo el respaldo de los hechos técnicos (causas, pasos, valores) en la evidencia citada; la cláusula de procedencia que escribe el Investigador
+(«resolución importada no validada por un técnico») se ignora.
+
+| Resultado | Valor |
+|---|---|
+| Acuerdo con el juez | **70 %** (21/30) |
+| κ de Cohen | **0,2197** |
+| Veredictos humanos | 28 `supported`, 2 `not_supported` |
+| Veredictos del juez en la muestra | 19 `supported`, 11 `not_supported` |
+| Matriz (juez → humano) | juez `supported` → humano `supported` 19 · juez `not_supported` → humano `supported` **9** · juez `not_supported` → humano `not_supported` 2 · juez `supported` → humano `not_supported` 0 |
+
+Todos los desacuerdos van en la misma dirección: el juez es **más estricto** que el revisor en 9 afirmaciones, y son exactamente las que llevan la cláusula de procedencia en su texto. Las 2 afirmaciones sin esa cláusula que el juez
+rechazó también las rechazó el revisor. El κ bajo se debe a ese sesgo sistemático y a la baja prevalencia de `not_supported` humano (2 de 30).
+
+**Hallazgo para T055 (no aplicado)**: el juez solo recibe el texto de la evidencia y no la procedencia de cada resolución, por lo que penaliza la cláusula de procedencia que el prompt del Investigador exige.
+La métrica de fundamentación de la línea base (59/92 = 0,641) está probablemente **subestimada**. Un cambio real y justificado sería facilitar al juez la procedencia de cada resolución citada y repetir la línea base con la misma configuración.
+
+**Limitaciones**: un único revisor (sin acuerdo entre revisores); muestra de una sola estrata; de las 92 afirmaciones, 63 son de `kb_cycle` y 29 de otros casos; el acuerdo no es generalizable; el resultado depende del criterio B
+(con el criterio literal el acuerdo sería mayor). Un segundo evaluador IA independiente (GPT-6.2) coincidió con el juez en 30/30 (`second-ai-review-agreement.json`): **no es revisión humana** y comparte el mismo sesgo; no forma parte de T054.
+Ficheros: `human-review-18ec36f5ded749e8b657430e2ebcf541.json` (anotada) y `…-agreement.json`.

@@ -1,0 +1,17 @@
+{
+  "run_id": "18ec36f5ded749e8b657430e2ebcf541",
+  "method": "stratified_random",
+  "seed": 66820469,
+  "size": 30,
+  "reviewer": "Javier Ubalde",
+  "reviewed_at": "2026-12-18",
+  "compared": 30,
+  "excluded": {
+    "not_annotated": 0,
+    "judge_without_verdict": 0
+  },
+  "percent_agreement": 0.7,
+  "cohen_kappa": 0.2197,
+  "kappa_note": null,
+  "computed_at": "2026-12-18T18:53:28.733258+00:00"
+}

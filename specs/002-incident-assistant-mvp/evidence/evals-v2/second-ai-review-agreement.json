@@ -1,0 +1,27 @@
+{
+  "evaluator": "GPT-6.2",
+  "nature": "segundo evaluador IA independiente; NO es una revisión humana ni sustituye a T054",
+  "compared": 30,
+  "percent_agreement": 1.0,
+  "cohen_kappa": 1.0,
+  "judge_counts": {
+    "supported": 19,
+    "not_supported": 11
+  },
+  "second_ai_counts": {
+    "supported": 19,
+    "not_supported": 11
+  },
+  "disagreements": [],
+  "not_supported_citing_provenance_or_validation": [
+    5,
+    6,
+    12,
+    17,
+    18,
+    21,
+    25,
+    27,
+    29
+  ]
+}
