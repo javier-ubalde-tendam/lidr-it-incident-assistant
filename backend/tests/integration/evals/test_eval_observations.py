@@ -131,3 +131,12 @@ def test_claims_carry_the_cited_evidence_only_in_memory(deps: Any, db_engine: En
     assert len(step.evidence) == 2
     assert any(HISTORIC_TEXT in e for e in step.evidence)
     assert {c.situation for c in claims} == {"relevant_with_resolutions"}
+    # T055: la procedencia sale de los datos persistidos y va alineada con cada evidencia.
+    for claim in claims:
+        assert claim.provenance_available
+        assert len(claim.evidence_provenance) == len(claim.evidence)
+        assert {p.kind for p in claim.evidence_provenance} <= {"resolution", "ticket"}
+    for p in step.evidence_provenance:
+        if p.kind == "resolution":
+            assert p.provenance in {"imported", "technician_confirmed"}
+            assert p.origin is not None and p.validation_status is not None

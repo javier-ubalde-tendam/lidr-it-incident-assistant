@@ -11,6 +11,9 @@ validez de una cita (FR-022, métrica `citations`) con la fundamentación de la 
 - Los fallos del proveedor y las respuestas inválidas se **contabilizan** (nunca se descartan en
   silencio) y no se reintentan.
 - Los textos de afirmaciones y evidencias solo viven en memoria; los resultados guardan IDs.
+- Procedencia (T055): junto a cada evidencia citada el juez recibe su procedencia persistida
+  (`origin`, `provenance`, `validation_status`, `source_validation_status`), nunca derivada del
+  texto libre del agente, para no penalizar la cláusula de procedencia exigida al Investigador.
 
 """
 
@@ -59,6 +62,25 @@ class InvalidJudgment(ValueError):
 
 
 @dataclass(frozen=True)
+class EvidenceProvenance:
+    """Procedencia persistida de una evidencia citada (resolución o ticket)."""
+
+    kind: str  # resolution | ticket
+    origin: str | None = None
+    provenance: str | None = None
+    validation_status: str | None = None
+    source_validation_status: str | None = None
+
+    def as_payload(self, number: int) -> dict[str, Any]:
+        entry: dict[str, Any] = {"evidencia": number, "tipo": self.kind}
+        for key in ("origin", "provenance", "validation_status", "source_validation_status"):
+            value = getattr(self, key)
+            if value is not None:
+                entry[key] = value
+        return entry
+
+
+@dataclass(frozen=True)
 class Claim:
     claim_id: str  # "<analysis_id>:<cause|step>:<índice>"
     case_id: str
@@ -69,6 +91,12 @@ class Claim:
     situation: str
     text: str  # solo en memoria
     evidence: tuple[str, ...]  # solo en memoria
+    # Paralela a `evidence` (misma longitud); vacía si no hay procedencia disponible.
+    evidence_provenance: tuple[EvidenceProvenance, ...] = ()
+
+    @property
+    def provenance_available(self) -> bool:
+        return len(self.evidence_provenance) == len(self.evidence)
 
 
 @dataclass(frozen=True)
@@ -83,6 +111,7 @@ class JudgeResult:
     model_returned: str | None = None
     input_tokens: int = 0
     output_tokens: int = 0
+    provenance_available: bool = True
 
 
 @cache
@@ -115,6 +144,12 @@ def build_request(claim: Claim, settings: Settings, protector: DataProtector) ->
             "evidencias_citadas": [
                 protector.anonymize_for_external(item).text for item in claim.evidence
             ],
+            "procedencia_evidencias": [
+                item.as_payload(number)
+                for number, item in enumerate(claim.evidence_provenance, start=1)
+            ]
+            if claim.provenance_available
+            else [],
         }
     }
     return LLMRequest(
@@ -178,6 +213,7 @@ def _result(
         model_returned=model_returned,
         input_tokens=input_tokens,
         output_tokens=output_tokens,
+        provenance_available=claim.provenance_available,
     )
 
 
@@ -193,6 +229,7 @@ def summarize(results: Sequence[JudgeResult]) -> dict[str, Any]:
         "claims_total": len(results),
         "judged_claims": statuses["judged"],
         "supported": sum(1 for r in results if r.verdict == "supported"),
+        "claims_without_provenance": sum(1 for r in results if not r.provenance_available),
         "judge_failures": statuses["failed"],
         "invalid_responses": statuses["invalid_response"],
         "failure_codes": dict(Counter(r.error_code for r in results if r.status == "failed")),
@@ -229,6 +266,20 @@ def _ticket_text(world: ScenarioWorld, ticket_id: int) -> str:
     return "" if row is None else f"{row.short_description}\n{row.description}"
 
 
+def _source_validation_status(
+    world: ScenarioWorld, resolution_id: int, version_no: int
+) -> str | None:
+    with world.engine.connect() as connection:
+        row = connection.execute(
+            text(
+                "SELECT source_validation_status FROM ticket_resolution_versions "
+                "WHERE resolution_id = :r AND version_no = :v"
+            ),
+            {"r": resolution_id, "v": version_no},
+        ).one_or_none()
+    return None if row is None else row.source_validation_status
+
+
 def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[Claim]:
     """Causas y pasos mostrados de un análisis, con el texto de las evidencias que citan.
 
@@ -239,8 +290,8 @@ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[C
         return []
     view = world.deps.analysis_query_service.get_detail(observation.analysis_id)
     result = view.investigation.result or {}
-    versions = {
-        (s.resolution_id, s.version_no): s.version
+    sources = {
+        (s.resolution_id, s.version_no): s
         for s in view.sources
         if s.source_kind == "resolution" and s.version is not None
     }
@@ -248,10 +299,27 @@ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[C
     for element, key in (("cause", "possible_causes"), ("step", "steps")):
         for index, entry in enumerate(result.get(key) or []):
             evidence: list[str] = []
+            provenance: list[EvidenceProvenance] = []
             for citation in entry.get("citations") or []:
                 if citation.get("kind") == "resolution":
-                    v = versions.get((citation.get("resolution_id"), citation.get("version_no")))
-                    if v is not None:
+                    source = sources.get(
+                        (citation.get("resolution_id"), citation.get("version_no"))
+                    )
+                    v = None if source is None else source.version
+                    if source is not None and v is not None:
+                        provenance.append(
+                            EvidenceProvenance(
+                                kind="resolution",
+                                origin=source.origin,
+                                provenance=source.provenance,
+                                validation_status=source.validation_status,
+                                source_validation_status=_source_validation_status(
+                                    world,
+                                    int(source.resolution_id or 0),
+                                    int(source.version_no or 0),
+                                ),
+                            )
+                        )
                         evidence.append(
                             "\n".join(
                                 part
@@ -265,6 +333,7 @@ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[C
                             )
                         )
                 else:
+                    provenance.append(EvidenceProvenance(kind="ticket"))
                     evidence.append(_ticket_text(world, int(citation.get("ticket_id") or 0)))
             claims.append(
                 Claim(
@@ -277,6 +346,9 @@ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[C
                     situation=observation.evidence_situation or "none",
                     text=str(entry.get("description") or ""),
                     evidence=tuple(e for e in evidence if e),
+                    evidence_provenance=tuple(
+                        p for p, e in zip(provenance, evidence, strict=True) if e
+                    ),
                 )
             )
     return claims

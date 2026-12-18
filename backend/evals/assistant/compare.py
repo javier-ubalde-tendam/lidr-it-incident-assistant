@@ -100,6 +100,9 @@ def changed_cases(baseline: Mapping[str, Any], run: Mapping[str, Any]) -> list[d
     return changes
 
 
+JUDGE_PROMPT_FIELD = "config.judge.prompt_version"
+
+
 def _models_returned(config_diffs: list[dict[str, Any]]) -> tuple[list[Any], list[Any]]:
     returned = [d for d in config_diffs if d["field"].endswith(".models_returned")]
     others = [d for d in config_diffs if not d["field"].endswith(".models_returned")]
@@ -122,10 +125,22 @@ def compare(
     if methodology_diffs:
         blocking.append("methodology_differs")
     returned, configuration = _models_returned(_diff("config", baseline, run))
+    # T055: un cambio solo del prompt del juez se declara, pero no impide comparar ni es un
+    # cambio del sistema evaluado (los agentes no cambian).
+    judge_prompt = [d for d in configuration if d["field"] == JUDGE_PROMPT_FIELD]
+    configuration = [d for d in configuration if d["field"] != JUDGE_PROMPT_FIELD]
     if comparison_kind == "regression" and configuration:
         blocking.append("configuration_differs_for_regression")
     system_diffs = _diff("system", baseline, run)
     notes = list(returned)
+    notes.extend(
+        {
+            **d,
+            "note": "prompt del juez distinto: la fundamentación mide el efecto del juez, "
+            "no del sistema",
+        }
+        for d in judge_prompt
+    )
     if any(d["field"] == "dataset.labels_human_reviewed" for d in dataset_diffs):
         notes.append(
             next(d for d in dataset_diffs if d["field"] == "dataset.labels_human_reviewed")
@@ -204,6 +219,7 @@ def render_markdown(result: Mapping[str, Any]) -> str:
             lines += ["", f"## {title}", ""]
             lines += [
                 f"- `{d['field']}`: {d.get('baseline', '')} → {d.get('run', d.get('note', ''))}"
+                + (f" — {d['note']}" if "note" in d and "run" in d else "")
                 for d in result[key]
             ]
     if result["metrics"] is not None:

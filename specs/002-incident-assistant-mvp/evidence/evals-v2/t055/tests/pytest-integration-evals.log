@@ -1,0 +1,7 @@
+ Container fixture-i2d2-prov-db-1 Running 
+ Container fixture-i2d2-prov-db-1 Waiting 
+ Container fixture-i2d2-prov-db-1 Healthy 
+ Container fixture-i2d2-prov-test-run-be0f16f125b7 Creating 
+ Container fixture-i2d2-prov-test-run-be0f16f125b7 Created 
+.........                                                                [100%]
+9 passed in 9.15s

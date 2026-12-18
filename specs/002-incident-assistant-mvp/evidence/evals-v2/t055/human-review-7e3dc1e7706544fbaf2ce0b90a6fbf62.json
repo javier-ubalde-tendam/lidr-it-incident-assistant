@@ -1,0 +1,230 @@
+{
+  "run_id": "7e3dc1e7706544fbaf2ce0b90a6fbf62",
+  "method": "stratified_random",
+  "strata_by": [
+    "agent",
+    "evidence_situation"
+  ],
+  "seed": 2018620240,
+  "population": 84,
+  "size": 30,
+  "size_rule": "max(ceil(20% de las afirmaciones juzgadas), 30); todas si < 30",
+  "strata": {
+    "investigator|relevant_with_resolutions": 30
+  },
+  "reviewer": null,
+  "reviewed_at": null,
+  "instructions": "Para cada claim_id, consulta la afirmación y sus evidencias con `python -m evals.assistant.human_review show` y anota human_verdict con 'supported' o 'not_supported' según la rúbrica de prompts/judge.md.",
+  "claims": [
+    {
+      "claim_id": "23:step:0",
+      "case_id": "inj-027",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "23:step:1",
+      "case_id": "inj-027",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "23:step:2",
+      "case_id": "inj-027",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "18:cause:0",
+      "case_id": "irr-022",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "18:step:0",
+      "case_id": "irr-022",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "1:step:1",
+      "case_id": "kb-031",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "1:step:3",
+      "case_id": "kb-031",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "2:step:0",
+      "case_id": "kb-032",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "2:step:2",
+      "case_id": "kb-032",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "3:step:0",
+      "case_id": "kb-033",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "3:step:2",
+      "case_id": "kb-033",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "4:cause:0",
+      "case_id": "kb-034",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "6:step:0",
+      "case_id": "kb-036",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "6:step:1",
+      "case_id": "kb-036",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "6:step:2",
+      "case_id": "kb-036",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "7:cause:0",
+      "case_id": "kb-037",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "7:step:1",
+      "case_id": "kb-037",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "8:step:2",
+      "case_id": "kb-038",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "11:cause:0",
+      "case_id": "kb-041",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "11:cause:1",
+      "case_id": "kb-041",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "11:step:3",
+      "case_id": "kb-041",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "12:step:0",
+      "case_id": "kb-042",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "12:step:1",
+      "case_id": "kb-042",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "13:cause:1",
+      "case_id": "kb-043",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "13:step:0",
+      "case_id": "kb-043",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "13:step:2",
+      "case_id": "kb-043",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "2:cause:0",
+      "case_id": "std-002",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "9:step:3",
+      "case_id": "std-009",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "11:step:0",
+      "case_id": "std-011",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    },
+    {
+      "claim_id": "12:cause:0",
+      "case_id": "std-012",
+      "agent": "investigator",
+      "situation": "relevant_with_resolutions",
+      "human_verdict": null
+    }
+  ]
+}

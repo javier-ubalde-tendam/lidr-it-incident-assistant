@@ -228,3 +228,32 @@ def test_cli_writes_json_and_markdown(tmp_path: Path, capsys: pytest.CaptureFixt
     assert "1/2" in markdown and "2/2" in markdown
     assert main(["--baseline", str(baseline)]) == 2
     capsys.readouterr()
+
+
+def test_judge_prompt_change_is_a_declared_note_not_a_blocker() -> None:
+    run = improved_run()
+    run["system"] = record()["system"]
+    run["config"]["judge"] = {"model": "gpt-6.1-terra", "prompt_version": "j2"}
+
+    result = compare(record(), run, kind="regression")
+
+    assert result["comparable"] is True
+    assert result["blocking_differences"] == []
+    assert result["configuration_differences"] == []
+    assert any(
+        n["field"] == "config.judge.prompt_version" and n["baseline"] == "j1" and n["run"] == "j2"
+        for n in result["comparability_notes"]
+    )
+    # Cambiar solo el juez no es un cambio del sistema evaluado.
+    assert result["satisfies_sc_012c"] is False
+    assert "config.judge.prompt_version" in render_markdown(result)
+
+
+def test_judge_model_change_still_blocks_a_regression() -> None:
+    run = improved_run()
+    run["config"]["judge"] = {"model": "otro-juez", "prompt_version": "j1"}
+
+    result = compare(record(), run, kind="regression")
+
+    assert result["comparable"] is False
+    assert "configuration_differs_for_regression" in result["blocking_differences"]

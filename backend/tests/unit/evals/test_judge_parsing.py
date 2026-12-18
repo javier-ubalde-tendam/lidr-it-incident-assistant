@@ -11,6 +11,7 @@ import pytest
 from evals.assistant.judge import (
     JUDGE_REASONING_EFFORT,
     Claim,
+    EvidenceProvenance,
     InvalidJudgment,
     judge_block,
     judge_claim,
@@ -171,3 +172,89 @@ def test_judge_block_records_model_effort_and_prompt_version() -> None:
         "prompt_version": judge_prompt().prompt_version,
         "rubric": "binary_per_claim",
     }
+
+
+def provenance_claim() -> Claim:
+    return Claim(
+        claim_id="9:step:0",
+        case_id="std-002",
+        analysis_id=9,
+        agent="investigator",
+        element="step",
+        index=0,
+        situation="relevant_with_resolutions",
+        text="Aplicar la solución (resolución importada no validada por un técnico).",
+        evidence=("1) Reiniciar el servicio.", "Ticket: fallo del servicio"),
+        evidence_provenance=(
+            EvidenceProvenance(
+                kind="resolution",
+                origin="imported",
+                provenance="imported",
+                validation_status="not_validated",
+                source_validation_status="open",
+            ),
+            EvidenceProvenance(kind="ticket"),
+        ),
+    )
+
+
+def sent_payload(llm: FakeJudgeLLM) -> dict[str, object]:
+    content = llm.requests[0].items[0]["content"]
+    return json.loads(str(content))["DATOS_NO_CONFIABLES"]  # type: ignore[no-any-return]
+
+
+def test_request_sends_persisted_provenance_per_cited_evidence() -> None:
+    llm = FakeJudgeLLM([verdict("supported")])
+
+    result = judge_claim(llm, provenance_claim(), settings())
+
+    payload = sent_payload(llm)
+    assert payload["procedencia_evidencias"] == [
+        {
+            "evidencia": 1,
+            "tipo": "resolution",
+            "origin": "imported",
+            "provenance": "imported",
+            "validation_status": "not_validated",
+            "source_validation_status": "open",
+        },
+        {"evidencia": 2, "tipo": "ticket"},
+    ]
+    assert result.provenance_available is True
+
+
+def test_request_without_provenance_still_works_and_is_recorded() -> None:
+    llm = FakeJudgeLLM([verdict("supported")])
+
+    result = judge_claim(llm, claim(), settings())
+
+    payload = sent_payload(llm)
+    assert payload["procedencia_evidencias"] == []
+    assert result.status == "judged" and result.provenance_available is False
+    assert summarize([result])["claims_without_provenance"] == 1
+    with_provenance = judge_claim(
+        FakeJudgeLLM([verdict("supported")]), provenance_claim(), settings()
+    )
+    assert summarize([with_provenance])["claims_without_provenance"] == 0
+
+
+def test_request_does_not_send_dataset_labels_or_reference_team() -> None:
+    llm = FakeJudgeLLM([verdict("supported")])
+
+    judge_claim(llm, provenance_claim(), settings())
+
+    sent = json.dumps(list(llm.requests[0].items), ensure_ascii=False)
+    for forbidden in ("expected", "reference_team", "equipo_referencia", "label"):
+        assert forbidden not in sent
+
+
+def test_prompt_states_provenance_clause_is_correct_and_not_a_technical_claim() -> None:
+    text = judge_prompt().text
+    assert "procedencia_evidencias" in text
+    assert "no validada por un técnico" in text
+    assert "no es una afirmación técnica" in text
+
+
+def test_prompt_version_changed_from_the_baseline_and_is_reported() -> None:
+    assert judge_prompt().prompt_version != "8debd5606cf8"
+    assert judge_block(settings())["prompt_version"] == judge_prompt().prompt_version

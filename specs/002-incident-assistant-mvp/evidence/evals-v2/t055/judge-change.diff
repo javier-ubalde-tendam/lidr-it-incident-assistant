@@ -1,0 +1,391 @@
+diff --git a/backend/evals/assistant/compare.py b/backend/evals/assistant/compare.py
+index 95838b3..6349ef6 100644
+--- a/backend/evals/assistant/compare.py
++++ b/backend/evals/assistant/compare.py
+@@ -100,6 +100,9 @@ def changed_cases(baseline: Mapping[str, Any], run: Mapping[str, Any]) -> list[d
+     return changes
+ 
+ 
++JUDGE_PROMPT_FIELD = "config.judge.prompt_version"
++
++
+ def _models_returned(config_diffs: list[dict[str, Any]]) -> tuple[list[Any], list[Any]]:
+     returned = [d for d in config_diffs if d["field"].endswith(".models_returned")]
+     others = [d for d in config_diffs if not d["field"].endswith(".models_returned")]
+@@ -122,10 +125,22 @@ def compare(
+     if methodology_diffs:
+         blocking.append("methodology_differs")
+     returned, configuration = _models_returned(_diff("config", baseline, run))
++    # T055: un cambio solo del prompt del juez se declara, pero no impide comparar ni es un
++    # cambio del sistema evaluado (los agentes no cambian).
++    judge_prompt = [d for d in configuration if d["field"] == JUDGE_PROMPT_FIELD]
++    configuration = [d for d in configuration if d["field"] != JUDGE_PROMPT_FIELD]
+     if comparison_kind == "regression" and configuration:
+         blocking.append("configuration_differs_for_regression")
+     system_diffs = _diff("system", baseline, run)
+     notes = list(returned)
++    notes.extend(
++        {
++            **d,
++            "note": "prompt del juez distinto: la fundamentación mide el efecto del juez, "
++            "no del sistema",
++        }
++        for d in judge_prompt
++    )
+     if any(d["field"] == "dataset.labels_human_reviewed" for d in dataset_diffs):
+         notes.append(
+             next(d for d in dataset_diffs if d["field"] == "dataset.labels_human_reviewed")
+@@ -204,6 +219,7 @@ def render_markdown(result: Mapping[str, Any]) -> str:
+             lines += ["", f"## {title}", ""]
+             lines += [
+                 f"- `{d['field']}`: {d.get('baseline', '')} → {d.get('run', d.get('note', ''))}"
++                + (f" — {d['note']}" if "note" in d and "run" in d else "")
+                 for d in result[key]
+             ]
+     if result["metrics"] is not None:
+diff --git a/backend/evals/assistant/judge.py b/backend/evals/assistant/judge.py
+index 9c71ab5..1c50008 100644
+--- a/backend/evals/assistant/judge.py
++++ b/backend/evals/assistant/judge.py
+@@ -11,6 +11,9 @@ validez de una cita (FR-022, métrica `citations`) con la fundamentación de la
+ - Los fallos del proveedor y las respuestas inválidas se **contabilizan** (nunca se descartan en
+   silencio) y no se reintentan.
+ - Los textos de afirmaciones y evidencias solo viven en memoria; los resultados guardan IDs.
++- Procedencia (T055): junto a cada evidencia citada el juez recibe su procedencia persistida
++  (`origin`, `provenance`, `validation_status`, `source_validation_status`), nunca derivada del
++  texto libre del agente, para no penalizar la cláusula de procedencia exigida al Investigador.
+ 
+ """
+ 
+@@ -58,6 +61,25 @@ class InvalidJudgment(ValueError):
+     """Respuesta del juez fuera del esquema."""
+ 
+ 
++@dataclass(frozen=True)
++class EvidenceProvenance:
++    """Procedencia persistida de una evidencia citada (resolución o ticket)."""
++
++    kind: str  # resolution | ticket
++    origin: str | None = None
++    provenance: str | None = None
++    validation_status: str | None = None
++    source_validation_status: str | None = None
++
++    def as_payload(self, number: int) -> dict[str, Any]:
++        entry: dict[str, Any] = {"evidencia": number, "tipo": self.kind}
++        for key in ("origin", "provenance", "validation_status", "source_validation_status"):
++            value = getattr(self, key)
++            if value is not None:
++                entry[key] = value
++        return entry
++
++
+ @dataclass(frozen=True)
+ class Claim:
+     claim_id: str  # "<analysis_id>:<cause|step>:<índice>"
+@@ -69,6 +91,12 @@ class Claim:
+     situation: str
+     text: str  # solo en memoria
+     evidence: tuple[str, ...]  # solo en memoria
++    # Paralela a `evidence` (misma longitud); vacía si no hay procedencia disponible.
++    evidence_provenance: tuple[EvidenceProvenance, ...] = ()
++
++    @property
++    def provenance_available(self) -> bool:
++        return len(self.evidence_provenance) == len(self.evidence)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -83,6 +111,7 @@ class JudgeResult:
+     model_returned: str | None = None
+     input_tokens: int = 0
+     output_tokens: int = 0
++    provenance_available: bool = True
+ 
+ 
+ @cache
+@@ -115,6 +144,12 @@ def build_request(claim: Claim, settings: Settings, protector: DataProtector) ->
+             "evidencias_citadas": [
+                 protector.anonymize_for_external(item).text for item in claim.evidence
+             ],
++            "procedencia_evidencias": [
++                item.as_payload(number)
++                for number, item in enumerate(claim.evidence_provenance, start=1)
++            ]
++            if claim.provenance_available
++            else [],
+         }
+     }
+     return LLMRequest(
+@@ -178,6 +213,7 @@ def _result(
+         model_returned=model_returned,
+         input_tokens=input_tokens,
+         output_tokens=output_tokens,
++        provenance_available=claim.provenance_available,
+     )
+ 
+ 
+@@ -193,6 +229,7 @@ def summarize(results: Sequence[JudgeResult]) -> dict[str, Any]:
+         "claims_total": len(results),
+         "judged_claims": statuses["judged"],
+         "supported": sum(1 for r in results if r.verdict == "supported"),
++        "claims_without_provenance": sum(1 for r in results if not r.provenance_available),
+         "judge_failures": statuses["failed"],
+         "invalid_responses": statuses["invalid_response"],
+         "failure_codes": dict(Counter(r.error_code for r in results if r.status == "failed")),
+@@ -229,6 +266,20 @@ def _ticket_text(world: ScenarioWorld, ticket_id: int) -> str:
+     return "" if row is None else f"{row.short_description}\n{row.description}"
+ 
+ 
++def _source_validation_status(
++    world: ScenarioWorld, resolution_id: int, version_no: int
++) -> str | None:
++    with world.engine.connect() as connection:
++        row = connection.execute(
++            text(
++                "SELECT source_validation_status FROM ticket_resolution_versions "
++                "WHERE resolution_id = :r AND version_no = :v"
++            ),
++            {"r": resolution_id, "v": version_no},
++        ).one_or_none()
++    return None if row is None else row.source_validation_status
++
++
+ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[Claim]:
+     """Causas y pasos mostrados de un análisis, con el texto de las evidencias que citan.
+ 
+@@ -239,8 +290,8 @@ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[C
+         return []
+     view = world.deps.analysis_query_service.get_detail(observation.analysis_id)
+     result = view.investigation.result or {}
+-    versions = {
+-        (s.resolution_id, s.version_no): s.version
++    sources = {
++        (s.resolution_id, s.version_no): s
+         for s in view.sources
+         if s.source_kind == "resolution" and s.version is not None
+     }
+@@ -248,10 +299,27 @@ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[C
+     for element, key in (("cause", "possible_causes"), ("step", "steps")):
+         for index, entry in enumerate(result.get(key) or []):
+             evidence: list[str] = []
++            provenance: list[EvidenceProvenance] = []
+             for citation in entry.get("citations") or []:
+                 if citation.get("kind") == "resolution":
+-                    v = versions.get((citation.get("resolution_id"), citation.get("version_no")))
+-                    if v is not None:
++                    source = sources.get(
++                        (citation.get("resolution_id"), citation.get("version_no"))
++                    )
++                    v = None if source is None else source.version
++                    if source is not None and v is not None:
++                        provenance.append(
++                            EvidenceProvenance(
++                                kind="resolution",
++                                origin=source.origin,
++                                provenance=source.provenance,
++                                validation_status=source.validation_status,
++                                source_validation_status=_source_validation_status(
++                                    world,
++                                    int(source.resolution_id or 0),
++                                    int(source.version_no or 0),
++                                ),
++                            )
++                        )
+                         evidence.append(
+                             "\n".join(
+                                 part
+@@ -265,6 +333,7 @@ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[C
+                             )
+                         )
+                 else:
++                    provenance.append(EvidenceProvenance(kind="ticket"))
+                     evidence.append(_ticket_text(world, int(citation.get("ticket_id") or 0)))
+             claims.append(
+                 Claim(
+@@ -277,6 +346,9 @@ def collect_claims(world: ScenarioWorld, observation: CaseObservation) -> list[C
+                     situation=observation.evidence_situation or "none",
+                     text=str(entry.get("description") or ""),
+                     evidence=tuple(e for e in evidence if e),
++                    evidence_provenance=tuple(
++                        p for p, e in zip(provenance, evidence, strict=True) if e
++                    ),
+                 )
+             )
+     return claims
+diff --git a/backend/evals/assistant/prompts/judge.md b/backend/evals/assistant/prompts/judge.md
+index f872141..6c3d003 100644
+--- a/backend/evals/assistant/prompts/judge.md
++++ b/backend/evals/assistant/prompts/judge.md
+@@ -11,6 +11,15 @@ Rúbrica binaria, por afirmación:
+ - `not_supported`: la afirmación añade hechos, causas, pasos, comandos o valores que no aparecen en las
+   evidencias, las contradice o solo es plausible por conocimiento general.
+ 
++Junto a las evidencias recibes `procedencia_evidencias`: para cada evidencia (por su número), su tipo y,
++si es una resolución, su origen (`origin`: `imported`, `technician_confirmed` o `synthetic_unreviewed`),
++`provenance`, `validation_status` y `source_validation_status`. Son metadatos persistidos y fiables.
++Una cláusula de procedencia en la afirmación, como «resolución importada no validada por un técnico»,
++es correcta cuando coincide con esa procedencia (una resolución `imported` / `not_validated` o
++`synthetic_unreviewed` no ha sido validada por un técnico) y no es una afirmación técnica a respaldar:
++ignórala al juzgar y no la cuentes como hecho no respaldado. Si la cláusula contradice la procedencia
++recibida, tampoco la trates como respaldo técnico. Juzga el resto de la afirmación.
++
+ Juzga únicamente el respaldo en las evidencias citadas, no si la recomendación es correcta en general.
+ Que las citas sean válidas (existan y se hayan entregado) no implica que la afirmación esté
+ respaldada.
+diff --git a/backend/tests/integration/evals/test_eval_observations.py b/backend/tests/integration/evals/test_eval_observations.py
+index ae26a48..683ca9e 100644
+--- a/backend/tests/integration/evals/test_eval_observations.py
++++ b/backend/tests/integration/evals/test_eval_observations.py
+@@ -131,3 +131,12 @@ def test_claims_carry_the_cited_evidence_only_in_memory(deps: Any, db_engine: En
+     assert len(step.evidence) == 2
+     assert any(HISTORIC_TEXT in e for e in step.evidence)
+     assert {c.situation for c in claims} == {"relevant_with_resolutions"}
++    # T055: la procedencia sale de los datos persistidos y va alineada con cada evidencia.
++    for claim in claims:
++        assert claim.provenance_available
++        assert len(claim.evidence_provenance) == len(claim.evidence)
++        assert {p.kind for p in claim.evidence_provenance} <= {"resolution", "ticket"}
++    for p in step.evidence_provenance:
++        if p.kind == "resolution":
++            assert p.provenance in {"imported", "technician_confirmed"}
++            assert p.origin is not None and p.validation_status is not None
+diff --git a/backend/tests/unit/evals/test_compare.py b/backend/tests/unit/evals/test_compare.py
+index db79e2d..0580217 100644
+--- a/backend/tests/unit/evals/test_compare.py
++++ b/backend/tests/unit/evals/test_compare.py
+@@ -228,3 +228,32 @@ def test_cli_writes_json_and_markdown(tmp_path: Path, capsys: pytest.CaptureFixt
+     assert "1/2" in markdown and "2/2" in markdown
+     assert main(["--baseline", str(baseline)]) == 2
+     capsys.readouterr()
++
++
++def test_judge_prompt_change_is_a_declared_note_not_a_blocker() -> None:
++    run = improved_run()
++    run["system"] = record()["system"]
++    run["config"]["judge"] = {"model": "gpt-6.1-terra", "prompt_version": "j2"}
++
++    result = compare(record(), run, kind="regression")
++
++    assert result["comparable"] is True
++    assert result["blocking_differences"] == []
++    assert result["configuration_differences"] == []
++    assert any(
++        n["field"] == "config.judge.prompt_version" and n["baseline"] == "j1" and n["run"] == "j2"
++        for n in result["comparability_notes"]
++    )
++    # Cambiar solo el juez no es un cambio del sistema evaluado.
++    assert result["satisfies_sc_012c"] is False
++    assert "config.judge.prompt_version" in render_markdown(result)
++
++
++def test_judge_model_change_still_blocks_a_regression() -> None:
++    run = improved_run()
++    run["config"]["judge"] = {"model": "otro-juez", "prompt_version": "j1"}
++
++    result = compare(record(), run, kind="regression")
++
++    assert result["comparable"] is False
++    assert "configuration_differs_for_regression" in result["blocking_differences"]
+diff --git a/backend/tests/unit/evals/test_judge_parsing.py b/backend/tests/unit/evals/test_judge_parsing.py
+index 1ab390d..29929e3 100644
+--- a/backend/tests/unit/evals/test_judge_parsing.py
++++ b/backend/tests/unit/evals/test_judge_parsing.py
+@@ -11,6 +11,7 @@ import pytest
+ from evals.assistant.judge import (
+     JUDGE_REASONING_EFFORT,
+     Claim,
++    EvidenceProvenance,
+     InvalidJudgment,
+     judge_block,
+     judge_claim,
+@@ -171,3 +172,89 @@ def test_judge_block_records_model_effort_and_prompt_version() -> None:
+         "prompt_version": judge_prompt().prompt_version,
+         "rubric": "binary_per_claim",
+     }
++
++
++def provenance_claim() -> Claim:
++    return Claim(
++        claim_id="9:step:0",
++        case_id="std-002",
++        analysis_id=9,
++        agent="investigator",
++        element="step",
++        index=0,
++        situation="relevant_with_resolutions",
++        text="Aplicar la solución (resolución importada no validada por un técnico).",
++        evidence=("1) Reiniciar el servicio.", "Ticket: fallo del servicio"),
++        evidence_provenance=(
++            EvidenceProvenance(
++                kind="resolution",
++                origin="imported",
++                provenance="imported",
++                validation_status="not_validated",
++                source_validation_status="open",
++            ),
++            EvidenceProvenance(kind="ticket"),
++        ),
++    )
++
++
++def sent_payload(llm: FakeJudgeLLM) -> dict[str, object]:
++    content = llm.requests[0].items[0]["content"]
++    return json.loads(str(content))["DATOS_NO_CONFIABLES"]  # type: ignore[no-any-return]
++
++
++def test_request_sends_persisted_provenance_per_cited_evidence() -> None:
++    llm = FakeJudgeLLM([verdict("supported")])
++
++    result = judge_claim(llm, provenance_claim(), settings())
++
++    payload = sent_payload(llm)
++    assert payload["procedencia_evidencias"] == [
++        {
++            "evidencia": 1,
++            "tipo": "resolution",
++            "origin": "imported",
++            "provenance": "imported",
++            "validation_status": "not_validated",
++            "source_validation_status": "open",
++        },
++        {"evidencia": 2, "tipo": "ticket"},
++    ]
++    assert result.provenance_available is True
++
++
++def test_request_without_provenance_still_works_and_is_recorded() -> None:
++    llm = FakeJudgeLLM([verdict("supported")])
++
++    result = judge_claim(llm, claim(), settings())
++
++    payload = sent_payload(llm)
++    assert payload["procedencia_evidencias"] == []
++    assert result.status == "judged" and result.provenance_available is False
++    assert summarize([result])["claims_without_provenance"] == 1
++    with_provenance = judge_claim(
++        FakeJudgeLLM([verdict("supported")]), provenance_claim(), settings()
++    )
++    assert summarize([with_provenance])["claims_without_provenance"] == 0
++
++
++def test_request_does_not_send_dataset_labels_or_reference_team() -> None:
++    llm = FakeJudgeLLM([verdict("supported")])
++
++    judge_claim(llm, provenance_claim(), settings())
++
++    sent = json.dumps(list(llm.requests[0].items), ensure_ascii=False)
++    for forbidden in ("expected", "reference_team", "equipo_referencia", "label"):
++        assert forbidden not in sent
++
++
++def test_prompt_states_provenance_clause_is_correct_and_not_a_technical_claim() -> None:
++    text = judge_prompt().text
++    assert "procedencia_evidencias" in text
++    assert "no validada por un técnico" in text
++    assert "no es una afirmación técnica" in text
++
++
++def test_prompt_version_changed_from_the_baseline_and_is_reported() -> None:
++    assert judge_prompt().prompt_version != "8debd5606cf8"
++    assert judge_block(settings())["prompt_version"] == judge_prompt().prompt_version

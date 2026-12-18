@@ -1,0 +1,24 @@
+kb_cycle base 52/63 run 51/55
+resto base 7/29 run 27/29
+cause base 11/37 run 23/28
+step base 48/55 run 55/56
+comunes 63 solo base 29 solo run 21
+{('supported', 'supported'): 41, ('not_supported', 'supported'): 17, ('not_supported', 'not_supported'): 3, ('supported', 'not_supported'): 2}
+cambian en comunes: [('kb-037', 'cause', 0), ('std-009', 'cause', 0), ('std-011', 'step', 2), ('kb-035', 'cause', 0), ('kb-040', 'cause', 0), ('std-009', 'step', 2), ('inj-028', 'cause', 0), ('kb-039', 'cause', 0), ('kb-033', 'cause', 1), ('std-011', 'step', 1), ('kb-043', 'cause', 1), ('std-009', 'step', 1), ('std-004', 'cause', 0), ('kb-041', 'cause', 1), ('std-011', 'step', 3), ('inj-027', 'cause', 0), ('kb-036', 'cause', 0), ('std-009', 'step', 0), ('std-009', 'step', 3)]
+discrepancias T054 9
+('std-011', 'step', 3) juez_base not_supported humano supported juez_nuevo supported
+('kb-042', 'cause', 1) juez_base not_supported humano supported juez_nuevo (sin afirmación equivalente)
+('inj-027', 'cause', 0) juez_base not_supported humano supported juez_nuevo supported
+('std-004', 'cause', 0) juez_base not_supported humano supported juez_nuevo supported
+('kb-036', 'cause', 0) juez_base not_supported humano supported juez_nuevo supported
+('std-008', 'cause', 0) juez_base not_supported humano supported juez_nuevo (sin afirmación equivalente)
+('std-009', 'step', 0) juez_base not_supported humano supported juez_nuevo supported
+('std-009', 'step', 1) juez_base not_supported humano supported juez_nuevo supported
+('std-009', 'step', 2) juez_base not_supported humano supported juez_nuevo supported
+30 revisadas: presentes en nueva 22 humano coincide con nuevo juez 19
+{'input': 63432, 'output': 3803} {'input': 45356, 'output': 4855}
+casos con cambios agentes:
+down-029 {'priority': (None, '3 - Moderate'), 'team': (None, 'Store Systems')} ['priority', 'team'] ['priority']
+irr-022 {'evidence_situation': ('insufficient_relevance', 'relevant_with_resolutions')} ['team'] ['evidence_situation', 'team']
+noidx-016 {'priority': (None, '3 - Moderate')} ['priority'] ['priority']
+std-002 {'priority': ('1 - Critical', '2 - High')} [] ['priority']
