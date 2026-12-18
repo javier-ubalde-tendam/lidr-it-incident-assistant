@@ -1,0 +1,1 @@
+select agent, count(*) runs, sum(jsonb_array_length(llm_calls)) llm_calls, sum(input_tokens) tin, sum(output_tokens) tout, round(sum(estimated_cost_usd),4) cost, sum(tool_calls_count) tools, sum(iterations) iters, sum(repair_attempts) repairs, sum((status<>'completed')::int) notcompleted from agent_runs group by agent order by agent;

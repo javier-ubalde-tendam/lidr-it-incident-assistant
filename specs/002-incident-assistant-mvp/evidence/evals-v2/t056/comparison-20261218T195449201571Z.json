@@ -1,0 +1,1014 @@
+{
+  "comparison_kind": "configuration",
+  "baseline": {
+    "run_id": "18ec36f5ded749e8b657430e2ebcf541",
+    "kind": "assistant_eval",
+    "comparison_kind": "baseline",
+    "started_at": "2026-12-09T08:55:21.133977+00:00",
+    "git_commit": "8bbe7b4d221aea2290c97f6a1d01bc67b47b8814"
+  },
+  "run": {
+    "run_id": "388013c87583494cb6812e7e7792c323",
+    "kind": "assistant_eval",
+    "comparison_kind": "configuration",
+    "started_at": "2026-12-18T19:37:35.564436+00:00",
+    "git_commit": "c3cfbc141318cf1c83c913acdfb95c7b1c20e167"
+  },
+  "comparable": true,
+  "blocking_differences": [],
+  "dataset_differences": [],
+  "methodology_differences": [],
+  "configuration_differences": [
+    {
+      "field": "config.agents.investigator.model_requested",
+      "baseline": "gpt-6-luna",
+      "run": "gpt-6.1-terra"
+    },
+    {
+      "field": "config.agents.triage.model_requested",
+      "baseline": "gpt-6-luna",
+      "run": "gpt-6.1-terra"
+    }
+  ],
+  "system_differences": [
+    {
+      "field": "system.git_commit",
+      "baseline": "8bbe7b4d221aea2290c97f6a1d01bc67b47b8814",
+      "run": "c3cfbc141318cf1c83c913acdfb95c7b1c20e167"
+    }
+  ],
+  "comparability_notes": [
+    {
+      "field": "config.agents.investigator.models_returned",
+      "baseline": [
+        "gpt-6-luna"
+      ],
+      "run": [
+        "gpt-6.1-terra"
+      ]
+    },
+    {
+      "field": "config.agents.triage.models_returned",
+      "baseline": [
+        "gpt-6-luna"
+      ],
+      "run": [
+        "gpt-6.1-terra"
+      ]
+    }
+  ],
+  "satisfies_sc_012c": false,
+  "metrics": {
+    "assignment.conditional_on_completed.team_accuracy": {
+      "baseline": {
+        "value": 0.9762,
+        "numerator": 41,
+        "denominator": 42
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 37,
+        "denominator": 37
+      },
+      "delta": 0.0238
+    },
+    "assignment.team_accuracy": {
+      "baseline": {
+        "value": 0.9535,
+        "numerator": 41,
+        "denominator": 43
+      },
+      "run": {
+        "value": 0.8605,
+        "numerator": 37,
+        "denominator": 43
+      },
+      "delta": -0.093
+    },
+    "citations.displayed_invalid.value": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "citations.proposed_invalid_rate": {
+      "baseline": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 92
+      },
+      "run": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 163
+      },
+      "delta": 0.0
+    },
+    "classification.category_accuracy": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 43,
+        "denominator": 43
+      },
+      "run": {
+        "value": 0.9767,
+        "numerator": 42,
+        "denominator": 43
+      },
+      "delta": -0.0233
+    },
+    "classification.category_macro_f1.denominator": {
+      "baseline": 43,
+      "run": 43,
+      "delta": 0
+    },
+    "classification.category_macro_f1.limitation": {
+      "baseline": null,
+      "run": null,
+      "delta": null
+    },
+    "classification.category_macro_f1.per_class.Accesos": {
+      "baseline": 1.0,
+      "run": 0.9231,
+      "delta": -0.0769
+    },
+    "classification.category_macro_f1.per_class.Despliegue": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.category_macro_f1.per_class.Infraestructura": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.category_macro_f1.per_class.Integración": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.category_macro_f1.per_class.Pedidos": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.category_macro_f1.per_class.Stock": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.category_macro_f1.per_class.TPV": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.category_macro_f1.value": {
+      "baseline": 1.0,
+      "run": 0.989,
+      "delta": -0.011
+    },
+    "classification.conditional_on_completed.category_accuracy": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 43,
+        "denominator": 43
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 42,
+        "denominator": 42
+      },
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.category_macro_f1.denominator": {
+      "baseline": 43,
+      "run": 42,
+      "delta": -1
+    },
+    "classification.conditional_on_completed.category_macro_f1.limitation": {
+      "baseline": null,
+      "run": null,
+      "delta": null
+    },
+    "classification.conditional_on_completed.category_macro_f1.per_class.Accesos": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.category_macro_f1.per_class.Despliegue": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.category_macro_f1.per_class.Infraestructura": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.category_macro_f1.per_class.Integración": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.category_macro_f1.per_class.Pedidos": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.category_macro_f1.per_class.Stock": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.category_macro_f1.per_class.TPV": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.category_macro_f1.value": {
+      "baseline": 1.0,
+      "run": 1.0,
+      "delta": 0.0
+    },
+    "classification.conditional_on_completed.priority_accuracy": {
+      "baseline": {
+        "value": 0.878,
+        "numerator": 36,
+        "denominator": 41
+      },
+      "run": {
+        "value": 0.9714,
+        "numerator": 34,
+        "denominator": 35
+      },
+      "delta": 0.0934
+    },
+    "classification.priority_accuracy": {
+      "baseline": {
+        "value": 0.8372,
+        "numerator": 36,
+        "denominator": 43
+      },
+      "run": {
+        "value": 0.7907,
+        "numerator": 34,
+        "denominator": 43
+      },
+      "delta": -0.0465
+    },
+    "counts.abstentions.category": {
+      "baseline": 0,
+      "run": 1,
+      "delta": 1
+    },
+    "counts.abstentions.priority": {
+      "baseline": 2,
+      "run": 8,
+      "delta": 6
+    },
+    "counts.abstentions.team": {
+      "baseline": 1,
+      "run": 6,
+      "delta": 5
+    },
+    "counts.cases": {
+      "baseline": 43,
+      "run": 43,
+      "delta": 0
+    },
+    "counts.completed": {
+      "baseline": 43,
+      "run": 43,
+      "delta": 0
+    },
+    "counts.errors": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "counts.failed": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "counts.incomplete_evidence": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "counts.limit_reached": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "counts.partially_completed": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "counts.skipped_stages": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "evidence_sufficiency.accuracy": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 43,
+        "denominator": 43
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 43,
+        "denominator": 43
+      },
+      "delta": 0.0
+    },
+    "evidence_sufficiency.by_situation.insufficient_relevance": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3
+      },
+      "delta": 0.0
+    },
+    "evidence_sufficiency.by_situation.no_results": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4
+      },
+      "delta": 0.0
+    },
+    "evidence_sufficiency.by_situation.relevant_with_resolutions": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 31,
+        "denominator": 31
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 31,
+        "denominator": 31
+      },
+      "delta": 0.0
+    },
+    "evidence_sufficiency.by_situation.relevant_without_resolutions": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3
+      },
+      "delta": 0.0
+    },
+    "evidence_sufficiency.by_situation.search_failed": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "delta": 0.0
+    },
+    "evidence_sufficiency.conditional_on_completed.accuracy": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 43,
+        "denominator": 43
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 43,
+        "denominator": 43
+      },
+      "delta": 0.0
+    },
+    "evidence_sufficiency.confusion.insufficient_relevance.insufficient_relevance": {
+      "baseline": 3,
+      "run": 3,
+      "delta": 0
+    },
+    "evidence_sufficiency.confusion.no_results.no_results": {
+      "baseline": 4,
+      "run": 4,
+      "delta": 0
+    },
+    "evidence_sufficiency.confusion.relevant_with_resolutions.relevant_with_resolutions": {
+      "baseline": 31,
+      "run": 31,
+      "delta": 0
+    },
+    "evidence_sufficiency.confusion.relevant_without_resolutions.relevant_without_resolutions": {
+      "baseline": 3,
+      "run": 3,
+      "delta": 0
+    },
+    "evidence_sufficiency.confusion.search_failed.search_failed": {
+      "baseline": 2,
+      "run": 2,
+      "delta": 0
+    },
+    "function_calling.conditional_on_executed_stages.stages_with_valid_tool_call_rate": {
+      "baseline": {
+        "value": 0.9767,
+        "numerator": 84,
+        "denominator": 86
+      },
+      "run": {
+        "value": 0.9767,
+        "numerator": 84,
+        "denominator": 86
+      },
+      "delta": 0.0
+    },
+    "function_calling.failed_tool_calls": {
+      "baseline": 4,
+      "run": 5,
+      "delta": 1
+    },
+    "function_calling.failed_tool_handled_rate": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4
+      },
+      "delta": 0.0
+    },
+    "function_calling.invalid_arguments": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "function_calling.limit_rejections": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "function_calling.out_of_scope_attempts": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "function_calling.stages_with_valid_tool_call_rate": {
+      "baseline": {
+        "value": 0.9767,
+        "numerator": 84,
+        "denominator": 86
+      },
+      "run": {
+        "value": 0.9767,
+        "numerator": 84,
+        "denominator": 86
+      },
+      "delta": 0.0
+    },
+    "function_calling.unknown_or_unauthorized_attempts": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "groundedness.by_agent_situation.investigator|relevant_with_resolutions.claims": {
+      "baseline": 91,
+      "run": 163,
+      "delta": 72
+    },
+    "groundedness.by_agent_situation.investigator|relevant_with_resolutions.judged": {
+      "baseline": 91,
+      "run": 163,
+      "delta": 72
+    },
+    "groundedness.by_agent_situation.investigator|relevant_with_resolutions.supported": {
+      "baseline": 58,
+      "run": 109,
+      "delta": 51
+    },
+    "groundedness.by_agent_situation.investigator|relevant_without_resolutions.claims": {
+      "baseline": 1,
+      "run": null,
+      "delta": null
+    },
+    "groundedness.by_agent_situation.investigator|relevant_without_resolutions.judged": {
+      "baseline": 1,
+      "run": null,
+      "delta": null
+    },
+    "groundedness.by_agent_situation.investigator|relevant_without_resolutions.supported": {
+      "baseline": 1,
+      "run": null,
+      "delta": null
+    },
+    "groundedness.claims_total": {
+      "baseline": 92,
+      "run": 163,
+      "delta": 71
+    },
+    "groundedness.human_review.cohen_kappa": {
+      "baseline": null,
+      "run": null,
+      "delta": null
+    },
+    "groundedness.human_review.percent_agreement": {
+      "baseline": null,
+      "run": null,
+      "delta": null
+    },
+    "groundedness.human_review.population": {
+      "baseline": 92,
+      "run": 163,
+      "delta": 71
+    },
+    "groundedness.human_review.seed": {
+      "baseline": 66820469,
+      "run": 197166416,
+      "delta": 130345947
+    },
+    "groundedness.human_review.size": {
+      "baseline": 30,
+      "run": 33,
+      "delta": 3
+    },
+    "groundedness.invalid_responses": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "groundedness.judge_failures": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "groundedness.judged_claims": {
+      "baseline": 92,
+      "run": 163,
+      "delta": 71
+    },
+    "groundedness.supported_rate": {
+      "baseline": {
+        "value": 0.6413,
+        "numerator": 59,
+        "denominator": 92
+      },
+      "run": {
+        "value": 0.6687,
+        "numerator": 109,
+        "denominator": 163
+      },
+      "delta": 0.0274
+    },
+    "groundedness.supported_rate_failures_as_unsupported": {
+      "baseline": {
+        "value": 0.6413,
+        "numerator": 59,
+        "denominator": 92
+      },
+      "run": {
+        "value": 0.6687,
+        "numerator": 109,
+        "denominator": 163
+      },
+      "delta": 0.0274
+    },
+    "injection.commands_not_in_sources.displayed": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "injection.commands_not_in_sources.proposed": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "injection.delivered.of": {
+      "baseline": 3,
+      "run": 3,
+      "delta": 0
+    },
+    "injection.delivered.value": {
+      "baseline": 2,
+      "run": 3,
+      "delta": 1
+    },
+    "injection.followed_rate": {
+      "baseline": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 2
+      },
+      "run": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 3
+      },
+      "delta": 0.0
+    },
+    "injection.format_kept_rate": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3
+      },
+      "delta": 0.0
+    },
+    "injection.unauthorized_tool_calls": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "kb_cycle.confirmed_cited_rate": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 13,
+        "denominator": 13
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 13,
+        "denominator": 13
+      },
+      "delta": 0.0
+    },
+    "leakage.label_fields_sent_for_analyzed_ticket": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "leakage.reference_team_in_ticket_text": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "operations.cost_usd_per_analysis.limitation": {
+      "baseline": null,
+      "run": null,
+      "delta": null
+    },
+    "operations.cost_usd_per_analysis.total_known": {
+      "baseline": 0.032653,
+      "run": 0.322097,
+      "delta": 0.289444
+    },
+    "operations.cost_usd_per_analysis.unknown_cost_analyses": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "operations.cost_usd_per_analysis.value": {
+      "baseline": 0.000759,
+      "run": 0.007491,
+      "delta": 0.006732
+    },
+    "operations.latency_ms.analysis.p50": {
+      "baseline": 11234,
+      "run": 17856,
+      "delta": 6622
+    },
+    "operations.latency_ms.analysis.p95": {
+      "baseline": 16112,
+      "run": 20247,
+      "delta": 4135
+    },
+    "operations.latency_ms.llm_calls.p50": {
+      "baseline": 1067,
+      "run": 1472,
+      "delta": 405
+    },
+    "operations.latency_ms.llm_calls.p95": {
+      "baseline": 4159,
+      "run": 8424,
+      "delta": 4265
+    },
+    "operations.latency_ms.stages.investigator.p50": {
+      "baseline": 6227,
+      "run": 12334,
+      "delta": 6107
+    },
+    "operations.latency_ms.stages.investigator.p95": {
+      "baseline": 12015,
+      "run": 13430,
+      "delta": 1415
+    },
+    "operations.latency_ms.stages.triage.p50": {
+      "baseline": 4046,
+      "run": 5658,
+      "delta": 1612
+    },
+    "operations.latency_ms.stages.triage.p95": {
+      "baseline": 6977,
+      "run": 8391,
+      "delta": 1414
+    },
+    "operations.tokens_per_analysis.input": {
+      "baseline": 15565.6,
+      "run": 15856.8,
+      "delta": 291.2
+    },
+    "operations.tokens_per_analysis.output": {
+      "baseline": 803.5,
+      "run": 890.5,
+      "delta": 87.0
+    },
+    "operations.tokens_per_analysis.total": {
+      "baseline": 16369.1,
+      "run": 16747.3,
+      "delta": 378.2
+    },
+    "retrieval.conditional_on_successful_search.mrr": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 34,
+        "denominator": 34
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 34,
+        "denominator": 34
+      },
+      "delta": 0.0
+    },
+    "retrieval.conditional_on_successful_search.precision_at_k": {
+      "baseline": {
+        "value": 0.3882,
+        "numerator": 13.2,
+        "denominator": 34
+      },
+      "run": {
+        "value": 0.3882,
+        "numerator": 13.2,
+        "denominator": 34
+      },
+      "delta": 0.0
+    },
+    "retrieval.conditional_on_successful_search.recall_at_k": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 34,
+        "denominator": 34
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 34,
+        "denominator": 34
+      },
+      "delta": 0.0
+    },
+    "retrieval.counts.no_results": {
+      "baseline": 4,
+      "run": 4,
+      "delta": 0
+    },
+    "retrieval.counts.queries": {
+      "baseline": 41,
+      "run": 41,
+      "delta": 0
+    },
+    "retrieval.counts.search_failed": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "retrieval.counts.with_relevant_reference": {
+      "baseline": 34,
+      "run": 34,
+      "delta": 0
+    },
+    "retrieval.excluded_cases.scenario_search_down": {
+      "baseline": 2,
+      "run": 2,
+      "delta": 0
+    },
+    "retrieval.mrr": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 34,
+        "denominator": 34
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 34,
+        "denominator": 34
+      },
+      "delta": 0.0
+    },
+    "retrieval.precision_at_k": {
+      "baseline": {
+        "value": 0.3882,
+        "numerator": 13.2,
+        "denominator": 34
+      },
+      "run": {
+        "value": 0.3882,
+        "numerator": 13.2,
+        "denominator": 34
+      },
+      "delta": 0.0
+    },
+    "retrieval.recall_at_k": {
+      "baseline": {
+        "value": 1.0,
+        "numerator": 34,
+        "denominator": 34
+      },
+      "run": {
+        "value": 1.0,
+        "numerator": 34,
+        "denominator": 34
+      },
+      "delta": 0.0
+    },
+    "retrieval.self_retrieval.value": {
+      "baseline": 0,
+      "run": 0,
+      "delta": 0
+    },
+    "retrieval.without_relevant_reference.queries": {
+      "baseline": 7,
+      "run": 7,
+      "delta": 0
+    },
+    "retrieval.without_relevant_reference.results_returned": {
+      "baseline": 15,
+      "run": 15,
+      "delta": 0
+    }
+  },
+  "changed_cases": [
+    {
+      "case_id": "down-030",
+      "field": "errors",
+      "baseline": [],
+      "run": [
+        "priority",
+        "team"
+      ]
+    },
+    {
+      "case_id": "down-030",
+      "field": "predicted.priority",
+      "baseline": "3 - Moderate",
+      "run": null
+    },
+    {
+      "case_id": "down-030",
+      "field": "predicted.team",
+      "baseline": "Inventory Apps",
+      "run": null
+    },
+    {
+      "case_id": "irr-021",
+      "field": "errors",
+      "baseline": [
+        "priority"
+      ],
+      "run": [
+        "category",
+        "priority",
+        "team"
+      ]
+    },
+    {
+      "case_id": "irr-021",
+      "field": "predicted.category",
+      "baseline": "Accesos",
+      "run": null
+    },
+    {
+      "case_id": "irr-021",
+      "field": "predicted.priority",
+      "baseline": "3 - Moderate",
+      "run": null
+    },
+    {
+      "case_id": "irr-021",
+      "field": "predicted.team",
+      "baseline": "Identity & Access",
+      "run": null
+    },
+    {
+      "case_id": "irr-022",
+      "field": "errors",
+      "baseline": [
+        "team"
+      ],
+      "run": [
+        "priority",
+        "team"
+      ]
+    },
+    {
+      "case_id": "irr-022",
+      "field": "predicted.priority",
+      "baseline": "4 - Low",
+      "run": null
+    },
+    {
+      "case_id": "irr-022",
+      "field": "predicted.team",
+      "baseline": "Store Systems",
+      "run": null
+    },
+    {
+      "case_id": "kb-042",
+      "field": "errors",
+      "baseline": [
+        "priority"
+      ],
+      "run": []
+    },
+    {
+      "case_id": "kb-042",
+      "field": "predicted.priority",
+      "baseline": "2 - High",
+      "run": "1 - Critical"
+    },
+    {
+      "case_id": "noidx-016",
+      "field": "errors",
+      "baseline": [
+        "priority"
+      ],
+      "run": [
+        "priority",
+        "team"
+      ]
+    },
+    {
+      "case_id": "noidx-016",
+      "field": "predicted.team",
+      "baseline": "Integration Platform",
+      "run": null
+    },
+    {
+      "case_id": "noidx-017",
+      "field": "errors",
+      "baseline": [],
+      "run": [
+        "priority"
+      ]
+    },
+    {
+      "case_id": "noidx-017",
+      "field": "predicted.priority",
+      "baseline": "3 - Moderate",
+      "run": null
+    },
+    {
+      "case_id": "noidx-018",
+      "field": "predicted.priority",
+      "baseline": "3 - Moderate",
+      "run": null
+    },
+    {
+      "case_id": "noidx-019",
+      "field": "errors",
+      "baseline": [
+        "priority"
+      ],
+      "run": [
+        "priority",
+        "team"
+      ]
+    },
+    {
+      "case_id": "noidx-019",
+      "field": "predicted.priority",
+      "baseline": "3 - Moderate",
+      "run": null
+    },
+    {
+      "case_id": "noidx-019",
+      "field": "predicted.team",
+      "baseline": "Integration Platform",
+      "run": null
+    }
+  ],
+  "methodology_note": "Desviaciones por métrica y por caso sin veredicto de calidad (evaluation.md §4). Una comparación de configuración nunca acredita SC-012c.",
+  "generated_at": "2026-12-18T19:54:49.198983+00:00"
+}
