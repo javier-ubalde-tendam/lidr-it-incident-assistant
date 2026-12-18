@@ -18,7 +18,7 @@ from incident_assistant.approvals.service import (
     NoValidProposal,
 )
 from incident_assistant.bootstrap import AppDependencies
-from incident_assistant.orchestration.queries import AnalysisNotFound
+from incident_assistant.domain.errors import AnalysisNotFound
 from incident_assistant.tickets.views import UserRef
 from tests.support.auth import create_user
 from tests.support.db_snapshot import take_snapshot

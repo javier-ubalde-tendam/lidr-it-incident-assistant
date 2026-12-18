@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from incident_assistant.approvals.views import DecisionView, decision_for_analysis
 from incident_assistant.db.models import Analysis, ApprovalDecision
 from incident_assistant.db.models.approvals import COMMENT_MAX_LENGTH, DECISIONS
-from incident_assistant.orchestration.queries import AnalysisNotFound
+from incident_assistant.domain.errors import AnalysisNotFound
 from incident_assistant.protection.protector import DataProtector
 from incident_assistant.tickets.catalog import CatalogService
 from incident_assistant.tickets.views import UserRef

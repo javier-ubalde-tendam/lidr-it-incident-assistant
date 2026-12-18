@@ -1,0 +1,89 @@
+ Container fixture-i2d2-prov-db-1 Running 
+ Container fixture-i2d2-prov-db-1 Waiting 
+ Container fixture-i2d2-prov-db-1 Healthy 
+ Container fixture-i2d2-prov-test-run-1c46a62b961d Creating 
+ Container fixture-i2d2-prov-test-run-1c46a62b961d Created 
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+.......................F................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [100%]
+=================================== FAILURES ===================================
+_____________ test_unchanged_indexable_text_needs_no_provider_call _____________
+
+unreachable_deps = AppDependencies(settings=Settings(postgres_db='incidents', postgres_user='incidents', postgres_password=None, postgres...t at 0x77343f0822d0>, approval_service=<incident_assistant.approvals.service.ApprovalService object at 0x77343f082ff0>)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unchanged_indexable_text_0')
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7734452bcfa0>
+
+    def test_unchanged_indexable_text_needs_no_provider_call(
+        unreachable_deps: AppDependencies, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        deps = unreachable_deps
+        ticket_id = resolved_ticket(deps, tmp_path)
+        seed_index_state(deps, ticket_id)
+        author = author_of(deps)
+    
+        with caplog.at_level(logging.INFO):
+            registered = deps.resolution_service.register_confirmed(ticket_id, draft(), author=author)
+            corrected = deps.resolution_service.correct_confirmed(
+                ticket_id,
+                draft(solution_text="Otra redacción"),
+                expected_version_no=1,
+                change_reason="Aclarar",
+                author=author,
+            )
+    
+        # Con el proveedor inalcanzable, cualquier intento habría dejado la indexación `pending`.
+        assert registered.indexing.status == "unchanged"
+        assert corrected.indexing.status == "unchanged"
+        assert {row["status"] for row in index_documents(deps.engine, ticket_id)} == {"indexed"}
+        logs = rendered_logs(caplog.records)
+>       assert "embedding_call" not in logs and "llm_call" not in logs
+E       assert ('embedding_call' not in '{"timestamp..._finished\'}'
+E         
+E         'embedding_call' is contained here:
+E           "event": "embedding_call", "count": 2, "duration_ms": 1, "error_code": "embedding_provider_unavailable", "input_tokens": null, "model": "text-embedding-3-small", "outcome": "error", "requests": 1}
+E         ?           ++++++++++++++
+E         ?                                                                                                                                                                                                                                                                                                                                        ...
+E         
+E         ...Full output truncated, use '-vv' to show)
+
+tests/integration/test_confirmed_resolution_service.py:405: AssertionError
+------------------------------ Captured log call -------------------------------
+DEBUG    openai._base_client:_base_client.py:606 Building HTTP request: method=POST retries_taken=0
+DEBUG    openai._base_client:_base_client.py:1184 Sending HTTP Request: POST
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.started host='127.0.0.1' port=56875 local_address=None timeout=5.0 socket_options=None
+DEBUG    httpcore2.connection:_trace.py:45 connect_tcp.failed exception=ConnectError(ConnectionRefusedError(111, 'Connection refused'))
+DEBUG    openai._base_client:_base_client.py:1211 Encountered exception: ConnectError
+DEBUG    openai._base_client:_base_client.py:1222 Raising connection error
+INFO     incident_assistant.embeddings.providers.openai_provider:openai_provider.py:98 embedding_call
+WARNING  incident_assistant.embeddings.service:service.py:354 embedding_provider_unavailable
+INFO     incident_assistant.ingestion.service:service.py:316 import_finished
+=========================== short test summary info ============================
+FAILED tests/integration/test_confirmed_resolution_service.py::test_unchanged_indexable_text_needs_no_provider_call
+1 failed, 2159 passed in 78.02s (0:01:18)

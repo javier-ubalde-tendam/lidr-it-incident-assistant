@@ -17,7 +17,7 @@ from incident_assistant.approvals.service import (
     InvalidDecision,
     NoValidProposal,
 )
-from incident_assistant.orchestration.queries import AnalysisNotFound
+from incident_assistant.domain.errors import AnalysisNotFound
 from incident_assistant.tickets.views import UserRef
 
 router = APIRouter(prefix="/api/v1", tags=["decisions"])

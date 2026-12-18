@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from incident_assistant.agents.spec import STAGE_REASONS
 from incident_assistant.approvals.views import DecisionView, decision_for_analysis
 from incident_assistant.db.models import AgentRun, Analysis, AnalysisSource, Ticket, ToolCall, User
-from incident_assistant.domain.errors import TicketNotFound
+from incident_assistant.domain.errors import AnalysisNotFound, TicketNotFound
 from incident_assistant.llm.base import ReasoningEffort
 from incident_assistant.resolutions.service import ResolutionService
 from incident_assistant.resolutions.views import ResolutionOrigin, resolution_origin
@@ -44,12 +44,6 @@ LLM_CALL_KEYS = (
 CONTEXT_KEYS = ("section", "chars", "items", "truncated")
 ARGUMENT_KEYS = ("query_source", "top_k", "ticket_id", "history_limit", "limit")
 VALIDATION_KEYS = ("invalid_citations", "out_of_catalog")
-
-
-class AnalysisNotFound(LookupError):
-    def __init__(self, analysis_id: int) -> None:
-        super().__init__(f"Análisis {analysis_id} inexistente")
-        self.analysis_id = analysis_id
 
 
 @dataclass(frozen=True)

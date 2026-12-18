@@ -19,9 +19,9 @@ from incident_assistant.api.schemas.analyses import (
 )
 from incident_assistant.api.schemas.common import UNAUTHENTICATED_OR_MISSING, ErrorResponse
 from incident_assistant.api.schemas.decisions import decision_out
-from incident_assistant.domain.errors import TicketNotFound
+from incident_assistant.domain.errors import AnalysisNotFound, TicketNotFound
 from incident_assistant.orchestration.audit import StaleExecution
-from incident_assistant.orchestration.queries import AnalysisDetailView, AnalysisNotFound
+from incident_assistant.orchestration.queries import AnalysisDetailView
 from incident_assistant.orchestration.repository import AnalysisInProgress
 from incident_assistant.tickets.views import UserRef
 
