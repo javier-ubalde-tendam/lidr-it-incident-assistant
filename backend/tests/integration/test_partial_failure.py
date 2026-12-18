@@ -58,7 +58,7 @@ def table_count(engine: Engine, table: str) -> int:
     return int(scalar(engine, f"SELECT count(*) FROM {table}"))
 
 
-@pytest.mark.req("FR-017", "FR-018", "US6-AS3")
+@pytest.mark.req("FR-017", "FR-018", "002:US6-AS3")
 def test_a_failing_ticket_is_rejected_without_partial_writes_and_the_rest_continues(
     deps: AppDependencies, db_engine: Engine, tmp_path: Path
 ) -> None:

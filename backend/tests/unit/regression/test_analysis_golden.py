@@ -38,7 +38,7 @@ from tests.support.tool_harness import ANALYZED
 
 pytestmark = [
     pytest.mark.regression,
-    pytest.mark.req("002:FR-046", "SC-012a", "US6-AS3", "RA-05", "Constitution-VI"),
+    pytest.mark.req("002:FR-046", "002:SC-012a", "002:US6-AS3", "RA-05", "Constitution-VI"),
 ]
 
 GOLDEN_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "golden"

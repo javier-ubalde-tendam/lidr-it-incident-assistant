@@ -1,0 +1,7 @@
+OK   mismos nodeid (junit) (2245 vs 2245)
+OK   mismo resultado por nodeid 
+OK   mismo mapa requisito->tests+resultado (252 requisitos)
+OK   mismos tests sin requisito (0)
+resultados offline-1: {'passed': 2245} | offline-2: {'passed': 2245}
+fallos: [] []
+RESULTADO: IDENTICOS

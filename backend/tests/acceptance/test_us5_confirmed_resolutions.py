@@ -147,6 +147,7 @@ def unreachable_world(
 # --- AS1 -------------------------------------------------------------------------------------
 
 
+@pytest.mark.req("002:US5-AS1")
 def test_as1_a_registered_resolution_is_confirmed_by_the_authenticated_technician(
     world: World,
 ) -> None:
@@ -188,6 +189,7 @@ def test_as1_a_registered_resolution_is_confirmed_by_the_authenticated_technicia
     ],
     ids=["empty", "blank", "missing", "solution", "diagnosis", "steps", "references"],
 )
+@pytest.mark.req("002:US5-AS2")
 def test_as2_invalid_forms_are_rejected_identifiably_and_persist_nothing(
     world: World, body: dict[str, Any]
 ) -> None:
@@ -203,6 +205,7 @@ def test_as2_invalid_forms_are_rejected_identifiably_and_persist_nothing(
 # --- AS3 -------------------------------------------------------------------------------------
 
 
+@pytest.mark.req("002:US5-AS3")
 def test_as3_a_correction_becomes_current_and_the_previous_version_stays_consultable(
     world: World,
 ) -> None:
@@ -271,6 +274,7 @@ def test_as4_an_already_indexed_ticket_with_unchanged_text_recalculates_nothing(
 # --- AS5 -------------------------------------------------------------------------------------
 
 
+@pytest.mark.req("002:US5-AS5")
 def test_as5_an_embedding_failure_keeps_the_resolution_and_leaves_indexing_pending(
     unreachable_world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -309,6 +313,7 @@ def ai_texts(result: dict[str, Any]) -> list[str]:
     return texts
 
 
+@pytest.mark.req("002:US5-AS6")
 def test_as6_no_ai_recommendation_becomes_a_confirmed_resolution(world: World) -> None:
     seeded = seed_full_analysis(
         world.deps, world.user_id, ticket_external_id="INC-AI", investigation_ok=True
@@ -344,6 +349,7 @@ def test_sc009_the_resolution_service_has_no_dependency_on_ai_layers() -> None:
 # --- AS8 -------------------------------------------------------------------------------------
 
 
+@pytest.mark.req("002:US5-AS8")
 def test_as8_reimporting_preserves_confirmed_resolutions_versions_and_human_decisions(
     world: World,
 ) -> None:

@@ -38,7 +38,7 @@ pytestmark = pytest.mark.req(
     "002:FR-012",
     "002:FR-042",
     "002:FR-043",
-    "SC-011",
+    "002:SC-011",
     "SC-013",
     "US2-AS1",
     "US2-AS5",

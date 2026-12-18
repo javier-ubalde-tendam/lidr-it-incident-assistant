@@ -135,6 +135,7 @@ def external_ids(page: dict[str, Any]) -> list[str]:
     return [item["external_id"] for item in page["items"]]
 
 
+@pytest.mark.req("002:US1-AS1")
 def test_us1_as1_valid_credentials_give_access_and_invalid_ones_a_generic_denial(
     system: TestClient,
 ) -> None:
@@ -156,6 +157,7 @@ def test_us1_as1_valid_credentials_give_access_and_invalid_ones_a_generic_denial
     assert DEFAULT_USERNAME not in wrong_password.text
 
 
+@pytest.mark.req("002:US1-AS2")
 def test_us1_as2_unauthenticated_expired_or_revoked_sessions_are_rejected_everywhere(
     deps: AppDependencies, system: TestClient
 ) -> None:
@@ -178,6 +180,7 @@ def test_us1_as2_unauthenticated_expired_or_revoked_sessions_are_rejected_everyw
             assert error["message"] == "Debes identificarte para continuar."
 
 
+@pytest.mark.req("002:US1-AS3")
 def test_us1_as3_the_list_is_filtered_and_paginated_with_the_stored_data(
     system: TestClient,
 ) -> None:
@@ -219,6 +222,7 @@ def test_us1_as3_the_list_is_filtered_and_paginated_with_the_stored_data(
     assert listing(system, headers, has_analysis="true")["total"] == 0
 
 
+@pytest.mark.req("002:US1-AS4")
 def test_us1_as4_the_detail_shows_original_data_history_and_resolutions_with_provenance(
     system: TestClient,
 ) -> None:
@@ -277,6 +281,7 @@ def test_us1_as5_queries_modify_nothing_and_never_invoke_ai_providers(
         assert all(s.lstrip().lower().startswith("select") for s in statements if table in s)
 
 
+@pytest.mark.req("002:US1-AS6")
 def test_us1_as6_an_unknown_ticket_is_reported_explicitly(system: TestClient) -> None:
     headers = bearer(login(system))
 

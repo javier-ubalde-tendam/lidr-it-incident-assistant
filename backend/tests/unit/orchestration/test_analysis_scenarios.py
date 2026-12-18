@@ -49,7 +49,7 @@ pytestmark = pytest.mark.req(
     "SC-004",
     "SC-005",
     "SC-006",
-    "SC-011",
+    "002:SC-011",
     "US2-AS6",
     "US3-AS3",
     "US3-AS4",

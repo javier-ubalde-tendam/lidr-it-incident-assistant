@@ -300,6 +300,7 @@ def _code_strings(tree: ast.Module) -> list[str]:
     return found
 
 
+@pytest.mark.req("002:FR-049")
 def test_the_backend_has_no_servicenow_integration_nor_external_urls() -> None:
     """Una mención en un docstring (conector futuro, Constitution V) no es una integración."""
     offenders: list[str] = []

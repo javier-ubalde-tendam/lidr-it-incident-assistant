@@ -1,5 +1,6 @@
 """Log HTTP con la plantilla de ruta, nunca la URL con parámetros (R-18; FR-029; AC-05)."""
 
+import json
 import logging
 from typing import Any
 
@@ -65,7 +66,10 @@ def test_each_request_logs_method_route_template_status_and_duration(
         200,
     )
     assert isinstance(fields["duration_ms"], int) and fields["duration_ms"] >= 0
-    output = rendered(record)
+    payload = json.loads(rendered(record))
+    for volatile in ("timestamp", "duration_ms"):  # valores variables que pueden contener "42"
+        payload.pop(volatile, None)
+    output = json.dumps(payload)
     assert "42" not in output and SECRET not in output and "?q=" not in output
 
 

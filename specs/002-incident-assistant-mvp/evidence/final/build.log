@@ -1,0 +1,118 @@
+ Image fixture-i2d2-prov-test Building 
+ Image fixture-i2d2-prov-ui-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.11kB 0.0s done
+#1 DONE 0.0s
+
+#2 [ui-test internal] load build definition from Dockerfile
+#2 transferring dockerfile: 803B done
+#2 DONE 0.0s
+
+#3 [test internal] load build definition from Dockerfile
+#3 transferring dockerfile: 700B done
+#3 DONE 0.0s
+
+#4 [test internal] load metadata for ghcr.io/astral-sh/uv:0.12.5
+#4 DONE 0.7s
+
+#5 [test internal] load metadata for docker.io/library/python:3.14-slim-trixie
+#5 DONE 0.9s
+
+#6 [ui-test internal] load .dockerignore
+#6 transferring context: 182B done
+#6 DONE 0.0s
+
+#7 [test internal] load .dockerignore
+#7 transferring context: 182B done
+#7 DONE 0.0s
+
+#8 [ui-test base 1/3] FROM docker.io/library/python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#8 resolve docker.io/library/python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e 0.0s done
+#8 DONE 0.0s
+
+#9 [ui-test] FROM ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
+#9 resolve ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 0.0s done
+#9 DONE 0.0s
+
+#10 [ui-test internal] load build context
+#10 transferring context: 3.65kB done
+#10 DONE 0.0s
+
+#11 [ui-test test 1/4] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [ui-test base 2/3] COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
+#12 CACHED
+
+#13 [ui-test base 3/3] WORKDIR /app
+#13 CACHED
+
+#14 [ui-test test 2/4] RUN uv sync --frozen --no-install-project
+#14 CACHED
+
+#15 [ui-test test 3/4] COPY . .
+#15 CACHED
+
+#16 [ui-test test 4/4] RUN uv sync --frozen
+#16 CACHED
+
+#17 [ui-test] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:2af4565695c8b03ad5e90316e1b89fa4f6d8c32dbce032d0a5523a5c36260b84 done
+#17 exporting config sha256:996de5f251c5d710c0c26f35fea996b9bd26a6e387e3f91ae933f67154f3f7aa done
+#17 ...
+
+#18 [test internal] load build context
+#18 transferring context: 196.60kB 0.0s done
+#18 DONE 0.1s
+
+#13 [test base 3/3] WORKDIR /app
+#13 CACHED
+
+#19 [test test 1/4] COPY pyproject.toml uv.lock ./
+#19 CACHED
+
+#12 [test base 2/3] COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
+#12 CACHED
+
+#20 [test test 2/4] RUN uv sync --frozen --no-install-project
+#20 CACHED
+
+#17 [ui-test] exporting to image
+#17 exporting attestation manifest sha256:3bc91727b0fb6bd7b279ea842e8784b62485152e5542d77e55a3457124a97004 0.0s done
+#17 exporting manifest list sha256:b316b1b10642816dd48e3b1d7e95cce6ac08eaa7cfa01a908ba86ec187cfcd09 0.0s done
+#17 naming to docker.io/library/fixture-i2d2-prov-ui-test:latest done
+#17 unpacking to docker.io/library/fixture-i2d2-prov-ui-test:latest 0.0s done
+#17 DONE 0.2s
+
+#21 [test test 3/4] COPY . .
+#21 DONE 0.1s
+
+#22 [ui-test] resolving provenance for metadata file
+#22 DONE 0.0s
+
+#23 [test test 4/4] RUN uv sync --frozen
+#23 0.393    Building incident-assistant @ file:///app
+#23 0.395       Built incident-assistant @ file:///app
+#23 0.399 Prepared 1 package in 6ms
+#23 0.401 Installed 1 package in 1ms
+#23 0.574 Bytecode compiled 3962 files in 173ms
+#23 0.574  + incident-assistant==0.2.0 (from file:///app)
+#23 DONE 0.6s
+
+#24 [test] exporting to image
+#24 exporting layers 0.2s done
+#24 exporting manifest sha256:ddee6165c8e0ebf11dc2ac758163ff2405f18e8ba29aa1aa1bb273353ae24a44 0.0s done
+#24 exporting config sha256:7608af2785044fffec7896dd83f0e595c5923eedd0e15af0e1fc2a5b85733c31 0.0s done
+#24 exporting attestation manifest sha256:a831030aa6167a6ab22fba644acecfc0373fe17b7750c35ecaf52206078a0b80 0.0s done
+#24 exporting manifest list sha256:90642dc9f50b00454296e69de5af3488157ed929a0bc842d23b1b8f4a1435453 0.0s done
+#24 naming to docker.io/library/fixture-i2d2-prov-test:latest done
+#24 unpacking to docker.io/library/fixture-i2d2-prov-test:latest 0.1s done
+#24 DONE 0.5s
+
+#25 [test] resolving provenance for metadata file
+#25 DONE 0.0s
+ Image fixture-i2d2-prov-test Built 
+ Image fixture-i2d2-prov-ui-test Built 
+exit=0
+ Container fixture-i2d2-prov-db-1 Running 

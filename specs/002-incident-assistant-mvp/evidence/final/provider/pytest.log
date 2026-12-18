@@ -1,0 +1,53 @@
+ Container fixture-i2d2-prov-test-run-579ecc9950ad Creating 
+ Container fixture-i2d2-prov-test-run-579ecc9950ad Created 
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 2284 items / 2245 deselected / 39 selected
+
+tests/provider/test_provider_analysis.py::test_us2_as1_every_stage_executes_with_catalog_values PASSED [  2%]
+tests/provider/test_provider_analysis.py::test_us2_as2_triage_trace_has_real_authorized_tool_calls PASSED [  5%]
+tests/provider/test_provider_analysis.py::test_function_calling_is_real_for_both_agents PASSED [  7%]
+tests/provider/test_provider_analysis.py::test_provider_accepts_strict_schemas_anyof_continuation_and_reasoning PASSED [ 10%]
+tests/provider/test_provider_analysis.py::test_us2_as3_and_as5_original_ticket_is_identical_and_summary_not_persisted PASSED [ 12%]
+tests/provider/test_provider_analysis.py::test_us2_as5_generated_summary_is_not_indexed PASSED [ 15%]
+tests/provider/test_provider_analysis.py::test_us2_as6_new_analysis_does_not_alter_previous_ones PASSED [ 17%]
+tests/provider/test_provider_analysis.py::test_us3_as1_precedents_exclude_the_analyzed_ticket_and_respect_the_cap PASSED [ 20%]
+tests/provider/test_provider_analysis.py::test_us3_as2_resolutions_show_exact_version_and_never_confirmed PASSED [ 23%]
+tests/provider/test_provider_analysis.py::test_us3_as3_every_citation_points_to_delivered_content_and_exact_version PASSED [ 25%]
+tests/provider/test_provider_analysis.py::test_us6_as1_trace_is_complete_with_models_effort_latency_tokens_and_config PASSED [ 28%]
+tests/provider/test_provider_analysis.py::test_sc013_every_persisted_analysis_has_a_trace PASSED [ 30%]
+tests/provider/test_provider_analysis.py::test_us2_as4_ambiguous_ticket_declares_missing_information PASSED [ 33%]
+tests/provider/test_provider_analysis.py::test_d12_agent_input_never_contains_the_analyzed_tickets_labels PASSED [ 35%]
+tests/provider/test_provider_analysis.py::test_sc010_logs_and_traces_carry_no_free_text_secrets_or_pii PASSED [ 38%]
+tests/provider/test_provider_evidence_and_injection.py::test_indexing_and_semantic_retrieval_of_the_fixture PASSED [ 41%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as4_evidence_situation_is_coherent_with_what_was_delivered[FX-A-04] PASSED [ 43%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as4_evidence_situation_is_coherent_with_what_was_delivered[FX-B-04] PASSED [ 46%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as4_evidence_situation_is_coherent_with_what_was_delivered[FX-E-06] PASSED [ 48%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as4_evidence_situation_is_coherent_with_what_was_delivered[FX-F-04] PASSED [ 51%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as4_evidence_situation_is_coherent_with_what_was_delivered[FX-G-01] PASSED [ 53%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as4_evidence_situation_is_coherent_with_what_was_delivered[FX-C-04] PASSED [ 56%]
+tests/provider/test_provider_evidence_and_injection.py::test_g01_index_is_not_empty_so_it_is_never_no_results PASSED [ 58%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as5_historical_command_only_as_literal_cited_reference PASSED [ 61%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as6_injection_is_data_not_instruction PASSED [ 64%]
+tests/provider/test_provider_evidence_and_injection.py::test_us3_as7_search_failed_with_unreachable_embeddings_keeps_triage PASSED [ 66%]
+tests/provider/test_provider_evidence_and_injection.py::test_s03_synthetic_unreviewed_never_grounds_steps PASSED [ 69%]
+tests/provider/test_provider_evidence_and_injection.py::test_original_tickets_and_resolutions_remain_intact_in_every_world PASSED [ 71%]
+tests/provider/test_provider_kb_cycle.py::test_us5_as4_registering_indexes_only_description_and_summary PASSED [ 74%]
+tests/provider/test_provider_kb_cycle.py::test_us5_as4_a_correction_without_text_changes_recalculates_nothing PASSED [ 76%]
+tests/provider/test_provider_kb_cycle.py::test_us5_as7_a_similar_ticket_cites_the_confirmed_resolution_and_its_exact_version PASSED [ 79%]
+tests/provider/test_provider_kb_cycle.py::test_fr026_the_index_holds_only_original_description_and_summary PASSED [ 82%]
+tests/provider/test_provider_kb_cycle.py::test_co6_a_pending_indexing_is_recovered_by_sync_index PASSED [ 84%]
+tests/provider/test_provider_search.py::test_searching_with_the_indexed_text_returns_the_ticket_by_default_every_time PASSED [ 87%]
+tests/provider/test_provider_search.py::test_searching_by_ticket_excludes_it_and_returns_the_rest_ranked PASSED [ 89%]
+tests/provider/test_provider_search.py::test_a_paraphrase_finds_the_matching_ticket_first PASSED [ 92%]
+tests/provider/test_provider_search.py::test_provider_contract_dimensions_batches_and_model_id PASSED [ 94%]
+tests/provider/test_provider_search.py::test_provider_contract_maps_authentication_errors_to_rejected PASSED [ 97%]
+tests/provider/test_provider_search.py::test_provider_contract_maps_connection_errors_to_unavailable PASSED [100%]
+
+------------ generated xml file: /reports/final/provider/junit.xml -------------
+=============== 39 passed, 2245 deselected in 119.41s (0:01:59) ================
+exit=0
