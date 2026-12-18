@@ -1,6 +1,6 @@
 # Arquitectura de referencia — Asistente de incidencias IT (MVP)
 
-> **Estado:** propuesta de alto nivel aprobada como punto de partida para GitHub Spec Kit. **No es una arquitectura implementada ni un contrato definitivo de clases o endpoints.**  
+> **Estado:** propuesta de alto nivel aprobada como punto de partida para GitHub Spec Kit. Las secciones 1–9 conservan el planteamiento original (orientativo); el estado **realmente implementado** por la feature 002 está recogido en la [sección 10](#10-estado-implementado-feature-002), contrastado con el código y las migraciones.  
 > **Referencias:** `product-vision.md` (qué se construye) y `academic-requirements.md` (qué debe demostrarse).  
 > **Objetivo de diseño:** satisfacer la entrega del máster sin bloquear una evolución posterior hacia ServiceNow empresarial.
 
@@ -241,3 +241,73 @@ La caída de ServiceNow no impide consultar datos ya sincronizados, pero estos p
 - Usar la Constitution para asegurar los principios innegociables; `spec.md` para comportamiento; `plan.md` para decisiones técnicas; `tasks.md` para implementación y tests.
 - Cada cambio importante de alcance/tecnología se propone y revisa **antes** de implementarlo.
 - Validar en cada iteración la coherencia entre `architecture.md`, `academic-requirements.md`, especificaciones, código y evidencia ejecutada.
+
+## 10. Estado implementado (feature 002)
+
+Fuentes: migraciones `backend/migrations/versions/0001…0005`, `specs/002-incident-assistant-mvp/` (`plan.md`, `data-model.md`, `contracts/api-rest.md`) y `docker-compose.yml`. Esta sección describe el diseño aprobado y construido; **no acredita requisitos**: la verificación final (T059), el recorrido de aceptación humano (T060) y la matriz académica (T061) están **pendientes**.
+
+### 10.1 Endpoints de 002 (lista blanca final de 15 pares)
+
+Guarda R-21 (`backend/tests/integration/test_scope_guards.py`, evidencia T057 en [evidence/final/t057](../specs/002-incident-assistant-mvp/evidence/final/t057/README.md)). Rutas de negocio bajo `/api/v1`, con `Authorization: Bearer <token>` salvo `/health` y el login. Además, FastAPI publica `/openapi.json` y `/docs`; la API escucha solo en `127.0.0.1`.
+
+| # | Método | Ruta | Uso | ¿LLM? |
+|---|---|---|---|---|
+| 1 | GET | `/health` | Estado del servicio | No |
+| 2 | POST | `/api/v1/auth/login` | Sesión (token opaco) | No |
+| 3 | POST | `/api/v1/auth/logout` | Revoca la sesión actual | No |
+| 4 | GET | `/api/v1/auth/me` | Usuario autenticado | No |
+| 5 | GET | `/api/v1/catalog` | Catálogo derivado de `tickets` | No |
+| 6 | GET | `/api/v1/tickets` | Listado y filtros | No |
+| 7 | GET | `/api/v1/tickets/{ticket_id}` | Ficha, historial, resoluciones, último análisis y decisión | No |
+| 8 | POST | `/api/v1/tickets/{ticket_id}/analyze` | Análisis Triage + Investigador | **Sí** (único) |
+| 9 | GET | `/api/v1/tickets/{ticket_id}/analyses` | Historial de análisis del ticket | No |
+| 10 | GET | `/api/v1/analyses/{analysis_id}` | Detalle del análisis y evidencias | No |
+| 11 | GET | `/api/v1/analyses/{analysis_id}/trace` | Traza (etapas, llamadas, tools) | No |
+| 12 | POST | `/api/v1/analyses/{analysis_id}/decision` | Aprobar, modificar o rechazar (HITL) | No |
+| 13 | GET | `/api/v1/tickets/{ticket_id}/resolution` | Resolución confirmada vigente | No |
+| 14 | POST | `/api/v1/tickets/{ticket_id}/resolution` | Alta de resolución confirmada | Embeddings (no LLM) |
+| 15 | PUT | `/api/v1/tickets/{ticket_id}/resolution` | Corrección versionada (`expected_version_no`) | Embeddings (no LLM) |
+
+No hay endpoints de chat, preguntas libres, búsqueda semántica libre ni importación. La importación, la gestión de usuarios y la recuperación de indexaciones son **CLIs** (`import_tickets.py`, `manage_users.py`, `sync_index.py`; `kb_query.py` es de consulta administrativa). Errores y códigos: [contracts/api-rest.md](../specs/002-incident-assistant-mvp/contracts/api-rest.md). Esto sustituye a la tabla orientativa de la §6 (por ejemplo, `/analyses/{id}/decision` es `POST` sin parámetros de ticket y la resolución admite `PUT`).
+
+### 10.2 Tablas existentes
+
+Migraciones: `0001_ticket_import_indexing` (001), `0002_users_sessions`, `0003_analyses_traces`, `0004_approval_decisions`, `0005_confirmed_resolutions`.
+
+| Grupo | Tablas |
+|---|---|
+| Tickets e importación (001) | `tickets`, `ticket_journal_entries`, `ticket_resolutions`, `ticket_resolution_versions`, `ingestion_jobs`, `ingestion_job_issues`, `index_documents`, `index_chunks` |
+| Identidad | `users`, `user_sessions` |
+| Análisis y trazas | `analyses`, `analysis_sources`, `agent_runs`, `tool_calls` |
+| Decisión humana | `approval_decisions` |
+
+La tabla conceptual de la §5 usaba los nombres `ticket_journals`, `documents` y `chunks`; en el código son `ticket_journal_entries`, `index_documents` e `index_chunks`.
+
+### 10.3 `user_sessions`
+
+Sesión autenticada y revocable: `user_id` (→ `users`, `ON DELETE CASCADE`), `token_hash` (SHA-256 del token opaco, único; el token nunca se persiste), `created_at`, `expires_at` (`created_at + AUTH_SESSION_TTL_MINUTES`) y `revoked_at`. Una sesión es válida si no está revocada, no ha caducado y el usuario sigue activo. `logout`, `set-password` y `deactivate` revocan sesiones. Las contraseñas se guardan como hash `scrypt$N$r$p$salt$hash` (parámetros `AUTH_SCRYPT_N/R/P`). El token vive en la UI solo en `session_state`.
+
+### 10.4 `analysis_sources`
+
+Una fila por ticket antecedente y por **versión de resolución entregados al modelo** por las herramientas en un análisis (tras protección y truncado). Campos principales: `analysis_id` (`CASCADE`), `source_kind` (`precedent` | `resolution`), `ticket_id`, `resolution_id`, `resolution_version_id` (→ `ticket_resolution_versions`, `RESTRICT`: la versión citada se conserva aunque se corrija), `version_no`, `provenance`, `validation_status` (instantánea al recuperar), `delivered_to` (agentes), `delivered_truncated` y `similarity` (solo antecedentes). Lo recuperado internamente y no entregado no se registra ni puede citarse; las citas se validan contra lo entregado.
+
+### 10.5 Llamadas LLM en `agent_runs`
+
+Cada etapa (Triage, Investigador) es una fila de `agent_runs`; sus llamadas al proveedor se guardan en la columna JSONB `llm_calls`, **un elemento por intento**: `seq`, `attempt`, `model_returned`, `status`, `latency_ms`, `input_tokens`, `cached_input_tokens`, `output_tokens`, `reasoning_tokens` y `error_code` (de catálogo fijo). Las invocaciones a herramientas van en `tool_calls` (`UNIQUE (agent_run_id, seq)`). No se guarda texto de prompts ni respuestas del modelo con datos sensibles en logs. Las llamadas usan `store=false`, que **no equivale a Zero Data Retention** (research R-03/R-11).
+
+### 10.6 Catálogo derivado, sin `support_groups`
+
+No existe tabla `support_groups` ni descripciones de responsabilidades. `CatalogService` deriva categorías, prioridades y equipos de los valores distintos de `tickets` (normalizados con `btrim`), con su `ticket_count` y un `sha256` del conjunto. Lo usan los filtros, la tool `get_catalog` del Triage, la validación del equipo propuesto y el formulario de modificación HITL (un equipo fuera del catálogo vigente se rechaza con `422`, detalle `team_not_in_catalog`). Un catálogo formal sigue siendo evolución futura (§8).
+
+### 10.7 Agrupaciones respecto a la §4 (plan, «Structure Decision»)
+
+- `AuditService` se implementa como `AuditRepository` dentro de `orchestration/` (solo lo usan el orquestador y `ToolExecutor`).
+- `TicketService` se divide en `TicketQueryService` y `CatalogService`.
+- `AgentOrchestrator` se materializa como `AnalysisOrchestrator`, con `AgentRunner` (bucle compartido de function calling), `AgentSpec` por agente y `ToolExecutor` (autoriza, acota alcance, valida, protege y traza).
+- Las tools implementadas son `get_ticket`, `get_ticket_history`, `get_catalog`, `search_similar_tickets` y `get_ticket_resolutions` (plural).
+- `RetrievalService`, `EmbeddingService`, `ResolutionService`, `IngestionService` y la protección de datos se reutilizan de la feature 001.
+- Sin microservicios: Compose define `db`, `migrate`, `api`, `ui` y, bajo el perfil `test`, `test` y `ui-test`.
+
+### 10.8 Pendiente
+
+T045 (ciclo KB con proveedores reales), T059, T060 y T061 siguen pendientes; el estado real de T055/SC-012c se detalla en el [README](../README.md#9-evaluaciones). Los datasets operativo, de pruebas y de evaluación están descritos en el README (sección 10).
