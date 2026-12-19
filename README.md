@@ -2,7 +2,7 @@
 
 Prototipo académico de un asistente para técnicos de soporte IT: analiza una incidencia, propone categoría, prioridad y equipo, busca casos históricos similares y sugiere pasos de diagnóstico **citando sus fuentes**. La decisión final siempre es del técnico (Human-in-the-Loop). El sistema **no escribe en ningún sistema externo** y no tiene chat.
 
-> **Estado de la documentación (feature 002).** Este README describe lo que existe en el código. No declara cumplido ningún requisito sin evidencia enlazada. Lo que depende de las tareas T059–T061 (suite completa final, recorrido de aceptación humano y matriz académica) figura como **pendiente** en la sección [Estado y pendientes](#estado-y-pendientes).
+> **Estado de la documentación (feature 002).** Este README describe lo que existe en el código. No declara cumplido ningún requisito sin evidencia enlazada. Las tareas T001–T061 están marcadas en `tasks.md`; lo que sigue pendiente o con salvedades (SC-014, SC-012c, RA-08 y otros) figura en la sección [Estado y pendientes](#estado-y-pendientes).
 
 ## 1. Problema y dominio
 
@@ -79,7 +79,7 @@ Otros subcomandos: `list`, `set-password`, `deactivate`, `activate` (contrato en
 4. **Aprobar, modificar o rechazar** la asignación propuesta (el original del ticket no cambia).
 5. Registrar la **resolución** aplicada y comprobar que el ticket pasa a ser antecedente reutilizable.
 
-Escenarios detallados A–H y pasos de la spec: [specs/002-incident-assistant-mvp/quickstart.md](specs/002-incident-assistant-mvp/quickstart.md). **Pendiente:** la ejecución del recorrido completo en una única sesión por una persona (T060: SC-001 y SC-014) no se ha realizado; este README no acredita esos criterios.
+Escenarios detallados A–H y pasos de la spec: [specs/002-incident-assistant-mvp/quickstart.md](specs/002-incident-assistant-mvp/quickstart.md). **Estado:** el recorrido A–H y 1–9 se ejecutó en una única sesión sobre un entorno aislado (T060; SC-001 acreditado con salvedades, ver [t060-guion.md](specs/002-incident-assistant-mvp/evidence/final/t060-guion.md)). La prueba de SC-014 (una persona que solo dispone de este README) **no se realizó**; este README no acredita ese criterio.
 
 ## 7. CLIs
 
@@ -107,7 +107,7 @@ docker compose --profile test run --rm --build test mypy
 
 Nivel de proveedores reales (**cuesta dinero; requiere autorización explícita**): `... run --rm --build -e OPENAI_API_KEY test pytest tests/provider/<fichero>.py -m provider`. Las pruebas offline no hacen llamadas de red. Los informes JUnit de cada suite se conservan por separado en `reports/` y `specs/002-incident-assistant-mvp/evidence/`.
 
-Evidencia existente de las guardas de alcance (T057, sin llamadas a OpenAI): [specs/002-incident-assistant-mvp/evidence/final/t057/README.md](specs/002-incident-assistant-mvp/evidence/final/t057/README.md). Allí consta que la suite completa de backend terminó con 2159 passed y **1 fallo preexistente** (`test_unchanged_indexable_text_needs_no_provider_call`, también presente en HEAD sin los cambios de T057). **Pendiente:** la suite completa final repetida y comparada (T059).
+Evidencia existente de las guardas de alcance (T057, sin llamadas a OpenAI): [specs/002-incident-assistant-mvp/evidence/final/t057/README.md](specs/002-incident-assistant-mvp/evidence/final/t057/README.md). Allí consta que la suite completa de backend terminó con 2159 passed y **1 fallo preexistente** (`test_unchanged_indexable_text_needs_no_provider_call`, también presente en HEAD sin los cambios de T057). La suite completa final repetida y comparada (T059) consta en [evidence/final/README.md](specs/002-incident-assistant-mvp/evidence/final/README.md): offline ×2 con 2245 passed y resultados funcionales idénticos, y frontend con 159 passed; el fallo preexistente citado no apareció en esas ejecuciones.
 
 ## 9. Evaluaciones
 
@@ -154,12 +154,17 @@ Los volúmenes son **orientativos, no criterios de aceptación**. Los tres conju
 
 | Elemento | Estado |
 |---|---|
-| T001–T057 | Marcadas como completadas en `tasks.md` salvo T045; evidencias por incremento en `specs/002-incident-assistant-mvp/evidence/` |
-| T045 (ciclo KB con proveedores reales) | Pendiente (`tasks.md`) |
-| T059 suite completa y evidencias técnicas | **Pendiente** |
-| T060 recorrido de aceptación humano (SC-001, SC-014) y casos de demostración | **Pendiente** |
-| T061 matriz académica (`docs/academic-requirements.md` §6) | **Pendiente** |
-| SC-012c / T055 | No declarado cumplido (ver sección 9) |
+| T001–T061 | Marcadas como completadas en `tasks.md`; evidencias en `specs/002-incident-assistant-mvp/evidence/` (índice: [evidence/README.md](specs/002-incident-assistant-mvp/evidence/README.md)) |
+| T045 (ciclo KB con proveedores reales) | Hecha: 5 tests passed en la suite `-m provider` de T059 |
+| T059 suite completa y evidencias técnicas | Hecha: [evidence/final/README.md](specs/002-incident-assistant-mvp/evidence/final/README.md) y [coverage.md](specs/002-incident-assistant-mvp/evidence/final/coverage.md) (96 de 102 acreditados) |
+| T060 recorrido de aceptación (SC-001, SC-014) | Hecha con salvedades: SC-001 acreditado con salvedades (paso 9 solo con prueba dirigida, sin capturas); **SC-014 no realizada** |
+| T061 matriz académica | Hecha: [docs/academic-requirements.md §6.1](docs/academic-requirements.md) |
+| SC-012c / T055 | **Pendiente**: no declarado cumplido (ver sección 9) |
+| SC-014 | **No acreditado** |
 | RA-08 (datos reales autorizados) | Pendiente |
+| T135 y T141 de 001 | Pendientes en 001 |
+| Vídeo de 2–3 min (RA-06) | Pendiente (externo al sistema) |
+
+La feature **no se declara completamente cerrada** mientras SC-012c, SC-014 y RA-08 sigan pendientes. Observaciones abiertas del recorrido: contadores de los filtros Estado y Análisis (#1), recuperación con duplicados sintéticos y `top_k` 5 (#6) y análisis con 0 pasos y 0 causas (#7).
 
 Estructura de la spec: [spec](specs/002-incident-assistant-mvp/spec.md) · [plan](specs/002-incident-assistant-mvp/plan.md) · [tasks](specs/002-incident-assistant-mvp/tasks.md) · [contratos](specs/002-incident-assistant-mvp/contracts/).

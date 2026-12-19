@@ -149,6 +149,36 @@ Las métricas deberán tener una línea base y resultados publicados; **no inven
 
 Durante SDD, añadir a esta matriz las referencias concretas de **spec → plan → tasks → tests → evidencia**, sin declarar un requisito «cumplido» antes de ejecutarlo y comprobarlo.
 
+### 6.1 Trazabilidad ejecutada de la feature 002 (T061, 2026-12-19)
+
+Spec → plan → tasks → tests → evidencia, **solo con evidencia ejecutada** (T014, T032, T038, T045, T053, T054, T055, T056, T059 y T060). Rutas relativas a `specs/002-incident-assistant-mvp/`. Índice completo de evidencias: [evidence/README.md](../specs/002-incident-assistant-mvp/evidence/README.md). La cobertura automatizada se detalla en `evidence/final/coverage.md` (96 de 102 FR/SC/US acreditados con ≥ 1 test `passed`). Los datos de las evaluaciones y del recorrido son **sintéticos**: no acreditan RA-08.
+
+| ID | Spec (requisitos) | Tasks | Tests / evaluación / evidencia manual | Estado (2026-12-19) |
+|---|---|---|---|---|
+| RA-01 | FR-003, FR-048; SC-014 | T003, T008, T058, T060 | `README.md` raíz (revisión documental); recorrido en `t060` (`evidence/final/t060-guion.md`); prueba SC-014 **no realizada** (`t060-sc014-checklist.md`, sin ejecutar) | **Parcial**: README completo sin acreditar con una persona externa |
+| RA-02 | FR-001, FR-005, FR-008, FR-030, FR-033, FR-041; SC-001 | T010, T028, T035, T042, T057, T060 | Tests HTTP offline y de aceptación (`evidence/final/offline-1/`, `coverage.md`); recorrido A–H en `t060` | **Evidencia ejecutada**; SC-001 con salvedades (paso 9 solo con prueba dirigida; base ya usada por A–G; sin capturas) |
+| RA-03 | FR-020–FR-024, FR-026; SC-004, SC-005, SC-008 | T018, T023–T025, T030, T031, T045, T050 | `-m provider` (`evidence/final/provider/`, 39 passed, `gpt-6-luna`, embeddings `text-embedding-3-small`); ciclo KB (`inc4-a/t045-focused.md` y `test_provider_kb_cycle.py`, 5 passed) | **Parcial**: evidencia con proveedor real de 001 (T141) y dataset real (RA-08) pendientes |
+| RA-04 / MVP-06 | FR-008, FR-013–FR-016, FR-020, FR-021; SC-002 | T018, T019, T021, T024, T030, T057 | Function calling real en `evidence/final/provider/` y `inc2/provider/`; evaluación (`evals-v2/`: function calling 84/86 en la línea base v2) | **Evidencia ejecutada** |
+| RA-05 | FR-045–FR-047; SC-012 | T027, T046–T056, T059, T061 | Línea base `evals/` (v1) y `evals-v2/` (v2); revisión humana del juez (T054: acuerdo 70 %, κ 0,2197); comparativa luna/terra (`evals-v2/t056/`, `model-selection.md`); regresión T055 (`evals-v2/t055/`) | **Parcial**: SC-012c **pendiente** (T055 ejecutada con cambio de prompt del juez; su revisión humana no está anotada y no se acepta como acreditación); sin datos reales (RA-08); evaluación de retrieval de 001 (T135) pendiente; FR-047 sin cobertura automatizada |
+| RA-06 / MVP-10 | FR-048; SC-001, SC-014 | T003, T008, T058, T060 | Docker Compose operativo (`evidence/final/offline-1/`, `t060-guion.md`) | **Parcial**: vídeo de 2–3 min no entregado (externo al sistema); SC-014 no realizada |
+| RA-07 | — | — | — | **No evaluado en esta feature** (ramas y accesos del repositorio) |
+| RA-08 | — | — | — | **No cubierto**: dataset real autorizado pendiente |
+| AC-01 | FR-011 | T020, T026, T031 | `coverage.md` (tests `passed`), `evidence/final/provider/` | **Evidencia ejecutada** |
+| AC-02 | FR-009, FR-010, FR-015, FR-017, FR-022, FR-024, FR-028, FR-043; SC-003, SC-005, SC-006, SC-011 | T025, T030, T031, T057 | Guardrails y evidencia insuficiente: `coverage.md`, `evidence/final/provider/` | **Evidencia ejecutada** |
+| AC-03 / MVP-08 | FR-019, FR-030–FR-032; SC-007 | T033–T037 | Tests (`coverage.md`); recorrido D en `t060` (aprobar, modificar y rechazar con autor y hora; tickets sin cambios) | **Evidencia ejecutada** |
+| AC-04 / MVP-07 | FR-008–FR-010, FR-012 | T015, T017, T021, T026, T028, T030 | `coverage.md`, trazas de ejecución (`t060-guion.md`, escenario B) | **Evidencia ejecutada** |
+| AC-05 | FR-029, FR-042, FR-043; SC-013 | T015, T021, T026, T028, T030 | `coverage.md`; trazas y latencias de `t060` | **Evidencia ejecutada** (trazabilidad de jobs de 001, bloque G, pendiente en 001) |
+| AC-06 / MVP-11 | FR-015, FR-025, FR-027, FR-049; SC-006, SC-010 | T019, T020, T025, T026, T030, T057 | `coverage.md`; guardas de alcance (`evidence/final/t057/`) | **Evidencia ejecutada** |
+| MVP-01 / MVP-02 | FR-038–FR-041 | T012, T013, T029, T036, T043, T057, T060 | Tests de frontend (`evidence/final/frontend/`, 159 passed); guardas de alcance; recorrido en `t060` | **Evidencia ejecutada** |
+| MVP-04 | FR-019, FR-026; SC-008 | T030, T040, T044, T045 | `test_provider_kb_cycle.py` en la suite de proveedor | **Evidencia ejecutada en el flujo de análisis**; evidencia de 001 (T141) pendiente |
+| MVP-05 | FR-006, FR-020, FR-023 | T009, T010, T011, T013, T018, T023–T025, T028, T030, T031, T050 | `coverage.md` | **Evidencia ejecutada** |
+| MVP-12 | FR-044 | T016 | `coverage.md` | **Evidencia ejecutada** |
+| MVP-13 / KB-01–KB-06 | FR-033–FR-037; SC-008, SC-009 | T023, T039–T045 | Tests offline y de proveedor; registro y corrección de resolución en `t060` (escenario E); la cita de la resolución confirmada en un ticket posterior solo se observó con una prueba dirigida (`t060-guion.md`, observaciones #6 y #7) | **Evidencia ejecutada con salvedades** |
+| MVP-15 | FR-001–FR-004 | T004–T008, T010–T012 | Tests; identificación, desactivación y reactivación en `t060` (escenarios A y G) | **Evidencia ejecutada** |
+| MVP-14 / IMP-01–IMP-07 | (feature 001) | (001) | Reimportación idempotente sobre `t060` (escenario F: 0 creados, 0 actualizados, resoluciones y decisiones intactas) | Evidencia puntual de 002; la evaluación de retrieval (T135) y T141 siguen **pendientes en 001** |
+
+**Pendientes y límites que se mantienen** (no se declara la feature completamente cerrada): SC-012c (regresión de calidad, T055), SC-014 (prueba con una persona que solo dispone del README, no realizada por decisión del responsable), RA-08, T135 y T141 de 001, FV-09 parcial y el vídeo de RA-06. Observaciones abiertas del recorrido: contadores de los filtros Estado y Análisis (#1), recuperación con duplicados sintéticos y `top_k` 5 (#6) y análisis con 0 pasos y 0 causas (#7).
+
 ## 7. Condiciones de finalización
 
 - [ ] Backend FastAPI y Streamlit funcionales en Docker Compose.
