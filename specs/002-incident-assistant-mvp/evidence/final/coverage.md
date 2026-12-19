@@ -14,7 +14,8 @@ US5-AS1/2/3/5/6/8, `002:SC-011`, `002:US6-AS2`, `002:US6-AS3`, `002:SC-012a`, `0
 | ID | Situación real | Referencia |
 |---|---|---|
 | FR-047 | Criterio documental (matriz académica, D-14). **Pendiente** de T061. | T061 |
-| SC-001, SC-014 | Criterios manuales del recorrido de aceptación y del README. **Pendientes** de T060. | T060 |
+| SC-001 | Criterio manual. **Acreditado con salvedades** por T060 (evidencia manual: `t060-guion.md`, `demo-cases.md`): recorrido 1–9 en `t060` en una sola sesión y solo con la interfaz; 10 análisis `completed`, línea base 6,11–14,55 s (mediana 10,73 s); paso 9 solo con la prueba dirigida de SYN-00085 (observaciones #6 y #7); ejecutado sobre base ya usada por los escenarios A–G, no recién importada; sin capturas registradas. | T060 |
+| SC-014 | Criterio manual. **No acreditado**: la prueba con una persona que solo dispone del README no se realizó (`t060-sc014-checklist.md` preparada, sin ejecutar) por decisión expresa del responsable (2026-12-19), que cerró T060 sin ella; no se da por cumplido. | T060 |
 | SC-012 | (a) acreditado: `002:SC-012a` (9 tests passed) y `compare-offline.txt` (dos ejecuciones idénticas). (b) línea base real ejecutada: `../evals/` (T053, sintética, no RA-08). (c) regresión: `tasks.md` marca T055 `[X]` y existe `../evals-v2/t055/`; **no se acredita aquí**, queda pendiente de que T061 la confirme. | `../evals/`, `../evals-v2/t055/` |
 | US6-AS4 | Evaluación real, no test automatizado: informes de T053. | `../evals/` |
 | US6-AS5 | Regresión de calidad: ver SC-012(c); **pendiente**, sin declararse cumplida. | `../evals-v2/t055/` |
@@ -84,7 +85,7 @@ que sigue **pendiente en 001**; 002 no lo marca. T135 tampoco: el retrieval se e
 
 | ID | tests passed | por suite | no acreditan |
 |---|---|---|---|
-| SC-001 | 0 | — | — |
+| SC-001 | 0 | — | evidencia manual T060 (`t060-guion.md`), con salvedades |
 | SC-002 | 15 | {'provider': 15} | {'not_run': 15} |
 | SC-003 | 15 | {'provider': 15} | {'not_run': 15} |
 | SC-004 | 15 | {'provider': 15} | {'not_run': 15} |
@@ -97,7 +98,7 @@ que sigue **pendiente en 001**; 002 no lo marca. T135 tampoco: el retrieval se e
 | SC-011 | 131 | {'offline': 131} | — |
 | SC-012 | 0 | — | — |
 | SC-013 | 15 | {'provider': 15} | {'not_run': 15} |
-| SC-014 | 0 | — | — |
+| SC-014 | 0 | — | no acreditado (prueba no realizada por decisión del responsable) |
 
 ### SC-012 (subapartado a, informativo) (1)
 
