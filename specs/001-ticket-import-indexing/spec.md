@@ -288,6 +288,7 @@ Tras cada ejecución real, el administrador dispone de un informe legible y de u
 
 ## Fuera de alcance
 
+- **Añadido al cierre de la feature (D-C1, 2026-12-20, decisión del responsable):** la parte de US6 no implementada —bloqueo de ejecuciones concurrentes (FR-043), estado `interrupted` y código 130 ante una interrupción a mitad de lote (FR-018 en ese caso, FR-041), consulta de jobs con `kb_query jobs/job` (FR-040 en esa parte) y el test de aceptación automatizado de SC-011—, la regresión dorada del importador y la validación de SC-012 con una persona que solo dispone del README. Se implementaron la persistencia del job con recuentos, duración y uso de embeddings, y los códigos 0/1/3. Detalle en `tasks.md` (T124–T133, T140, T142).
 - Agentes Triage e Investigador, orquestador, tools de function calling y CAG.
 - Frontend de análisis y operaciones de API de análisis.
 - Human-in-the-Loop de asignación y registro de resoluciones confirmadas por técnicos (solo se preservan y leen).

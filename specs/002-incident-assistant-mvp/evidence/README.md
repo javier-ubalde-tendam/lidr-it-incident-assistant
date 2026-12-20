@@ -60,4 +60,4 @@ Actualizado el 2026-12-19 (T061) y el 2026-12-20 (T062). Las rutas son relativas
 | SC-012c / US6-AS5 | **Pendiente** |
 | FR-047, US6-AS4, SC-012 | Sin test automatizado (evaluación o documental) según `final/coverage.md` |
 | RA-08 | **Acreditado con salvedades** (T062, [`ra-08/`](./ra-08/README.md)) |
-| T135 y T141 de 001 | Pendientes en 001 |
+| T135 y T141 de 001 | Cerradas por equivalencia (D-C1, 2026-12-20): T053 y T059 |

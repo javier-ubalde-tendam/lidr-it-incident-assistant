@@ -156,6 +156,7 @@ Con este dataset se acredita RA-08 **con salvedades** (T062): evidencia de proce
 ## 11. Limitaciones
 
 - **P-06 — nombres de personas no anonimizados.** La protección de datos detecta categorías concretas, no es universal y **no anonimiza nombres de personas**; cualquier dato real debe estar autorizado y tratado antes de enviarse a OpenAI.
+- **Resoluciones sin `external_id` (riesgo R5 de 001).** Si un lote trae resoluciones sin `external_id`, su identidad se basa en el orden de aparición dentro del ticket: reordenarlas en el origen crea versiones espurias en la reimportación. Se recomienda incluir `external_id` en cada resolución.
 - **`store=false` no es Zero Data Retention (ZDR).** Se solicita al proveedor que no almacene las respuestas, pero eso no equivale a un acuerdo ZDR ni garantiza ausencia de retención (research R-03 y R-11; D-13).
 - **Seguridad local (R-13, riesgo R8).** Autenticación local sin limitación de intentos, MFA ni TLS; solo `127.0.0.1`; contraseñas con scrypt (≥ 12 caracteres) y sesiones revocables. **No apto para implantación empresarial.**
 - **RA-08 cumplido con salvedades.** Los datos reales son los 355 tickets de Mendeley (T062). Salvedades: sus resoluciones son sintéticas sin revisar, por lo que el asistente no propone pasos para esos tickets mientras no haya resoluciones confirmadas por un técnico; el dataset aporta pocos tickets con texto (cerrados, en inglés y enmascarados) y comparte catálogo con los sintéticos; las evaluaciones usan datos sintéticos y no son una línea base con datos reales (FR-047). Detalle en [evidence/ra-08/](specs/002-incident-assistant-mvp/evidence/ra-08/README.md).
@@ -172,10 +173,11 @@ Con este dataset se acredita RA-08 **con salvedades** (T062): evidencia de proce
 | T059 suite completa y evidencias técnicas | Hecha: [evidence/final/README.md](specs/002-incident-assistant-mvp/evidence/final/README.md) y [coverage.md](specs/002-incident-assistant-mvp/evidence/final/coverage.md) (96 de 102 acreditados) |
 | T060 recorrido de aceptación (SC-001, SC-014) | Hecha con salvedades: SC-001 acreditado con salvedades (paso 9 solo con prueba dirigida, sin capturas); **SC-014 no realizada** |
 | T061 matriz académica | Hecha: [docs/academic-requirements.md §6.1](docs/academic-requirements.md) |
-| SC-012c / T055 | **Pendiente**: no declarado cumplido (ver sección 9) |
+| RA-05 (evals con regresión) | Hecho con salvedades: dataset, métricas y ejecución reproducible (T053–T056) y caso de regresión fijado T027 (golden del análisis, en verde en T059); evaluaciones sintéticas |
+| SC-012c / T055 | **Pendiente**: no declarado cumplido (ver sección 9); no afecta al caso de regresión de RA-05 (T027) |
 | SC-014 | **No acreditado** |
 | RA-08 (datos reales autorizados) | Hecho con salvedades (T062): [evidence/ra-08/](specs/002-incident-assistant-mvp/evidence/ra-08/README.md) |
-| T135 y T141 de 001 | Pendientes en 001 |
+| Feature 001 | Cerrada documentando (D-C1): T134–T139, T141 y T143 por equivalencia con 002; US6 restante, T133, T140 y T142 fuera de alcance |
 | Vídeo de 2–3 min (RA-06) | Pendiente (externo al sistema) |
 
 La feature **no se declara completamente cerrada** mientras SC-012c y SC-014 sigan pendientes; RA-08 está acreditado con salvedades. Observaciones abiertas del recorrido: contadores de los filtros Estado y Análisis (#1), recuperación con duplicados sintéticos y `top_k` 5 (#6) y análisis con 0 pasos y 0 causas (#7).

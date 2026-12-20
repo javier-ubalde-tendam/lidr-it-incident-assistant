@@ -401,7 +401,7 @@ Cada incremento conserva en verde todo lo anterior (incluida la suite de 001).
 | SC-010 | T019, T020, T026, T030 |
 | SC-012 (a, b, c) | T027, T053, T055 (condicionada), T059 |
 | RA-08 | **Cubierto con salvedades** (T062) |
-| 001: T134 · T135 · T141 | T010/T057 · T049/T053 · T059 (siguen pendientes en 001) |
+| 001: T134 · T135 · T141 | T010/T057 · T049/T053 · T059 (cerradas por equivalencia en 001, D-C1, 2026-12-20) |
 
 ## Notes
 

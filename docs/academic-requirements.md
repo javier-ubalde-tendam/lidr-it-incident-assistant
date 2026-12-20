@@ -1,7 +1,7 @@
 # Requisitos académicos — Proyecto Final LIDR AI Engineering
 
 > **Proyecto:** Asistente inteligente para resolución de incidencias IT  
-> **Estado:** documento inicial de referencia para SDD; todavía no acredita funcionalidades implementadas.  
+> **Estado:** documento de referencia para SDD; la matriz ejecutada (§6.1) y las condiciones de finalización (§7) reflejan la evidencia a 2026-12-20.  
 > **Fuentes:** enunciado facilitado por LIDR, «Ejercicio final», y decisiones específicas del MVP recogidas en `product-vision.md` y `architecture.md`.  
 > **Regla de interpretación:** distinguir lo **obligatorio en el enunciado**, lo **evaluado o tratado en el programa** y lo **decidido para este MVP**. Una decisión del proyecto no debe atribuirse como obligación textual de LIDR.
 
@@ -157,9 +157,9 @@ Spec → plan → tasks → tests → evidencia, **solo con evidencia ejecutada*
 |---|---|---|---|---|
 | RA-01 | FR-003, FR-048; SC-014 | T003, T008, T058, T060 | `README.md` raíz (revisión documental); recorrido en `t060` (`evidence/final/t060-guion.md`); prueba SC-014 **no realizada** (`t060-sc014-checklist.md`, sin ejecutar) | **Parcial**: README completo sin acreditar con una persona externa |
 | RA-02 | FR-001, FR-005, FR-008, FR-030, FR-033, FR-041; SC-001 | T010, T028, T035, T042, T057, T060 | Tests HTTP offline y de aceptación (`evidence/final/offline-1/`, `coverage.md`); recorrido A–H en `t060` | **Evidencia ejecutada**; SC-001 con salvedades (paso 9 solo con prueba dirigida; base ya usada por A–G; sin capturas) |
-| RA-03 | FR-020–FR-024, FR-026; SC-004, SC-005, SC-008 | T018, T023–T025, T030, T031, T045, T050 | `-m provider` (`evidence/final/provider/`, 39 passed, `gpt-6-luna`, embeddings `text-embedding-3-small`); ciclo KB (`inc4-a/t045-focused.md` y `test_provider_kb_cycle.py`, 5 passed) | **Parcial**: evidencia con proveedor real de 001 (T141) pendiente; RAG sobre datos reales acreditado en T062 (`evidence/ra-08/`: 355 tickets Mendeley indexados y análisis 19–21 con antecedentes reales) |
+| RA-03 | FR-020–FR-024, FR-026; SC-004, SC-005, SC-008 | T018, T023–T025, T030, T031, T045, T050 | `-m provider` (`evidence/final/provider/`, 39 passed, `gpt-6-luna`, embeddings `text-embedding-3-small`); ciclo KB (`inc4-a/t045-focused.md` y `test_provider_kb_cycle.py`, 5 passed) | **Evidencia ejecutada**: T141 de 001 cerrada por equivalencia con T059 (`evidence/final/provider/`, `test_provider_search.py` passed); RAG sobre datos reales acreditado en T062 (`evidence/ra-08/`: 355 tickets Mendeley indexados y análisis 19–21 con antecedentes reales) |
 | RA-04 / MVP-06 | FR-008, FR-013–FR-016, FR-020, FR-021; SC-002 | T018, T019, T021, T024, T030, T057 | Function calling real en `evidence/final/provider/` y `inc2/provider/`; evaluación (`evals-v2/`: function calling 84/86 en la línea base v2) | **Evidencia ejecutada** |
-| RA-05 | FR-045–FR-047; SC-012 | T027, T046–T056, T059, T061 | Línea base `evals/` (v1) y `evals-v2/` (v2); revisión humana del juez (T054: acuerdo 70 %, κ 0,2197); comparativa luna/terra (`evals-v2/t056/`, `model-selection.md`); regresión T055 (`evals-v2/t055/`) | **Parcial**: SC-012c **pendiente** (T055 ejecutada con cambio de prompt del juez; su revisión humana no está anotada y no se acepta como acreditación); sin línea base con datos reales (las evaluaciones son sintéticas; RA-08 se acredita aparte en T062); evaluación de retrieval de 001 (T135) pendiente; FR-047 sin cobertura automatizada |
+| RA-05 | FR-045–FR-047; SC-012 | T027, T046–T056, T059, T061 | Línea base `evals/` (v1) y `evals-v2/` (v2); revisión humana del juez (T054: acuerdo 70 %, κ 0,2197); comparativa luna/terra (`evals-v2/t056/`, `model-selection.md`); **caso de regresión fijado** T027 (`backend/tests/unit/regression/test_analysis_golden.py`, 9 tests passed en `evidence/final/offline-1/` y `offline-2/`, SC-012a); comparación de regresión T055 ejecutada (`evals-v2/t055/`) | **Evidencia ejecutada con salvedades** (decisión del responsable, 2026-12-20): el caso de regresión que exige RA-05 es T027; SC-012c, criterio más estricto del proyecto (regresión de calidad de IA con proveedores reales), sigue **pendiente** (T055 solo cambió el prompt del juez y su revisión humana no está anotada); sin línea base con datos reales (las evaluaciones son sintéticas; RA-08 se acredita aparte en T062); evaluación de retrieval de 001 (T135) cerrada por equivalencia con T053; FR-047 sin cobertura automatizada |
 | RA-06 / MVP-10 | FR-048; SC-001, SC-014 | T003, T008, T058, T060 | Docker Compose operativo (`evidence/final/offline-1/`, `t060-guion.md`) | **Parcial**: vídeo de 2–3 min no entregado (externo al sistema); SC-014 no realizada |
 | RA-07 | — | — | — | **No evaluado en esta feature** (ramas y accesos del repositorio) |
 | RA-08 / MVP-09 | FR-027, FR-047 | T062 | Dataset real Mendeley *Help Desk Tickets* (DOI 10.17632/btm76zndnt.3, CC BY 4.0; procedencia en `docs/ingestion-pipeline.md` §6.1 y atribución en `README.md` §10); ingesta con la CLI de 001 e indexación (`evidence/ra-08/import/`, `db-state.txt`: 355 tickets, 355 chunks con embeddings); análisis 19–21 con proveedores reales y código actual (`evidence/ra-08/analyses.txt`: 3 `completed`, 17 antecedentes, todos reales; function calling en ambos agentes) | **Evidencia ejecutada con salvedades**: resoluciones de Mendeley sintéticas `synthetic_unreviewed` (el asistente no propone pasos con ellas); solo el 0,5 % del dataset tiene texto (355 de 66.691), todos cerrados, en inglés y enmascarados; catálogo mezclado con el sintético; las evaluaciones T053–T056 siguen siendo sintéticas y no son una línea base con datos reales (FR-047); sin ciclo KB con datos reales (paso 4 de T062 descartado por el responsable) |
@@ -167,34 +167,36 @@ Spec → plan → tasks → tests → evidencia, **solo con evidencia ejecutada*
 | AC-02 | FR-009, FR-010, FR-015, FR-017, FR-022, FR-024, FR-028, FR-043; SC-003, SC-005, SC-006, SC-011 | T025, T030, T031, T057 | Guardrails y evidencia insuficiente: `coverage.md`, `evidence/final/provider/` | **Evidencia ejecutada** |
 | AC-03 / MVP-08 | FR-019, FR-030–FR-032; SC-007 | T033–T037 | Tests (`coverage.md`); recorrido D en `t060` (aprobar, modificar y rechazar con autor y hora; tickets sin cambios) | **Evidencia ejecutada** |
 | AC-04 / MVP-07 | FR-008–FR-010, FR-012 | T015, T017, T021, T026, T028, T030 | `coverage.md`, trazas de ejecución (`t060-guion.md`, escenario B) | **Evidencia ejecutada** |
-| AC-05 | FR-029, FR-042, FR-043; SC-013 | T015, T021, T026, T028, T030 | `coverage.md`; trazas y latencias de `t060` | **Evidencia ejecutada** (trazabilidad de jobs de 001, bloque G, pendiente en 001) |
+| AC-05 | FR-029, FR-042, FR-043; SC-013 | T015, T021, T026, T028, T030 | `coverage.md`; trazas y latencias de `t060` | **Evidencia ejecutada** (trazabilidad de jobs de 001 parcial: el bloque G restante queda fuera de alcance, D-C1) |
 | AC-06 / MVP-11 | FR-015, FR-025, FR-027, FR-049; SC-006, SC-010 | T019, T020, T025, T026, T030, T057 | `coverage.md`; guardas de alcance (`evidence/final/t057/`) | **Evidencia ejecutada** |
 | MVP-01 / MVP-02 | FR-038–FR-041 | T012, T013, T029, T036, T043, T057, T060 | Tests de frontend (`evidence/final/frontend/`, 159 passed); guardas de alcance; recorrido en `t060` | **Evidencia ejecutada** |
-| MVP-04 | FR-019, FR-026; SC-008 | T030, T040, T044, T045 | `test_provider_kb_cycle.py` en la suite de proveedor | **Evidencia ejecutada en el flujo de análisis**; evidencia de 001 (T141) pendiente |
+| MVP-04 | FR-019, FR-026; SC-008 | T030, T040, T044, T045 | `test_provider_kb_cycle.py` en la suite de proveedor | **Evidencia ejecutada** en el flujo de análisis; T141 de 001 cerrada por equivalencia con T059 |
 | MVP-05 | FR-006, FR-020, FR-023 | T009, T010, T011, T013, T018, T023–T025, T028, T030, T031, T050 | `coverage.md` | **Evidencia ejecutada** |
 | MVP-12 | FR-044 | T016 | `coverage.md` | **Evidencia ejecutada** |
 | MVP-13 / KB-01–KB-06 | FR-033–FR-037; SC-008, SC-009 | T023, T039–T045 | Tests offline y de proveedor; registro y corrección de resolución en `t060` (escenario E); la cita de la resolución confirmada en un ticket posterior solo se observó con una prueba dirigida (`t060-guion.md`, observaciones #6 y #7) | **Evidencia ejecutada con salvedades** |
 | MVP-15 | FR-001–FR-004 | T004–T008, T010–T012 | Tests; identificación, desactivación y reactivación en `t060` (escenarios A y G) | **Evidencia ejecutada** |
-| MVP-14 / IMP-01–IMP-07 | (feature 001) | (001) | Reimportación idempotente sobre `t060` (escenario F: 0 creados, 0 actualizados, resoluciones y decisiones intactas) | Evidencia puntual de 002; la evaluación de retrieval (T135) y T141 siguen **pendientes en 001** |
+| MVP-14 / IMP-01–IMP-07 | (feature 001) | (001) | Reimportación idempotente sobre `t060` (escenario F: 0 creados, 0 actualizados, resoluciones y decisiones intactas) | Evidencia puntual de 002; T135 y T141 cerradas por equivalencia (T053, T059); feature 001 cerrada documentando (D-C1, 2026-12-20) con la US6 restante, T133, T140 y T142 fuera de alcance |
 
-**Pendientes y límites que se mantienen** (no se declara la feature completamente cerrada): SC-012c (regresión de calidad, T055), SC-014 (prueba con una persona que solo dispone del README, no realizada por decisión del responsable), las salvedades de RA-08 (T062), T135 y T141 de 001, FV-09 parcial y el vídeo de RA-06. Observaciones abiertas del recorrido: contadores de los filtros Estado y Análisis (#1), recuperación con duplicados sintéticos y `top_k` 5 (#6) y análisis con 0 pasos y 0 causas (#7).
+**Pendientes y límites que se mantienen** (no se declara la feature completamente cerrada): SC-012c (regresión de calidad, T055), SC-014 (prueba con una persona que solo dispone del README, no realizada por decisión del responsable), las salvedades de RA-08 (T062), la parte de 001 fuera de alcance (D-C1), FV-09 parcial y el vídeo de RA-06. Observaciones abiertas del recorrido: contadores de los filtros Estado y Análisis (#1), recuperación con duplicados sintéticos y `top_k` 5 (#6) y análisis con 0 pasos y 0 causas (#7).
 
 ## 7. Condiciones de finalización
 
-- [ ] Backend FastAPI y Streamlit funcionales en Docker Compose.
-- [ ] Dataset real del dominio con procedencia documentada y datos usados de manera autorizada.
-- [ ] Script CLI de importación reproducible en Docker: carga inicial y nuevos lotes, CSV/JSON, validación, upsert idempotente, reporte y `--dry-run`.
-- [ ] Ingesta, segmentación lógica, embeddings, almacenamiento y retrieval verificables en pgvector.
-- [ ] Soluciones históricas recuperadas por ID desde PostgreSQL y citadas por ticket, con procedencia y estado de validación visibles.
-- [ ] Técnico puede registrar una resolución real con autor y fecha; un caso posterior la recupera por RAG (descripción/resumen) + SQL por ID, sin vectorizar la solución.
-- [ ] Dos agentes disponibles; ambos efectúan function calling real y existe coordinación demostrable.
-- [ ] Contexto CAG construido sin chat conversacional.
-- [ ] Flujo HITL registra aprobación, modificación o rechazo humano de la asignación, con usuario autenticado.
-- [ ] Guardrails probados y fallos manejados.
-- [ ] Evals documentadas con dataset, métricas y una regresión mínima.
-- [ ] README completo, arquitectura actualizada y limitaciones explícitas.
+- [x] Backend FastAPI y Streamlit funcionales en Docker Compose. — suite offline ×2 y frontend en T059 (`evidence/final/`); recorrido A–H en T060.
+- [x] Dataset real del dominio con procedencia documentada y datos usados de manera autorizada. — con salvedades: Mendeley *Help Desk Tickets*, CC BY 4.0 (T062, `evidence/ra-08/`).
+- [x] Script CLI de importación reproducible en Docker: carga inicial y nuevos lotes, CSV/JSON, validación, upsert idempotente, reporte y `--dry-run`. — `scripts/import_tickets.py` (feature 001, US1/US2); dry-run e importación real de Mendeley (`evidence/ra-08/import/`); reimportación idempotente en T060-F.
+- [x] Ingesta, segmentación lógica, embeddings, almacenamiento y retrieval verificables en pgvector. — `-m provider` de T059 (incluido `test_provider_search.py` de 001); índice Mendeley en `evidence/ra-08/db-state.txt`.
+- [x] Soluciones históricas recuperadas por ID desde PostgreSQL y citadas por ticket, con procedencia y estado de validación visibles. — MVP-05 en §6.1 (`coverage.md`).
+- [x] Técnico puede registrar una resolución real con autor y fecha; un caso posterior la recupera por RAG (descripción/resumen) + SQL por ID, sin vectorizar la solución. — con salvedades: T045 (5 tests de proveedor passed) y escenario E de T060; la cita en el recorrido solo se observó con una prueba dirigida.
+- [x] Dos agentes disponibles; ambos efectúan function calling real y existe coordinación demostrable. — RA-04 / MVP-06 en §6.1.
+- [x] Contexto CAG construido sin chat conversacional. — AC-01 y guardas de T057.
+- [x] Flujo HITL registra aprobación, modificación o rechazo humano de la asignación, con usuario autenticado. — AC-03 / MVP-08 (T033–T037; T060-D).
+- [x] Guardrails probados y fallos manejados. — AC-02 en §6.1.
+- [x] Evals documentadas con dataset, métricas y una regresión mínima. — con salvedades: T053–T056 y regresión fijada T027; SC-012c pendiente; datos sintéticos.
+- [x] README completo, arquitectura actualizada y limitaciones explícitas. — T058 y actualizaciones de T062; sin validación con una persona externa (SC-014).
 - [ ] Vídeo de 2–3 minutos mostrando el sistema local funcionando con Docker.
 - [ ] Repositorio accesible y rama final nombrada según las instrucciones de LIDR.
+
+Marcadas el 2026-12-20 a partir de la evidencia de §6.1; las dos sin marcar (vídeo y rama final) son entregables externos pendientes.
 
 ## 8. Entrega y asuntos administrativos
 

@@ -268,7 +268,7 @@ Con el sistema arrancado en el entorno reproducible del proyecto y tickets impor
 
 - **FR-045**: El sistema MUST incluir evaluaciones académicas ejecutadas con proveedores reales sobre un conjunto de datos etiquetado y versionado, con métricas objetivas documentadas para: clasificación de categoría, propuesta de equipo frente a referencia humana, recuperación (Recall@K o Precision@K y no autorrecuperación), suficiencia de evidencia (FR-024), validez de citas, fundamentación de las recomendaciones en la evidencia citada (medida por separado de la validez de citas) y corrección de invocaciones de herramientas (incluidas herramientas fallidas). Cada ejecución MUST registrar dataset y versión, configuración, metodología, proveedor y modelo, versión del sistema y fecha, de modo que pueda repetirse; no se exigen resultados idénticos entre ejecuciones de un modelo real. Los resultados se publican como línea base sin umbrales de aprobación no justificados por datos. *(RA-05, academic-requirements §5, Constitution I)*
 - **FR-046**: La verificación MUST organizarse en niveles diferenciados: (1) **tests unitarios** con proveedores simulados deterministas, que verifican la lógica (validación, límites, estados, citas, protección) y producen resultados idénticos en cada ejecución; los proveedores simulados solo se usan en este nivel (y en la regresión funcional de (4) cuando no requiere el almacén de datos); (2) **pruebas de integración** conforme a la constitution, sin proveedores simulados: los servicios deterministas, herramientas, persistencia y operaciones del backend se ejecutan de forma real sobre el almacén de datos del entorno reproducible, y las que involucran agentes o RAG se ejecutan con proveedores reales, siendo las únicas que acreditan function calling y RAG reales; (3) **evaluaciones académicas** con proveedores reales (FR-045); (4) **regresión funcional**, con al menos un caso de salida esperada fijada sobre comportamiento determinista, que debe superarse en cada ejecución de la suite; y (5) **regresión de calidad de IA**, que compara las métricas de las evaluaciones reales con la línea base publicada y registra las desviaciones sin umbrales arbitrarios. *(RA-05, Constitution IV y VI)*
-- **FR-047**: Los requisitos académicos MUST NOT declararse cumplidos por la mera existencia de implementación ni por pruebas con proveedores simulados; los resultados de mocks o proveedores simulados MUST NOT utilizarse como evidencia de cumplimiento. Las ejecuciones con proveedores reales sobre datos sintéticos constituyen evidencia técnica del funcionamiento (function calling, RAG y métricas de línea base sintética), pero MUST NOT presentarse como cumplimiento de RA-08 ni como línea base sobre datos reales autorizados. Las evaluaciones pendientes de la feature 001 (T135 y T141) MUST seguir registradas como pendientes. *(Constitution I y IV, RA-08)*
+- **FR-047**: Los requisitos académicos MUST NOT declararse cumplidos por la mera existencia de implementación ni por pruebas con proveedores simulados; los resultados de mocks o proveedores simulados MUST NOT utilizarse como evidencia de cumplimiento. Las ejecuciones con proveedores reales sobre datos sintéticos constituyen evidencia técnica del funcionamiento (function calling, RAG y métricas de línea base sintética), pero MUST NOT presentarse como cumplimiento de RA-08 ni como línea base sobre datos reales autorizados. Las evaluaciones pendientes de la feature 001 (T135 y T141) MUST seguir registradas como pendientes mientras no exista evidencia ejecutada equivalente. *Enmienda 2026-12-20 (D-C1, autorizada por el responsable): T135 y T141 se cierran en 001 por equivalencia con T053 (evaluación de retrieval con proveedor real) y T059 (`-m provider`, incluido `test_provider_search.py` de 001).* *(Constitution I y IV, RA-08)*
 - **FR-048**: El sistema completo (interfaz, servicio de backend y almacén de datos) MUST arrancar en el entorno reproducible del proyecto con comandos documentados, incluyendo la provisión de usuarios de demostración y la configuración de credenciales de proveedores fuera del repositorio. *(RA-06, MVP-10, RA-01)*
 
 **Restricciones de alcance**
@@ -332,7 +332,7 @@ Con el sistema arrancado en el entorno reproducible del proyecto y tickets impor
 | Elegibilidad, indexación selectiva y refresco de un ticket | Implementado (E1, E2) | Retroalimentación tras registrar resolución (US5) |
 | Abstracción de proveedor de embeddings | Implementado (E1) | Búsqueda semántica del Investigador |
 | Búsqueda de antecedentes y recuperación de resoluciones por ID | Implementado (F) | Herramientas del Investigador (US3) |
-| Trazabilidad de jobs, concurrencia, regresión, guardas de alcance y evidencias con proveedor real | Pendiente (bloques G y H) | No bloqueante. T135 (eval de retrieval) y T141 (evidencia con proveedor real) siguen pendientes |
+| Trazabilidad de jobs, concurrencia, regresión, guardas de alcance y evidencias con proveedor real | Cerrado al cierre de 001 (D-C1, 2026-12-20) | Guardas (T134), T135 y T141 cerradas por equivalencia con T057, T053 y T059; la US6 restante de 001 (concurrencia, interrupción, `kb_query jobs`) y la regresión dorada del importador quedan fuera de alcance |
 
 **Dependencia de planificación**: la guarda de alcance T134 de la feature 001 (que hoy solo admite `GET /health` y el proveedor de embeddings) deberá reconciliarse en una fase posterior con las operaciones del backend y los proveedores autorizados por esta feature. La reconciliación ampliará las listas permitidas, pero mantendrá las guardas de seguridad y de separación de responsabilidades: sin endpoints de chat, búsqueda libre ni importación, sin escrituras externas y sin acceso de los agentes a la importación.
 
@@ -354,9 +354,9 @@ Ningún requisito se declara cumplido por esta especificación. El estado pasar�
 | ID | Cobertura prevista | Requisitos de la spec | Pendiente fuera de esta feature |
 |---|---|---|---|
 | **RA-02** | Total prevista | FR-001, FR-005, FR-008, FR-030, FR-033, FR-041; SC-001, SC-014 | — |
-| **RA-03** | Completa la parte de generación fundamentada | FR-020–FR-024, FR-026; SC-004, SC-005, SC-008 | Evidencia con proveedor real de 001 (T141); RAG sobre datos reales acreditado en T062 |
+| **RA-03** | Completa la parte de generación fundamentada | FR-020–FR-024, FR-026; SC-004, SC-005, SC-008 | — (T141 de 001 cerrada por equivalencia con T059; RAG sobre datos reales acreditado en T062) |
 | **RA-04 / MVP-06** | Total prevista | FR-008, FR-013–FR-016, FR-020, FR-021; SC-002 | — |
-| **RA-05** | Parcial | FR-045–FR-047; SC-012 | Línea base con datos reales etiquetados (las evaluaciones son sintéticas); eval de retrieval de 001 (T135) |
+| **RA-05** | Cubierto con salvedades (2026-12-20) | FR-045–FR-047; SC-012 | Regresión fijada T027 (SC-012a) como caso de regresión; SC-012c pendiente (T055); sin línea base con datos reales etiquetados (las evaluaciones son sintéticas); T135 de 001 cerrada por equivalencia con T053 |
 | **RA-06 / MVP-10** | Parcial | FR-048; SC-001, SC-014 | Grabación del vídeo (externa al sistema) |
 | **RA-01** | Parcial | FR-003, FR-048; SC-014 | README completo |
 | **RA-08** | Cubierto con salvedades (T062) | FR-027, FR-047 | Resoluciones de Mendeley sintéticas; sin ciclo KB ni evaluaciones con datos reales |
@@ -364,11 +364,11 @@ Ningún requisito se declara cumplido por esta especificación. El estado pasar�
 | **AC-02** | Total prevista (salidas de IA) | FR-009, FR-010, FR-015, FR-017, FR-022, FR-024, FR-028, FR-043; SC-003, SC-005, SC-006, SC-011 | — |
 | **AC-03 / MVP-08** | Total prevista | FR-019, FR-030–FR-032; SC-007 | — |
 | **AC-04 / MVP-07** | Total prevista | FR-008–FR-010, FR-012 | — |
-| **AC-05** | Total prevista (análisis) | FR-029, FR-042, FR-043; SC-013 | Trazabilidad de jobs de 001 (bloque G) |
+| **AC-05** | Total prevista (análisis) | FR-029, FR-042, FR-043; SC-013 | Trazabilidad de jobs de 001 parcial (bloque G restante fuera de alcance, D-C1) |
 | **AC-06 / MVP-11** | Total prevista | FR-015, FR-025, FR-027, FR-049; SC-006, SC-010 | — |
 | **MVP-01** | Total prevista | FR-038 | — |
 | **MVP-02** | Total prevista | FR-039, FR-041 | — |
-| **MVP-04** | Verificación en el flujo de análisis | FR-019, FR-026; SC-008 | Evidencia con proveedor real de 001 (T141) |
+| **MVP-04** | Verificación en el flujo de análisis | FR-019, FR-026; SC-008 | — (T141 de 001 cerrada por equivalencia con T059) |
 | **MVP-05** | Uso en el análisis | FR-006, FR-020, FR-023 | — |
 | **MVP-12** | Completa con proveedor de lenguaje | FR-044 | — |
 | **MVP-13 / KB-01–KB-06** | Total prevista | FR-033–FR-037; SC-008, SC-009 | — |
