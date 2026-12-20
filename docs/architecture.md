@@ -1,6 +1,6 @@
 # Arquitectura de referencia — Asistente de incidencias IT (MVP)
 
-> **Estado:** propuesta de alto nivel aprobada como punto de partida para GitHub Spec Kit. Las secciones 1–9 conservan el planteamiento original (orientativo); el estado **realmente implementado** por la feature 002 está recogido en la [sección 10](#10-estado-implementado-feature-002), contrastado con el código y las migraciones.  
+> **Estado:** propuesta de alto nivel aprobada como punto de partida para GitHub Spec Kit. Las secciones 1 y 3–9 conservan el planteamiento original (orientativo); la sección 2 se actualizó el 2026-12-20 con los diagramas del estado implementado; el estado **realmente implementado** por la feature 002 está recogido en la [sección 10](#10-estado-implementado-feature-002), contrastado con el código y las migraciones.  
 > **Referencias:** `product-vision.md` (qué se construye) y `academic-requirements.md` (qué debe demostrarse).  
 > **Objetivo de diseño:** satisfacer la entrega del máster sin bloquear una evolución posterior hacia ServiceNow empresarial.
 
@@ -27,43 +27,74 @@
 
 ## 2. Diagrama de componentes y flujos
 
+> **Actualizado el 2026-12-20** con el estado implementado (features 001 y 002). El diagrama original, previo al flujo SDD, se conserva en el [Anexo A](#anexo-a-diagrama-original-previo-a-sdd).
+
+**Flujo de análisis** (la única ruta que invoca al LLM):
+
 ```mermaid
 flowchart TB
-    TEC["Técnico IT"] --> UI["Streamlit: acciones fijas"]
-    UI --> API["FastAPI"]
-    API -->|"Lecturas directas"| TICKET["TicketService"]
-    API -->|"Analizar ticket"| ORQ["Orquestador determinista"]
-    ORQ --> CTX["ContextService: CAG por ejecución"]
-    ORQ --> TRI["Agente Triage"]
-    ORQ --> INV["Agente Investigador"]
-    TRI -->|"Function calling"| TOOLS["Tools autorizadas"]
-    INV -->|"Function calling"| TOOLS
-    TOOLS --> TICKET
-    TOOLS --> RET["RetrievalService: búsqueda RAG"]
-    RET --> VEC[("PostgreSQL + pgvector")]
-    TICKET --> VEC
-    CTX --> VEC
-    TRI <--> LLM["LLM Provider"]
-    INV <--> LLM
-    ORQ --> VAL["ValidationService: guardrails y fuentes"]
-    VAL --> API
-    API --> HITL["ApprovalService: HITL"]
-    HITL --> VEC
-    API -->|"Registrar resolución confirmada por técnico"| RES["ResolutionService: KB de tickets resueltos"]
-    RES --> VEC
-    RES -.->|"Notificar elegibilidad del ticket"| ING
-    API --> UI
-    FILES["CSV / JSON autorizados"] --> CLI["CLI: scripts/import_tickets.py"]
-    CLI --> ING["IngestionService"]
-    ING --> NORM["Normalizar / proteger datos"]
-    NORM --> EMB["Chunking lógico + embeddings de descripción y resumen"]
-    NORM --> VEC
-    EMB --> VEC
-    EVAL["Tests, evals, logs y trazas"] -.-> API
-    EVAL -.-> ORQ
-    EVAL -.-> RET
-    SN["ServiceNow — fase posterior"] -.->|"Futuro conector de sincronización"| ING
+    TEC["Técnico IT"] --> UI["ui · Streamlit<br/>acciones fijas, sin chat"]
+    UI -->|"REST /api/v1 + token de sesión"| API["api · FastAPI<br/>autenticación local y sesiones"]
+    API -->|"consulta, filtros y ficha (sin IA)"| QRY["Consultas de tickets y catálogo"]
+    API -->|"aprobar / modificar / rechazar asignación"| HITL["ApprovalService · HITL"]
+    API -->|"Analizar ticket"| ORQ["AnalysisOrchestrator<br/>workflow determinista en Python"]
+
+    subgraph S1["Etapa 1 · Triage"]
+        direction TB
+        C1["CAG: contexto acotado<br/>ticket protegido + catálogo"] --> A1["Agente Triage<br/>resumen, categoría, prioridad, equipo"] --> V1["Validación<br/>esquema y valores del catálogo"]
+    end
+    subgraph S2["Etapa 2 · Investigador"]
+        direction TB
+        C2["CAG: contexto acotado<br/>+ Triage validado"] --> A2["Agente Investigador<br/>antecedentes, causas y pasos"] --> V2["Validación<br/>citas y suficiencia de evidencia"]
+    end
+
+    ORQ --> C1
+    V1 -->|"solo resultado validado"| C2
+    A1 & A2 <-->|"function calling"| TOOLS["Tools autorizadas<br/>get_ticket · get_ticket_history · get_catalog<br/>search_similar_tickets · get_ticket_resolutions"]
+    A1 & A2 <--> LLM["OpenAI LLM · gpt-6-luna"]
+    TOOLS --> RET["RetrievalService<br/>búsqueda vectorial sobre descripción y resumen"]
+    TOOLS --> SOL["Resoluciones por ID en SQL<br/>con procedencia y estado de validación"]
+    RET <--> EMB["OpenAI embeddings · text-embedding-3-small"]
+
+    DB[("PostgreSQL 18 + pgvector<br/>tickets · historial · resoluciones · índice<br/>análisis · fuentes · trazas · decisiones")]
+    RET --> DB
+    SOL --> DB
+    QRY --> DB
+    HITL --> DB
+    V1 -->|"persistir resultado y traza"| DB
+    V2 -->|"persistir resultado, fuentes y traza"| DB
 ```
+
+**Flujo de datos y conocimiento** (ingesta, indexación y reutilización de resoluciones):
+
+```mermaid
+flowchart TB
+    subgraph ORIG["Orígenes de datos"]
+        direction LR
+        MEN["Mendeley Help Desk Tickets<br/>datos reales · CC BY 4.0"]
+        SYN["Conjuntos sintéticos<br/>operativo y fixtures"]
+    end
+
+    MEN --> PIPE["scripts/data_pipeline<br/>adaptador → lotes canónicos JSON<br/>+ resoluciones sintéticas opcionales"]
+    PIPE --> CLI["CLI import_tickets<br/>--dry-run o importación real"]
+    SYN --> CLI
+    CLI --> ING["IngestionService<br/>validar · proteger datos · upsert idempotente"]
+    ING --> DB[("PostgreSQL 18 + pgvector")]
+    ING -->|"tickets elegibles"| EMBS["EmbeddingService<br/>chunking de descripción y resumen<br/>(las soluciones nunca se vectorizan)"]
+    EMBS <--> OAI["OpenAI embeddings · text-embedding-3-small"]
+    EMBS --> DB
+
+    TEC["Técnico IT (UI)"] -->|"registrar o corregir la resolución aplicada"| RES["ResolutionService<br/>versión confirmada por técnico"]
+    RES --> DB
+    RES -->|"el ticket pasa a elegible: reindexar"| EMBS
+    SYNC["CLI sync_index --pending"] -->|"reintentar indexaciones pendientes"| EMBS
+
+    DB -.->|"antecedentes y resoluciones<br/>para análisis posteriores"| ANA["Flujo de análisis"]
+    EVD["backend/evals/datasets<br/>synthetic-v2 versionado"] --> EVAL["Evaluaciones<br/>retrieval · asistente · juez · revisión humana · comparación"]
+    EVAL -.->|"BD aisladas; mismo orquestador"| ANA
+```
+
+El técnico consulta tickets sin IA y lanza el análisis. El orquestador, escrito en Python y no delegado al modelo, ejecuta dos etapas con su propio contexto acotado (CAG) y su validación: el Investigador solo recibe el resultado del Triage si ha pasado la validación y, si el Triage falla, se ejecuta igualmente sin él. Los agentes acceden a los datos únicamente mediante tools de alcance limitado: la búsqueda vectorial cubre solo descripción y resumen, y las soluciones se leen después por ID en SQL con su procedencia. La resolución que registra el técnico se reindexa y queda disponible para los análisis siguientes.
 
 **Nota:** `pgvector` no es un servidor separado: es una extensión del **mismo PostgreSQL**. Los conectores al proveedor LLM y al modelo de embeddings pueden utilizar el mismo proveedor real o proveedores distintos, según se configure.
 
@@ -310,4 +341,46 @@ No existe tabla `support_groups` ni descripciones de responsabilidades. `Catalog
 
 ### 10.8 Pendiente
 
-T045 (ciclo KB con proveedores reales), T059, T060 y T061 siguen pendientes; el estado real de T055/SC-012c se detalla en el [README](../README.md#9-evaluaciones). Los datasets operativo, de pruebas y de evaluación están descritos en el README (sección 10).
+T045, T059, T060, T061 y T062 están completadas (ver `specs/002-incident-assistant-mvp/tasks.md`); siguen pendientes SC-012c (T055) y SC-014, detallados en el [README](../README.md#estado-y-pendientes). El dataset real (Mendeley) y los conjuntos sintéticos están descritos en el README (sección 10).
+
+## Anexo A. Diagrama original (previo a SDD)
+
+Planteamiento inicial del 2026-11-30, anterior a la constitution y a las specs. Se conserva para mostrar la evolución del diseño; **no refleja el estado actual** (por ejemplo, no existe un `TicketService`, el registro de resoluciones reindexa mediante `EmbeddingService` y no a través de la ingesta, y la validación se aplica por etapa). El estado actual está en la [sección 2](#2-diagrama-de-componentes-y-flujos).
+
+```mermaid
+flowchart TB
+    TEC["Técnico IT"] --> UI["Streamlit: acciones fijas"]
+    UI --> API["FastAPI"]
+    API -->|"Lecturas directas"| TICKET["TicketService"]
+    API -->|"Analizar ticket"| ORQ["Orquestador determinista"]
+    ORQ --> CTX["ContextService: CAG por ejecución"]
+    ORQ --> TRI["Agente Triage"]
+    ORQ --> INV["Agente Investigador"]
+    TRI -->|"Function calling"| TOOLS["Tools autorizadas"]
+    INV -->|"Function calling"| TOOLS
+    TOOLS --> TICKET
+    TOOLS --> RET["RetrievalService: búsqueda RAG"]
+    RET --> VEC[("PostgreSQL + pgvector")]
+    TICKET --> VEC
+    CTX --> VEC
+    TRI <--> LLM["LLM Provider"]
+    INV <--> LLM
+    ORQ --> VAL["ValidationService: guardrails y fuentes"]
+    VAL --> API
+    API --> HITL["ApprovalService: HITL"]
+    HITL --> VEC
+    API -->|"Registrar resolución confirmada por técnico"| RES["ResolutionService: KB de tickets resueltos"]
+    RES --> VEC
+    RES -.->|"Notificar elegibilidad del ticket"| ING
+    API --> UI
+    FILES["CSV / JSON autorizados"] --> CLI["CLI: scripts/import_tickets.py"]
+    CLI --> ING["IngestionService"]
+    ING --> NORM["Normalizar / proteger datos"]
+    NORM --> EMB["Chunking lógico + embeddings de descripción y resumen"]
+    NORM --> VEC
+    EMB --> VEC
+    EVAL["Tests, evals, logs y trazas"] -.-> API
+    EVAL -.-> ORQ
+    EVAL -.-> RET
+    SN["ServiceNow — fase posterior"] -.->|"Futuro conector de sincronización"| ING
+```

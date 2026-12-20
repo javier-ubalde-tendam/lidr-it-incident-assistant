@@ -200,7 +200,7 @@ Marcadas el 2026-12-20 a partir de la evidencia de §6.1; las dos sin marcar (v�
 
 ## 8. Entrega y asuntos administrativos
 
-El enunciado indica **miércoles 20 de enero** para la entrega y **miércoles 3 de febrero** para el feedback; por calendario corresponden a **2027** si se trata de la edición vigente. **Verificar año y fechas con LIDR/TA antes de cerrar el plan**. El texto original menciona a Lía como receptora de la URL final y también al TA en sus recordatorios: **confirmar el canal de entrega**.
+**Fecha confirmada por LIDR:** entrega el **miércoles 20 de enero de 2027**; feedback y aprobación el miércoles 3 de febrero de 2027. Un comunicado posterior indica que entregar unos días más tarde no es problema si se avisa. **Canal de entrega pendiente de confirmar:** el enunciado indica enviar la URL de la rama directamente a Lía (canal por confirmar) y, en sus recordatorios, directamente al TA. Etiqueta de *release* recomendada: `v1.0-final-[iniciales]`.
 
 Se exige la entrega de la **URL de la rama del repositorio**, incluso cuando la evidencia de funcionamiento escogida sea un vídeo en lugar de una URL pública de la aplicación.
 

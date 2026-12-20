@@ -2,6 +2,8 @@
 
 Prototipo académico de un asistente para técnicos de soporte IT: analiza una incidencia, propone categoría, prioridad y equipo, busca casos históricos similares y sugiere pasos de diagnóstico **citando sus fuentes**. La decisión final siempre es del técnico (Human-in-the-Loop). El sistema **no escribe en ningún sistema externo** y no tiene chat.
 
+**Autor:** Javier Ubalde (proyecto individual). Proyecto Final del máster LIDR AI Engineering, dominio de soporte técnico IT (triage de tickets).
+
 > **Estado de la documentación (feature 002).** Este README describe lo que existe en el código. No declara cumplido ningún requisito sin evidencia enlazada. Las tareas T001–T062 están marcadas en `tasks.md`; lo que sigue pendiente (SC-014, SC-012c y otros) y los requisitos cumplidos con salvedades (RA-08) figura en la sección [Estado y pendientes](#estado-y-pendientes).
 
 ## 1. Problema y dominio
@@ -28,6 +30,75 @@ Monorepo con tres piezas desplegadas con Docker Compose (`db`, `api`, `ui`) más
 | `backend/` | Python + FastAPI | API bajo `/api/v1`; servicios deterministas invocados directamente; solo el análisis pasa por orquestador, agentes y tools. |
 | Base de datos | PostgreSQL 18 + pgvector (misma instancia) | Datos relacionales y fragmentos vectoriales. |
 | Proveedores de IA | OpenAI (embeddings y LLM mediante `LLMProvider` / `EmbeddingProvider`) | Un modelo por agente; sin *routing* ni *fallback*. |
+
+**Flujo de análisis** (la única ruta que invoca al LLM):
+
+```mermaid
+flowchart TB
+    TEC["Técnico IT"] --> UI["ui · Streamlit<br/>acciones fijas, sin chat"]
+    UI -->|"REST /api/v1 + token de sesión"| API["api · FastAPI<br/>autenticación local y sesiones"]
+    API -->|"consulta, filtros y ficha (sin IA)"| QRY["Consultas de tickets y catálogo"]
+    API -->|"aprobar / modificar / rechazar asignación"| HITL["ApprovalService · HITL"]
+    API -->|"Analizar ticket"| ORQ["AnalysisOrchestrator<br/>workflow determinista en Python"]
+
+    subgraph S1["Etapa 1 · Triage"]
+        direction TB
+        C1["CAG: contexto acotado<br/>ticket protegido + catálogo"] --> A1["Agente Triage<br/>resumen, categoría, prioridad, equipo"] --> V1["Validación<br/>esquema y valores del catálogo"]
+    end
+    subgraph S2["Etapa 2 · Investigador"]
+        direction TB
+        C2["CAG: contexto acotado<br/>+ Triage validado"] --> A2["Agente Investigador<br/>antecedentes, causas y pasos"] --> V2["Validación<br/>citas y suficiencia de evidencia"]
+    end
+
+    ORQ --> C1
+    V1 -->|"solo resultado validado"| C2
+    A1 & A2 <-->|"function calling"| TOOLS["Tools autorizadas<br/>get_ticket · get_ticket_history · get_catalog<br/>search_similar_tickets · get_ticket_resolutions"]
+    A1 & A2 <--> LLM["OpenAI LLM · gpt-6-luna"]
+    TOOLS --> RET["RetrievalService<br/>búsqueda vectorial sobre descripción y resumen"]
+    TOOLS --> SOL["Resoluciones por ID en SQL<br/>con procedencia y estado de validación"]
+    RET <--> EMB["OpenAI embeddings · text-embedding-3-small"]
+
+    DB[("PostgreSQL 18 + pgvector<br/>tickets · historial · resoluciones · índice<br/>análisis · fuentes · trazas · decisiones")]
+    RET --> DB
+    SOL --> DB
+    QRY --> DB
+    HITL --> DB
+    V1 -->|"persistir resultado y traza"| DB
+    V2 -->|"persistir resultado, fuentes y traza"| DB
+```
+
+**Flujo de datos y conocimiento** (ingesta, indexación y reutilización de resoluciones):
+
+```mermaid
+flowchart TB
+    subgraph ORIG["Orígenes de datos"]
+        direction LR
+        MEN["Mendeley Help Desk Tickets<br/>datos reales · CC BY 4.0"]
+        SYN["Conjuntos sintéticos<br/>operativo y fixtures"]
+    end
+
+    MEN --> PIPE["scripts/data_pipeline<br/>adaptador → lotes canónicos JSON<br/>+ resoluciones sintéticas opcionales"]
+    PIPE --> CLI["CLI import_tickets<br/>--dry-run o importación real"]
+    SYN --> CLI
+    CLI --> ING["IngestionService<br/>validar · proteger datos · upsert idempotente"]
+    ING --> DB[("PostgreSQL 18 + pgvector")]
+    ING -->|"tickets elegibles"| EMBS["EmbeddingService<br/>chunking de descripción y resumen<br/>(las soluciones nunca se vectorizan)"]
+    EMBS <--> OAI["OpenAI embeddings · text-embedding-3-small"]
+    EMBS --> DB
+
+    TEC["Técnico IT (UI)"] -->|"registrar o corregir la resolución aplicada"| RES["ResolutionService<br/>versión confirmada por técnico"]
+    RES --> DB
+    RES -->|"el ticket pasa a elegible: reindexar"| EMBS
+    SYNC["CLI sync_index --pending"] -->|"reintentar indexaciones pendientes"| EMBS
+
+    DB -.->|"antecedentes y resoluciones<br/>para análisis posteriores"| ANA["Flujo de análisis"]
+    EVD["backend/evals/datasets<br/>synthetic-v2 versionado"] --> EVAL["Evaluaciones<br/>retrieval · asistente · juez · revisión humana · comparación"]
+    EVAL -.->|"BD aisladas; mismo orquestador"| ANA
+```
+
+El técnico consulta tickets sin IA y lanza el análisis. El orquestador, escrito en Python y no delegado al modelo, ejecuta dos etapas con su propio contexto acotado (CAG) y su validación: el Investigador solo recibe el resultado del Triage si ha pasado la validación y, si el Triage falla, se ejecuta igualmente sin él. Los agentes acceden a los datos únicamente mediante tools de alcance limitado: la búsqueda vectorial cubre solo descripción y resumen, y las soluciones se leen después por ID en SQL con su procedencia. La resolución que registra el técnico se reindexa y queda disponible para los análisis siguientes.
+
+Detalle de componentes, flujos y contratos en [docs/architecture.md](docs/architecture.md).
 
 Decisiones principales (detalle en [docs/architecture.md](docs/architecture.md) y en [specs/002-incident-assistant-mvp/plan.md](specs/002-incident-assistant-mvp/plan.md)):
 
@@ -163,6 +234,20 @@ Con este dataset se acredita RA-08 **con salvedades** (T062): evidencia de proce
 - **Latencia como línea base, no SLA.** Las duraciones medidas (p. ej. p50 de análisis de 9 134 ms en la ejecución T055) son observaciones de una ejecución sintética; no son un objetivo de rendimiento.
 - Resultados de evaluación: una ejecución por configuración, dataset sintético, revisión humana de una muestra; la fundamentación depende del juez (acuerdo humano-juez 70 %, κ 0,22 en T054).
 - El MVP no tiene chat, no escribe en ServiceNow ni expone importación por API.
+
+## 12. Próximos pasos
+
+Propuestas para resolver las limitaciones actuales, de mayor a menor impacto:
+
+1. **Evaluación con datos reales.** Construir un conjunto etiquetado con tickets reales y resoluciones validadas por técnicos (o resoluciones confirmadas registradas con el propio asistente), y repetir sobre él la línea base y una regresión de calidad con un cambio real de los agentes (SC-012c).
+2. **Resoluciones reales para el dataset Mendeley.** Hoy son sintéticas sin revisar y el asistente, correctamente, no propone pasos con ellas. Registrar resoluciones confirmadas por técnicos permite ejercitar el ciclo de conocimiento completo con datos reales.
+3. **Catálogo separado por origen.** Evitar que el Triage proponga a tickets reales categorías o equipos del catálogo sintético, filtrando el catálogo por `source_system` o manteniendo entornos separados.
+4. **Calidad de la recuperación.** Deduplicar antecedentes casi idénticos y ajustar `top_k` (observaciones #6 y #7 del recorrido), con la evaluación de retrieval como referencia.
+5. **CI/CD.** Pipeline que ejecute `ruff`, `mypy` y las suites offline en cada cambio, y publique los informes JUnit y de trazabilidad.
+6. **Seguridad para un piloto.** TLS, limitación de intentos, MFA o SSO corporativo, anonimización de nombres de personas (P-06) y acuerdo de retención con el proveedor (hoy `store=false`, que no es ZDR).
+7. **Integración con ServiceNow** (fase posterior de la visión de producto): conector de sincronización que proyecte tickets autorizados en PostgreSQL, sin escrituras automáticas en ServiceNow.
+8. **Operación de la ingesta.** Completar la trazabilidad de ejecuciones de la feature 001 que quedó fuera de alcance: bloqueo de ejecuciones concurrentes, estado de interrupción y consulta de jobs.
+9. **Validación externa del README** (SC-014 y SC-012 de 001) con una persona que no haya participado en el proyecto.
 
 ## Estado y pendientes
 
