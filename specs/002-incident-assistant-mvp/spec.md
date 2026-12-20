@@ -320,7 +320,7 @@ Con el sistema arrancado en el entorno reproducible del proyecto y tickets impor
 - Los actores «técnico IT» y «responsable de triage» son funciones de negocio, no roles del sistema (FR-004); cualquier usuario de demostración puede desempeñar ambas.
 - Al no existir descripciones de responsabilidades de los equipos (FR-018), el triage justifica la propuesta de equipo con el contenido del ticket y con la asignación de antecedentes similares obtenidos mediante herramientas.
 - La protección de datos de la feature 001 se reutiliza tal cual para todo lo enviado a proveedores externos (FR-027), con sus limitaciones conocidas (P-06): los nombres de personas no se anonimizan y la detección de datos personales no es universal. Esto no debilita el Principio V: el riesgo residual se mitiga usando solo datos autorizados y tratados previamente, y se documenta en el README. Un mecanismo de anonimización más amplio queda fuera de esta feature.
-- El dataset real autorizado (RA-08) sigue pendiente; la suite de evaluación se diseña para sustituir el conjunto sintético por el real cuando esté disponible. Los resultados con datos sintéticos y proveedores reales son evidencia técnica del funcionamiento, pero no acreditan RA-08 (FR-047).
+- El dataset real autorizado (RA-08) es Mendeley *Help Desk Tickets* (CC BY 4.0; 355 tickets importados con la CLI de 001), acreditado con salvedades en T062 (actualización autorizada por el responsable el 2026-12-20); las evaluaciones siguen usando el conjunto sintético y la suite se diseña para sustituirlo por uno real etiquetado cuando esté disponible. Los resultados con datos sintéticos y proveedores reales son evidencia técnica del funcionamiento, pero no acreditan RA-08 (FR-047).
 - El proveedor y modelo de lenguaje, la herramienta de observabilidad, los contratos concretos del servicio de backend, el modelo físico de datos y los tamaños del conjunto de evaluación se deciden en `/speckit-plan`.
 
 ## Dependencias con la feature 001
@@ -354,12 +354,12 @@ Ningún requisito se declara cumplido por esta especificación. El estado pasar�
 | ID | Cobertura prevista | Requisitos de la spec | Pendiente fuera de esta feature |
 |---|---|---|---|
 | **RA-02** | Total prevista | FR-001, FR-005, FR-008, FR-030, FR-033, FR-041; SC-001, SC-014 | — |
-| **RA-03** | Completa la parte de generación fundamentada | FR-020–FR-024, FR-026; SC-004, SC-005, SC-008 | Evidencia con proveedor real de 001 (T141) y dataset real (RA-08) |
+| **RA-03** | Completa la parte de generación fundamentada | FR-020–FR-024, FR-026; SC-004, SC-005, SC-008 | Evidencia con proveedor real de 001 (T141); RAG sobre datos reales acreditado en T062 |
 | **RA-04 / MVP-06** | Total prevista | FR-008, FR-013–FR-016, FR-020, FR-021; SC-002 | — |
-| **RA-05** | Parcial | FR-045–FR-047; SC-012 | Línea base con datos reales (RA-08); eval de retrieval de 001 (T135) |
+| **RA-05** | Parcial | FR-045–FR-047; SC-012 | Línea base con datos reales etiquetados (las evaluaciones son sintéticas); eval de retrieval de 001 (T135) |
 | **RA-06 / MVP-10** | Parcial | FR-048; SC-001, SC-014 | Grabación del vídeo (externa al sistema) |
 | **RA-01** | Parcial | FR-003, FR-048; SC-014 | README completo |
-| **RA-08** | No cubierto | — | Dataset real autorizado |
+| **RA-08** | Cubierto con salvedades (T062) | FR-027, FR-047 | Resoluciones de Mendeley sintéticas; sin ciclo KB ni evaluaciones con datos reales |
 | **AC-01** | Total prevista | FR-011 | — |
 | **AC-02** | Total prevista (salidas de IA) | FR-009, FR-010, FR-015, FR-017, FR-022, FR-024, FR-028, FR-043; SC-003, SC-005, SC-006, SC-011 | — |
 | **AC-03 / MVP-08** | Total prevista | FR-019, FR-030–FR-032; SC-007 | — |

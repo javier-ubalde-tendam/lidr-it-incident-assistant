@@ -1,0 +1,73 @@
+# Ejecutado: 2026-12-20T18:04:58Z — commit 64d761e (árbol con cambios sin commit solo de documentación y scripts/db_snapshot.ps1) — psql -f analyses.sql
+ id | external_id |  status   | triage_status | investigation_status |      evidence_situation      | equipo_valido |     solicitado      | duration_ms |  app  |   modelo   |             embeddings             |           top_k           | input_tokens | output_tokens | estimated_cost_usd 
+----+-------------+-----------+---------------+----------------------+------------------------------+---------------+---------------------+-------------+-------+------------+------------------------------------+---------------------------+--------------+---------------+--------------------
+ 13 | 1004366     | completed | completed     | completed            | relevant_without_resolutions | f             | 2026-12-07 17:33:52 |       11124 | 0.2.0 | gpt-6-luna | openai:text-embedding-3-small@1536 | {"max": 10, "default": 5} |        21477 |          1036 |           0.001020
+ 14 | 1004437     | completed | completed     | completed            | relevant_without_resolutions | f             | 2026-12-07 17:34:03 |       11388 | 0.2.0 | gpt-6-luna | openai:text-embedding-3-small@1536 | {"max": 10, "default": 5} |        21542 |          1046 |           0.001017
+ 15 | 1004476     | completed | completed     | completed            | relevant_without_resolutions | t             | 2026-12-07 17:34:14 |       11408 | 0.2.0 | gpt-6-luna | openai:text-embedding-3-small@1536 | {"max": 10, "default": 5} |        21373 |           985 |           0.001007
+ 19 | 1004366     | completed | completed     | completed            | relevant_without_resolutions | f             | 2026-12-20 18:04:02 |       17921 | 0.2.0 | gpt-6-luna | openai:text-embedding-3-small@1536 | {"max": 10, "default": 5} |        36583 |          1023 |           0.001559
+ 20 | 1004437     | completed | completed     | completed            | relevant_without_resolutions | f             | 2026-12-20 18:04:20 |        6185 | 0.2.0 | gpt-6-luna | openai:text-embedding-3-small@1536 | {"max": 10, "default": 5} |        14845 |           598 |           0.000677
+ 21 | 1004476     | completed | completed     | completed            | relevant_without_resolutions | t             | 2026-12-20 18:04:26 |        9630 | 0.2.0 | gpt-6-luna | openai:text-embedding-3-small@1536 | {"max": 10, "default": 5} |        25450 |           959 |           0.001059
+
+ analysis_id |    agent     |  status   | model_returned | reasoning_effort | prompt_version | iterations | tool_calls_count | repair_attempts | input_tokens | output_tokens | estimated_cost_usd 
+-------------+--------------+-----------+----------------+------------------+----------------+------------+------------------+-----------------+--------------+---------------+--------------------
+          19 | investigator | completed | gpt-6-luna     | low              | 61a5c916ff4b   |          8 |                7 |               0 |        25697 |           541 |           0.000897
+          19 | triage       | completed | gpt-6-luna     | low              | 68d40d992f9f   |          4 |                3 |               0 |        10886 |           482 |           0.000662
+          20 | investigator | completed | gpt-6-luna     | low              | 61a5c916ff4b   |          3 |                2 |               0 |         7770 |           356 |           0.000352
+          20 | triage       | completed | gpt-6-luna     | low              | 68d40d992f9f   |          3 |                2 |               0 |         7075 |           242 |           0.000325
+          21 | investigator | completed | gpt-6-luna     | low              | 61a5c916ff4b   |          5 |                4 |               0 |        14885 |           499 |           0.000552
+          21 | triage       | completed | gpt-6-luna     | low              | 68d40d992f9f   |          4 |                3 |               0 |        10565 |           460 |           0.000507
+
+ analysis_id |    agent     | seq |       tool_name        | outcome  | result_status | result_count | embedding_requests 
+-------------+--------------+-----+------------------------+----------+---------------+--------------+--------------------
+          19 | investigator |   1 | search_similar_tickets | executed | results       |            5 |                  0
+          19 | investigator |   2 | get_ticket             | executed | found         |            1 |                  0
+          19 | investigator |   3 | get_ticket             | executed | found         |            1 |                  0
+          19 | investigator |   4 | get_ticket             | executed | found         |            1 |                  0
+          19 | investigator |   5 | get_ticket             | executed | found         |            1 |                  0
+          19 | investigator |   6 | get_ticket             | executed | found         |            1 |                  0
+          19 | investigator |   7 | get_ticket_resolutions | executed | found         |            1 |                  0
+          19 | triage       |   1 | search_similar_tickets | executed | results       |            5 |                  1
+          19 | triage       |   2 | search_similar_tickets | executed | results       |            5 |                  1
+          19 | triage       |   3 | get_catalog            | executed | found         |           31 |                  0
+          20 | investigator |   1 | search_similar_tickets | executed | results       |            5 |                  0
+          20 | investigator |   2 | get_ticket_resolutions | executed | found         |            1 |                  0
+          20 | triage       |   1 | search_similar_tickets | executed | results       |            5 |                  1
+          20 | triage       |   2 | get_catalog            | executed | found         |           31 |                  0
+          21 | investigator |   1 | search_similar_tickets | executed | results       |            5 |                  0
+          21 | investigator |   2 | get_ticket_resolutions | executed | found         |            1 |                  0
+          21 | investigator |   3 | get_ticket_resolutions | executed | found         |            1 |                  0
+          21 | investigator |   4 | get_ticket_resolutions | executed | found         |            1 |                  0
+          21 | triage       |   1 | search_similar_tickets | executed | results       |            5 |                  1
+          21 | triage       |   2 | get_catalog            | executed | found         |           31 |                  0
+          21 | triage       |   3 | get_ticket             | executed | found         |            1 |                  0
+
+ analysis_id | source_kind |   source_system   | fuentes | sim_max | sim_min | citadas |      relevancia       |         validacion          
+-------------+-------------+-------------------+---------+---------+---------+---------+-----------------------+-----------------------------
+          13 | precedent   | mendeley-helpdesk |       5 |   0.496 |   0.476 |       0 | not_relevant,relevant | 
+          13 | resolution  | mendeley-helpdesk |       1 |         |         |       0 |                       | not_validated_by_technician
+          14 | precedent   | mendeley-helpdesk |       5 |   0.698 |   0.642 |       0 | not_relevant,relevant | 
+          14 | resolution  | mendeley-helpdesk |       2 |         |         |       0 |                       | not_validated_by_technician
+          15 | precedent   | mendeley-helpdesk |      10 |   0.720 |   0.621 |       0 | not_relevant,relevant | 
+          15 | resolution  | mendeley-helpdesk |       1 |         |         |       0 |                       | not_validated_by_technician
+          19 | precedent   | mendeley-helpdesk |       7 |   0.515 |   0.455 |       0 | not_relevant,relevant | 
+          19 | resolution  | mendeley-helpdesk |       1 |         |         |       0 |                       | not_validated_by_technician
+          20 | precedent   | mendeley-helpdesk |       5 |   0.698 |   0.642 |       0 | not_relevant,relevant | 
+          20 | resolution  | mendeley-helpdesk |       1 |         |         |       0 |                       | not_validated_by_technician
+          21 | precedent   | mendeley-helpdesk |       5 |   0.720 |   0.637 |       0 | not_relevant,relevant | 
+          21 | resolution  | mendeley-helpdesk |       3 |         |         |       0 |                       | not_validated_by_technician
+
+ id | pasos | causas | antecedentes | nivel_evidencia | categoria_propuesta | equipo_propuesto 
+----+-------+--------+--------------+-----------------+---------------------+------------------
+ 13 |     0 |      0 |            5 | insufficient    | Ticket              | 
+ 14 |     0 |      0 |            5 | insufficient    | Deployment          | 
+ 15 |     0 |      0 |           10 | insufficient    | Pagos               | 
+ 19 |     0 |      0 |            5 | insufficient    | Pagos               | 
+ 20 |     0 |      0 |            5 | insufficient    | Despliegue          | 
+ 21 |     0 |      0 |            5 | insufficient    | Ticket              | 
+
+             control             | count 
+---------------------------------+-------
+ chunks_mendeley                 |   355
+ unidades_no_description_summary |     0
+
+# exit: 0

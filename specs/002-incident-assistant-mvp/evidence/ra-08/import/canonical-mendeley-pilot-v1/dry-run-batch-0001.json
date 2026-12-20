@@ -1,0 +1,89 @@
+{
+  "report_version": "1.0",
+  "job_id": null,
+  "mode": "dry_run",
+  "status": "completed",
+  "exit_code": 0,
+  "started_at": "2026-12-02T17:06:41.265913Z",
+  "finished_at": "2026-12-02T17:06:41.406604Z",
+  "duration_ms": 141,
+  "app_version": "0.1.0",
+  "source_system_param": "mendeley-helpdesk",
+  "embedding_model": null,
+  "inputs": [
+    {
+      "role": "batch",
+      "file_name": "batch-0001.json",
+      "format": "json",
+      "sha256": "0df54a1fa9f47f7d9520ac7d5fcd42b2ccd6299d33221c865133efb774286ec5",
+      "size_bytes": 207094
+    }
+  ],
+  "counts": {
+    "records_read": {
+      "tickets": 30,
+      "history": 551,
+      "resolutions": 0,
+      "total": 581
+    },
+    "tickets": {
+      "created": 30,
+      "updated": 0,
+      "unchanged": 0,
+      "rejected": 0
+    },
+    "history": {
+      "added": 551,
+      "updated": 0,
+      "unchanged": 0,
+      "rejected": 0
+    },
+    "resolutions": {
+      "created": 0,
+      "new_versions": 0,
+      "unchanged": 0,
+      "rejected": 0
+    },
+    "indexing": {
+      "tickets_indexed": 0,
+      "units_indexed": 0,
+      "chunks_written": 0,
+      "failures": 0,
+      "pending_remaining": 0,
+      "would_index": 0
+    },
+    "eligibility": {
+      "became_eligible": 30,
+      "became_ineligible": 0
+    },
+    "embedding_usage": {
+      "requests": 0,
+      "input_tokens": 0
+    },
+    "warnings": 2,
+    "errors": 0
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "secret_masked",
+      "entity": "history",
+      "file_role": "batch",
+      "position": 10,
+      "source_key": "mendeley-helpdesk:1009846",
+      "field": "content",
+      "message": "Secreto enmascarado (categoría: password)."
+    },
+    {
+      "severity": "warning",
+      "code": "secret_masked",
+      "entity": "history",
+      "file_role": "batch",
+      "position": 13,
+      "source_key": "mendeley-helpdesk:1009846",
+      "field": "content",
+      "message": "Secreto enmascarado (categoría: password)."
+    }
+  ],
+  "fatal_error": null
+}

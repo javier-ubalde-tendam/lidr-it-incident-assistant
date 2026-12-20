@@ -1,0 +1,89 @@
+{
+  "report_version": "1.0",
+  "job_id": "a86cb5a2-0407-47b6-9283-400fb5c8e777",
+  "mode": "apply",
+  "status": "completed",
+  "exit_code": 0,
+  "started_at": "2026-12-03T08:25:14.081353Z",
+  "finished_at": "2026-12-03T08:25:17.028891Z",
+  "duration_ms": 2948,
+  "app_version": "0.1.0",
+  "source_system_param": "mendeley-helpdesk",
+  "embedding_model": "openai:text-embedding-3-small@1536",
+  "inputs": [
+    {
+      "role": "batch",
+      "file_name": "batch-0001.json",
+      "format": "json",
+      "sha256": "c71d428a0b432dd55117676daa1973fdd002eba685d02a380eb6076743b7abd3",
+      "size_bytes": 3009888
+    }
+  ],
+  "counts": {
+    "records_read": {
+      "tickets": 355,
+      "history": 7779,
+      "resolutions": 303,
+      "total": 8437
+    },
+    "tickets": {
+      "created": 0,
+      "updated": 303,
+      "unchanged": 52,
+      "rejected": 0
+    },
+    "history": {
+      "added": 0,
+      "updated": 0,
+      "unchanged": 7779,
+      "rejected": 0
+    },
+    "resolutions": {
+      "created": 303,
+      "new_versions": 0,
+      "unchanged": 0,
+      "rejected": 0
+    },
+    "indexing": {
+      "tickets_indexed": 0,
+      "units_indexed": 0,
+      "chunks_written": 0,
+      "failures": 0,
+      "pending_remaining": 0,
+      "would_index": 0
+    },
+    "eligibility": {
+      "became_eligible": 0,
+      "became_ineligible": 0
+    },
+    "embedding_usage": {
+      "requests": 0,
+      "input_tokens": 0
+    },
+    "warnings": 2,
+    "errors": 0
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "secret_masked",
+      "entity": "history",
+      "file_role": "batch",
+      "position": 10,
+      "source_key": "mendeley-helpdesk:1009846",
+      "field": "content",
+      "message": "Secreto enmascarado (categoría: password)."
+    },
+    {
+      "severity": "warning",
+      "code": "secret_masked",
+      "entity": "history",
+      "file_role": "batch",
+      "position": 13,
+      "source_key": "mendeley-helpdesk:1009846",
+      "field": "content",
+      "message": "Secreto enmascarado (categoría: password)."
+    }
+  ],
+  "fatal_error": null
+}

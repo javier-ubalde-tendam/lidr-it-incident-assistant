@@ -1,0 +1,38 @@
+# Ejecutado: 2026-12-20T18:01:43Z — commit 64d761e — docker compose exec -T db psql -f db-state.sql
+  dato   | valor 
+---------+-------
+ alembic | 0005
+
+   source_system   | tickets 
+-------------------+---------
+ fixture-i2d2      |      30
+ mendeley-helpdesk |     355
+ synthetic-ops-v1  |    2000
+
+ status | tickets_mendeley 
+--------+------------------
+ closed |              355
+
+  unit_type  | status  |          embedding_model           | chunker_version | documentos | chunks 
+-------------+---------+------------------------------------+-----------------+------------+--------
+ description | indexed | openai:text-embedding-3-small@1536 | v1              |        355 |    355
+
+  unit_type  | chunks | con_embedding | dims 
+-------------+--------+---------------+------
+ description |    355 |           355 | 1536
+
+ provenance |      validation_status      | source_validation_status | resoluciones_vigentes 
+------------+-----------------------------+--------------------------+-----------------------
+ imported   | not_validated_by_technician | synthetic_unreviewed     |                   303
+
+       inicio        |  status   | records_read | tickets_created | tickets_updated | tickets_unchanged | records_rejected | tickets_indexed |          embedding_model           | embedding_requests | embedding_input_tokens | app_version 
+---------------------+-----------+--------------+-----------------+-----------------+-------------------+------------------+-----------------+------------------------------------+--------------------+------------------------+-------------
+ 2026-12-02 17:13:01 | completed |          581 |              30 |               0 |                 0 |                0 |              30 | openai:text-embedding-3-small@1536 |                  1 |                   1360 | 0.1.0
+ 2026-12-02 17:14:11 | completed |         8134 |             325 |               0 |                30 |                0 |             325 | openai:text-embedding-3-small@1536 |                  6 |                  15332 | 0.1.0
+ 2026-12-03 08:25:14 | completed |         8437 |               0 |             303 |                52 |                0 |               0 | openai:text-embedding-3-small@1536 |                  0 |                      0 | 0.1.0
+
+ analisis_de_tickets_mendeley |   desde    |   hasta    
+------------------------------+------------+------------
+                            3 | 2026-12-07 | 2026-12-07
+
+# exit: 0

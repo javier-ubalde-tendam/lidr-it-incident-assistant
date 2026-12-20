@@ -1,7 +1,7 @@
 # Índice de evidencias — 002 Asistente de incidencias IT (MVP)
 
-Actualizado el 2026-12-19 (T061). Las rutas son relativas a `specs/002-incident-assistant-mvp/evidence/`. Ningún requisito se da por cumplido por existir un fichero aquí: ver la matriz ejecutada en
-[`docs/academic-requirements.md` §6.1](../../../docs/academic-requirements.md) y la cobertura en [`final/coverage.md`](./final/coverage.md). Todos los datos de evaluación y de recorrido son **sintéticos** y no acreditan RA-08.
+Actualizado el 2026-12-19 (T061) y el 2026-12-20 (T062). Las rutas son relativas a `specs/002-incident-assistant-mvp/evidence/`. Ningún requisito se da por cumplido por existir un fichero aquí: ver la matriz ejecutada en
+[`docs/academic-requirements.md` §6.1](../../../docs/academic-requirements.md) y la cobertura en [`final/coverage.md`](./final/coverage.md). Todos los datos de evaluación y de recorrido son **sintéticos** y no acreditan RA-08; RA-08 se acredita con el dataset real Mendeley en [`ra-08/`](./ra-08/README.md) (T062).
 
 ## 1. Evidencias offline (sin proveedores, PostgreSQL real)
 
@@ -49,6 +49,7 @@ Actualizado el 2026-12-19 (T061). Las rutas son relativas a `specs/002-incident-
 | `final/README.md`, `final/coverage.md`, `final/coverage-table.md` | T059 | Informe de la suite completa y cobertura (96 de 102 acreditados) |
 | `final/t057/` | T057 | Guardas de alcance |
 | `../../../README.md`, `../../../docs/architecture.md` | T058 | Documentación autorizada (D-14) |
+| `ra-08/` | T062 | Dataset real Mendeley: procedencia y licencia, informes de importación, estado del índice (`db-state.txt`) y análisis 19–21 con proveedores reales (`analyses.txt`) |
 
 ## 6. Estado de SC y pendientes
 
@@ -58,5 +59,5 @@ Actualizado el 2026-12-19 (T061). Las rutas son relativas a `specs/002-incident-
 | SC-014 | **No acreditado**: no realizada por decisión del responsable |
 | SC-012c / US6-AS5 | **Pendiente** |
 | FR-047, US6-AS4, SC-012 | Sin test automatizado (evaluación o documental) según `final/coverage.md` |
-| RA-08 | **No cubierto** |
+| RA-08 | **Acreditado con salvedades** (T062, [`ra-08/`](./ra-08/README.md)) |
 | T135 y T141 de 001 | Pendientes en 001 |

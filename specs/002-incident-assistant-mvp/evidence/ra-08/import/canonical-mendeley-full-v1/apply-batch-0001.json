@@ -1,0 +1,89 @@
+{
+  "report_version": "1.0",
+  "job_id": "85fec9bf-563d-43ba-892b-3557f12572b2",
+  "mode": "apply",
+  "status": "completed",
+  "exit_code": 0,
+  "started_at": "2026-12-02T17:14:10.889841Z",
+  "finished_at": "2026-12-02T17:14:23.946021Z",
+  "duration_ms": 13056,
+  "app_version": "0.1.0",
+  "source_system_param": "mendeley-helpdesk",
+  "embedding_model": "openai:text-embedding-3-small@1536",
+  "inputs": [
+    {
+      "role": "batch",
+      "file_name": "batch-0001.json",
+      "format": "json",
+      "sha256": "6b909e540e5c696b4cf0272fc6e0cceecac92ffd8a29adede0f773d6f8a9e330",
+      "size_bytes": 2777492
+    }
+  ],
+  "counts": {
+    "records_read": {
+      "tickets": 355,
+      "history": 7779,
+      "resolutions": 0,
+      "total": 8134
+    },
+    "tickets": {
+      "created": 325,
+      "updated": 0,
+      "unchanged": 30,
+      "rejected": 0
+    },
+    "history": {
+      "added": 7228,
+      "updated": 0,
+      "unchanged": 551,
+      "rejected": 0
+    },
+    "resolutions": {
+      "created": 0,
+      "new_versions": 0,
+      "unchanged": 0,
+      "rejected": 0
+    },
+    "indexing": {
+      "tickets_indexed": 325,
+      "units_indexed": 325,
+      "chunks_written": 325,
+      "failures": 0,
+      "pending_remaining": 0,
+      "would_index": 0
+    },
+    "eligibility": {
+      "became_eligible": 325,
+      "became_ineligible": 0
+    },
+    "embedding_usage": {
+      "requests": 6,
+      "input_tokens": 15332
+    },
+    "warnings": 2,
+    "errors": 0
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "secret_masked",
+      "entity": "history",
+      "file_role": "batch",
+      "position": 10,
+      "source_key": "mendeley-helpdesk:1009846",
+      "field": "content",
+      "message": "Secreto enmascarado (categoría: password)."
+    },
+    {
+      "severity": "warning",
+      "code": "secret_masked",
+      "entity": "history",
+      "file_role": "batch",
+      "position": 13,
+      "source_key": "mendeley-helpdesk:1009846",
+      "field": "content",
+      "message": "Secreto enmascarado (categoría: password)."
+    }
+  ],
+  "fatal_error": null
+}
