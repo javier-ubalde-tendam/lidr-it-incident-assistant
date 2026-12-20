@@ -218,7 +218,7 @@ Los volúmenes son **orientativos, no criterios de aceptación**. Los conjuntos 
 
 El entorno de desarrollo contiene, junto a los conjuntos sintéticos, **355 tickets reales** (`source_system = mendeley-helpdesk`) procedentes de:
 
-> Mohammad Abdellatif (contribuidor). *Help Desk Tickets*, versión 3. Mendeley Data, 2026. DOI [10.17632/btm76zndnt.3](https://doi.org/10.17632/btm76zndnt.3). Licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+> Mohammad Abdellatif (contribuidor). *Help Desk Tickets*, versión 3. Mendeley Data, 2026. DOI [10.17632/btm76zndnt.3](https://doi.org/10.17632/btm76zndnt.3). Licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Disponible en <https://data.mendeley.com/datasets/btm76zndnt/3>.
 
 **Cambios realizados sobre el original** (exigido por CC BY 4.0): se usan solo `issues.csv`, `sample_utterances.csv` e `issues_change_history.csv`; se seleccionan los 355 tickets cuyo primer comentario público es del *reporter* (descartados los que no tienen conversación y 5 cuyo primer comentario es del *assignee*); se transforman al formato canónico de la feature 001 (descripción = primer comentario público, historial = comentarios públicos posteriores y cambios de estado/asignación; los comentarios privados no se importan); y se añaden **303 resoluciones sintéticas** generadas con `gpt-4o-mini` a partir de los comentarios públicos, marcadas `synthetic_unreviewed` y que no forman parte del dataset original. El texto ya venía enmascarado por su autor. Reglas, recuentos y pasos ejecutados: [docs/ingestion-pipeline.md §6.1](docs/ingestion-pipeline.md). Los ficheros originales y transformados están fuera de Git (`data/raw/mendeley/`, `data/canonical/mendeley/`).
 

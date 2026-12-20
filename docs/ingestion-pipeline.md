@@ -168,7 +168,8 @@ ejercitar la recuperación y las recomendaciones, no como evidencia de calidad c
 ### 6.1 Mendeley Help Desk Tickets (`--adapter mendeley`)
 
 **Procedencia.** Mendeley Data, *Help Desk Tickets*, DOI
-[10.17632/btm76zndnt](https://doi.org/10.17632/btm76zndnt), versión 3, licencia **CC BY 4.0**
+[10.17632/btm76zndnt.3](https://doi.org/10.17632/btm76zndnt.3), versión 3
+(<https://data.mendeley.com/datasets/btm76zndnt/3>), licencia **CC BY 4.0**
 (atribución e indicación de cambios). Datos enmascarados por su autor (marcadores `ph_code`, `ph_sql`,
 `ph_technical`, `ph_name`…). Los SHA-256 de los tres ficheros usados coinciden con los publicados.
 Ubicación local: `data/raw/mendeley/`.
