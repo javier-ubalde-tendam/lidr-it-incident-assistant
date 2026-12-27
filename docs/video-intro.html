@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vídeo demostración proyecto final LIDR AI Engineering 2026-09</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  main { width: min(1400px, 92vw); }
+  h1 { font-size: 2.9rem; font-weight: 700; color: #f8fafc; line-height: 1.15; }
+  .author { margin-top: .4rem; font-size: 1.5rem; color: #94a3b8; }
+  .system {
+    margin-top: 2rem;
+    padding: 1.3rem 1.6rem;
+    border-left: 5px solid #38bdf8;
+    background: #1e293b;
+    border-radius: 6px;
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+  .system strong { color: #f8fafc; }
+  .system .stack { margin-top: .6rem; font-size: 1.05rem; color: #94a3b8; }
+  h2 { margin-top: 2rem; font-size: 1.25rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .tickets { margin-top: .9rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  .ticket { background: #1e293b; border-radius: 6px; padding: 1.1rem 1.3rem; }
+  .id { font-family: Consolas, monospace; font-size: 1.45rem; font-weight: 700; color: #38bdf8; }
+  .kind { font-size: 1.1rem; color: #94a3b8; margin-top: .15rem; }
+  .ticket ul { margin-top: .7rem; padding-left: 1.2rem; font-size: 1.22rem; line-height: 1.45; }
+  .ticket li + li { margin-top: .35rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vídeo demostración proyecto final<br>LIDR AI Engineering 2026-09</h1>
+  <p class="author">Javier Ubalde</p>
+
+  <section class="system">
+    <strong>Asistente de incidencias IT.</strong> Analiza un ticket con dos agentes de IA: el <strong>Triage</strong> propone
+    categoría, prioridad y equipo; el <strong>Investigador</strong> busca incidencias similares (RAG sobre tickets históricos,
+    incluidos tickets reales) y sugiere pasos citando sus fuentes. El técnico decide siempre (Human-in-the-Loop) y sus
+    resoluciones alimentan la base de conocimiento.
+    <p class="stack">FastAPI · Streamlit · PostgreSQL + pgvector · OpenAI · Docker Compose</p>
+  </section>
+
+  <h2>Tickets del vídeo</h2>
+  <div class="tickets">
+    <article class="ticket">
+      <p class="id">FX-F-04</p>
+      <p class="kind">Incidencia abierta, sin analizar: falla la verificación de un despliegue por un certificado</p>
+      <ul>
+        <li>Triage: propuesta de categoría, prioridad y equipo, aprobada por el técnico.</li>
+        <li>Sin una solución documentada, el asistente no inventa pasos.</li>
+        <li>Tras registrar la resolución de FX-F-02, sugiere pasos citándola; tras corregirla, usa la versión nueva.</li>
+      </ul>
+    </article>
+    <article class="ticket">
+      <p class="id">FX-F-02</p>
+      <p class="kind">Incidencia cerrada: certificado caducado tras un despliegue</p>
+      <ul>
+        <li>La búsqueda vectorial la encuentra aunque está redactada con otras palabras.</li>
+        <li>El técnico registra cómo se resolvió: entra en la base de conocimiento.</li>
+        <li>La corrección crea una versión nueva y conserva la anterior con su autor y motivo.</li>
+      </ul>
+    </article>
+    <article class="ticket">
+      <p class="id">1004476</p>
+      <p class="kind">Ticket real de help desk (Mendeley Data, CC BY 4.0), en inglés</p>
+      <ul>
+        <li>El sistema funciona con datos reales: recupera antecedentes reales.</li>
+        <li>Sus resoluciones son sintéticas y sin revisar: el asistente no las convierte en pasos.</li>
+      </ul>
+    </article>
+  </div>
+</main>
+</body>
+</html>
