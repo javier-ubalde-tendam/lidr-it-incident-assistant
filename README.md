@@ -4,6 +4,8 @@ Prototipo académico de un asistente para técnicos de soporte IT: analiza una i
 
 **Autor:** Javier Ubalde (proyecto individual). Proyecto Final del máster LIDR AI Engineering, dominio de soporte técnico IT (triage de tickets).
 
+**Vídeo de demostración (3 min):** [https://youtu.be/7fYRmwdgc3Y](https://youtu.be/7fYRmwdgc3Y): el sistema funcionando en local con Docker Compose (guion en [docs/guion-video.md](docs/guion-video.md)).
+
 > **Estado de la documentación (feature 002).** Este README describe lo que existe en el código. No declara cumplido ningún requisito sin evidencia enlazada. Las tareas T001–T062 están marcadas en `tasks.md`; lo que sigue pendiente (SC-014, SC-012c y otros) y los requisitos cumplidos con salvedades (RA-08) figura en la sección [Estado y pendientes](#estado-y-pendientes).
 
 ## 1. Problema y dominio
@@ -263,7 +265,7 @@ Propuestas para resolver las limitaciones actuales, de mayor a menor impacto:
 | SC-014 | **No acreditado** |
 | RA-08 (datos reales autorizados) | Hecho con salvedades (T062): [evidence/ra-08/](specs/002-incident-assistant-mvp/evidence/ra-08/README.md) |
 | Feature 001 | Cerrada documentando (D-C1): T134–T139, T141 y T143 por equivalencia con 002; US6 restante, T133, T140 y T142 fuera de alcance |
-| Vídeo de 2–3 min (RA-06) | Pendiente (externo al sistema) |
+| Vídeo de 2–3 min (RA-06) | Hecho: [vídeo de demostración](https://youtu.be/7fYRmwdgc3Y) (3:00), grabado con el guion [docs/guion-video.md](docs/guion-video.md) |
 
 La feature **no se declara completamente cerrada** mientras SC-012c y SC-014 sigan pendientes; RA-08 está acreditado con salvedades. Observaciones abiertas del recorrido: contadores de los filtros Estado y Análisis (#1), recuperación con duplicados sintéticos y `top_k` 5 (#6) y análisis con 0 pasos y 0 causas (#7).
 
